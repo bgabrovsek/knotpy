@@ -177,8 +177,11 @@ def reidemeister_2_unpoke(k: Diagram, face, inplace: bool = False) -> Diagram:
         )
 
     # Match original case analysis exactly.
+    # Unknots created below keep the attributes (e.g. color) of the strand they come from.
+    attr_a, attr_b = dict(jump_a.attr), dict(jump_b.attr)
+
     if twin_jump_twin_a is jump_b and twin_jump_twin_b is jump_a:  # double kink
-        add_unknot(k)
+        add_unknot(k, attr=attr_a)
 
     elif twin_jump_twin_a is jump_b:  # single kink at ep_a
         _set_arc(twin_jump_a, twin_jump_twin_b)
@@ -187,7 +190,8 @@ def reidemeister_2_unpoke(k: Diagram, face, inplace: bool = False) -> Diagram:
         _set_arc(twin_jump_b, twin_jump_twin_a)
 
     elif twin_jump_a is jump_twin_a and twin_jump_b is jump_twin_b:  # two overlapping unknots
-        add_unknot(k, number_of_unknots=2)
+        add_unknot(k, attr=attr_a)
+        add_unknot(k, attr=attr_b)
 
     elif twin_jump_b is jump_a:  # “x”-type connected
         _set_arc(twin_jump_twin_a, twin_jump_twin_b)
@@ -197,11 +201,11 @@ def reidemeister_2_unpoke(k: Diagram, face, inplace: bool = False) -> Diagram:
 
     elif twin_jump_a is jump_twin_a:  # one unknot overlapping on strand a
         _set_arc(twin_jump_twin_b, twin_jump_b)
-        add_unknot(k)
+        add_unknot(k, attr=attr_a)
 
     elif twin_jump_b is jump_twin_b:  # one unknot overlapping on strand b
         _set_arc(twin_jump_twin_a, twin_jump_a)
-        add_unknot(k)
+        add_unknot(k, attr=attr_b)
 
     else:  # normal R2: all four external endpoints distinct
         _set_arc(twin_jump_twin_a, twin_jump_a)

@@ -17,9 +17,9 @@ Notes
 
 import math
 
-from classes.node import crossing
 from knotpy import sanity_check
 from knotpy.classes.endpoint import IngoingEndpoint
+from knotpy.classes import Crossing
 from knotpy.algorithms.disjoint_union import disjoint_union_decomposition
 from knotpy.classes.planardiagram import Diagram  # alias: PlanarDiagram | OrientedPlanarDiagram
 from knotpy.drawing.layout_circle_packing import layout_circle_packing

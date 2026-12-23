@@ -104,7 +104,7 @@ def _choose_crossing_for_switching(
                                 return k_r3_, None
                             # Not optimal to recurse, but keeps logic simple
                             return _choose_crossing_for_switching(
-                                k_r3_, sum_coefficient=_HOMFLYPT_SUM_XYZ
+                                k_r3_, sum_coefficient=sum_coefficient
                             )
                         ls.add(freeze(canonical(k_r3)))
 

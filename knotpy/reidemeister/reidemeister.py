@@ -20,6 +20,8 @@ from knotpy.reidemeister.flype import find_flypes, choose_flype, flype
 from knotpy.reidemeister.detour import detour_move, find_detour_moves
 
 
+CHECK_ALL_IS_COLORED = False
+
 def _is_all_colored(k):
     return all("color" in ep.attr for ep in k.endpoints)
 
@@ -32,9 +34,10 @@ def r1_remove_kink_generator(diagrams: PlanarDiagram | OrientedPlanarDiagram | I
         for ep in find_reidemeister_1_remove_kink(k):
             result = reidemeister_1_remove_kink(k, ep, inplace=False)
 
-            if not _is_all_colored(result):
-                print(f"Uncolored R1 (remove) {ep}, {k}, {result}")
-                exit()
+            if CHECK_ALL_IS_COLORED:
+                if not _is_all_colored(result):
+                    print(f"Uncolored R1 (remove) {ep}, {k}, {result}")
+                    exit()
 
             yield result
 
@@ -47,8 +50,10 @@ def r1_add_kink_generator(diagrams: PlanarDiagram | OrientedPlanarDiagram | Iter
         for ep_sign in find_reidemeister_1_add_kink(k):
             result = reidemeister_1_add_kink(k, ep_sign, inplace=False)
 
-            if not _is_all_colored(result):
-                print(f"Uncolored R1 (add) {ep_sign}, {k}, {result}")
+            if CHECK_ALL_IS_COLORED:
+
+                if not _is_all_colored(result):
+                    print(f"Uncolored R1 (add) {ep_sign}, {k}, {result}")
 
 
             yield result
@@ -62,8 +67,10 @@ def r2_poke_generator(diagrams: PlanarDiagram | OrientedPlanarDiagram | Iterable
         for eps in find_reidemeister_2_poke(k):
             result = reidemeister_2_poke(k, eps, inplace=False)
 
-            if not _is_all_colored(result):
-                print(f"Uncolored R2 (poke) {eps}, {k}, {result}")
+            if CHECK_ALL_IS_COLORED:
+
+                if not _is_all_colored(result):
+                    print(f"Uncolored R2 (poke) {eps}, {k}, {result}")
 
             yield result
 
@@ -75,8 +82,10 @@ def r2_unpoke_generator(diagrams: PlanarDiagram | OrientedPlanarDiagram | Iterab
     for k in diagrams:
         for face in find_reidemeister_2_unpoke(k):
             result = reidemeister_2_unpoke(k, face, inplace=False)
-            if not _is_all_colored(result):
-                print(f"Uncolored R2 (unpoke) {face}, {k}, {result}")
+            if CHECK_ALL_IS_COLORED:
+
+                if not _is_all_colored(result):
+                    print(f"Uncolored R2 (unpoke) {face}, {k}, {result}")
 
 
             yield result
@@ -89,8 +98,10 @@ def r3_generator(diagrams: PlanarDiagram | OrientedPlanarDiagram | Iterable):
         for face in find_reidemeister_3_triangle(k):
             if any("_r3" not in k.nodes[ep.node].attr for ep in face):
                 result = reidemeister_3(k, face, inplace=False)
-                if not _is_all_colored(result):
-                    print(f"Uncolored R3  {face}, {k}, {result}")
+
+                if CHECK_ALL_IS_COLORED:
+                    if not _is_all_colored(result):
+                        print(f"Uncolored R3  {face}, {k}, {result}")
 
                 yield result
 
@@ -103,11 +114,13 @@ def r4_generator(diagrams: PlanarDiagram | OrientedPlanarDiagram | Iterable, cha
         for v_pos in find_reidemeister_4_slide(k, change):
             result = reidemeister_4_slide(k, v_pos, inplace=False)
 
-            if not _is_all_colored(result):
-                print(f"Uncolored R4 (slide) {v_pos}, {k}, {result}")
-                kkk = [k, result]
-                from knotpy.drawing import export_pdf
-                export_pdf([k, result], "x.pdf")
+            if CHECK_ALL_IS_COLORED:
+
+                if not _is_all_colored(result):
+                    print(f"Uncolored R4 (slide) {v_pos}, {k}, {result}")
+                    kkk = [k, result]
+                    from knotpy.drawing import export_pdf
+                    export_pdf([k, result], "x.pdf")
 
 
             yield result
@@ -121,8 +134,10 @@ def r5_untwist_generator(diagrams: PlanarDiagram | OrientedPlanarDiagram | Itera
         for face in find_reidemeister_5_untwists(k):
             result = reidemeister_5_untwist(k, face, inplace=False)
 
-            if not _is_all_colored(result):
-                print(f"Uncolored R5 (untwist) {face}, {k}, {result}")
+            if CHECK_ALL_IS_COLORED:
+
+                if not _is_all_colored(result):
+                    print(f"Uncolored R5 (untwist) {face}, {k}, {result}")
 
 
             yield result
@@ -136,8 +151,10 @@ def r5_twist_generator(diagrams: PlanarDiagram | OrientedPlanarDiagram | Iterabl
         for eps in find_reidemeister_5_twists(k):
             result = reidemeister_5_twist(k, eps, inplace=False)
 
-            if not _is_all_colored(result):
-                print(f"Uncolored R5 (twist) {eps}, {k}, {result}")
+            if CHECK_ALL_IS_COLORED:
+
+                if not _is_all_colored(result):
+                    print(f"Uncolored R5 (twist) {eps}, {k}, {result}")
 
 
             yield result
@@ -151,8 +168,10 @@ def detour_generator(diagrams: PlanarDiagram | OrientedPlanarDiagram | Iterable)
         for location in find_detour_moves(k):
             result = detour_move(k, location, inplace=False)
 
-            if not _is_all_colored(result):
-                print(f"Uncolored Detour {location}, {k}, {result}")
+            if CHECK_ALL_IS_COLORED:
+
+                if not _is_all_colored(result):
+                    print(f"Uncolored Detour {location}, {k}, {result}")
 
 
             yield result
@@ -167,8 +186,10 @@ def flype_generator(diagrams: PlanarDiagram | OrientedPlanarDiagram | Iterable):
         for pair in find_flypes(k):
             result = flype(k, pair, inplace=False)
 
-            if not _is_all_colored(result):
-                print(f"Uncolored Flype {pair}, {k}, {result}")
+            if CHECK_ALL_IS_COLORED:
+
+                if not _is_all_colored(result):
+                    print(f"Uncolored Flype {pair}, {k}, {result}")
 
 
             yield result

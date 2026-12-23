@@ -52,9 +52,10 @@ class VirtualCrossing(Node):
         """Return a compact string representation.
 
         Returns:
-            str: ``"V"`` prefix followed by the base ``Node`` representation.
+            str: ``"VX"`` prefix followed by the base ``Node`` representation
+            (``"V"`` alone is used by :class:`Vertex`).
         """
-        return "V" + super().__str__()
+        return "VX" + super().__str__()
 
 
 if __name__ == "__main__":

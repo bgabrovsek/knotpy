@@ -143,6 +143,9 @@ def reidemeister_5_twist(k: Diagram, endpoints: tuple, inplace: bool = False) ->
 
     Return:
         Diagram: The diagram with the R5 twist applied.
+
+    Notes:
+        - The endpoints may be the two ends of a loop at the vertex; the twist then puts a kink on the loop.
     """
     if "R5" not in settings.allowed_moves:
         warnings.warn("An R5 twist move is being performed, although it is disabled in the global KnotPy settings.")
@@ -153,6 +156,12 @@ def reidemeister_5_twist(k: Diagram, endpoints: tuple, inplace: bool = False) ->
 
     if not inplace:
         k = k.copy()
+
+    # If the two endpoints are the ends of the same arc (a loop at the vertex), then each is the twin of
+    # the other, and rewiring one would overwrite the other. Split the loop into two arcs for the move.
+    loop_node = None
+    if tuple(k.twin(ep_over)) == tuple(ep_under):
+        loop_node = subdivide_endpoint(k, ep_under)
 
     under_twin = k.twin(ep_under)
     attr_under_twin = under_twin.attr
@@ -189,6 +198,10 @@ def reidemeister_5_twist(k: Diagram, endpoints: tuple, inplace: bool = False) ->
     k.set_endpoint(ep_over_twin, ep_under, **attr_over) # needs to be opposite attr
     k.set_endpoint(ep_over, ep_under_twin, **attr_under_twin)
     k.set_endpoint(ep_under_twin, ep_over, **attr_under)  # needs to be opposite attr
+
+    # join the two halves of the loop again
+    if loop_node is not None:
+        remove_bivalent_vertex(k, loop_node)
 
     # backtrack Reidemeister moves
     if settings.trace_moves:

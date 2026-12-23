@@ -10,7 +10,8 @@ __all__ = [
     "bridges", "is_bridge",
     "edges", "overstrands",
     "is_adjacent", "is_incident", "open_arc",
-    "is_bonded_knot", "adjacent_leafs"
+    "is_bonded_knot", "adjacent_leafs",
+    "is_theta_curve", "is_handcuff"
 ]
 __version__ = "0.1"
 __author__ = "Boštjan Gabrovšek"
@@ -189,15 +190,22 @@ def is_bridge(k: PlanarDiagram, arc_or_endpoint) -> bool:
         raise TypeError("arc_or_endpoint must be an Endpoint or an arc (set/tuple/list of two Endpoints).")
 
 
-def path_from_endpoint(k: PlanarDiagram, endpoint: Endpoint) -> list[Endpoint]:
+def path_from_endpoint(
+    k: PlanarDiagram,
+    endpoint: Endpoint,
+    join_bivalent_vertices: bool = False,
+) -> list[Endpoint]:
     """Follow a strand starting at `endpoint` until reaching a vertex (or a cycle closes).
 
     For crossings, the path alternates “twin” and “across” at the crossing (position + 2).
-    For vertices, the path stops after stepping to the twin.
+    For vertices, the path stops after stepping to the twin, unless degree-2 vertices
+    are configured as continuations.
 
     Args:
         k: Diagram.
         endpoint: Starting endpoint (must be `Endpoint`).
+        join_bivalent_vertices: Continue through degree-2 vertices via their other
+            endpoint instead of stopping there.
 
     Returns:
         Ordered list of endpoints along the strand (endpoint, twin, next, twin, ...).
@@ -213,6 +221,12 @@ def path_from_endpoint(k: PlanarDiagram, endpoint: Endpoint) -> list[Endpoint]:
         path.append(twin_ep := k.twin(ep))  # jump to twin
         if isinstance(k.nodes[twin_ep.node], Crossing):
             ep = k.endpoint_from_pair((twin_ep.node, (twin_ep.position + 2) % 4))
+        elif (
+            join_bivalent_vertices
+            and isinstance(k.nodes[twin_ep.node], Vertex)
+            and k.degree(twin_ep.node) == 2
+        ):
+            ep = k.endpoint_from_pair((twin_ep.node, 1 - twin_ep.position))
         else:
             break
         if ep is endpoint:
@@ -221,7 +235,11 @@ def path_from_endpoint(k: PlanarDiagram, endpoint: Endpoint) -> list[Endpoint]:
     return path
 
 
-def edges(k: PlanarDiagram, **endpoint_attributes) -> list[list[Endpoint]]:
+def edges(
+    k: PlanarDiagram,
+    join_bivalent_vertices: bool = False,
+    **endpoint_attributes,
+) -> list[list[Endpoint]]:
     """Return ordered strands (“edges”) of the diagram.
 
     Each edge is a list of endpoints starting at a vertex (or forming a closed component)
@@ -229,7 +247,8 @@ def edges(k: PlanarDiagram, **endpoint_attributes) -> list[list[Endpoint]]:
     filtered by attributes via keyword arguments (e.g., `color="red"`).
 
     Args:
-        k: Diagram.
+        k: Diagram
+        join_bivalent_vertices: If True, treats a bivalent (degree 2 vertex) vertex as part of a single edge.
         **endpoint_attributes: Attribute filters that all endpoints in a strand must satisfy.
 
     Returns:
@@ -239,7 +258,12 @@ def edges(k: PlanarDiagram, **endpoint_attributes) -> list[list[Endpoint]]:
     unused_endpoints = set(k.endpoints)
 
     # terminal nodes (vertices); prefer to start from Outgoing/Ingoing endpoints if oriented
-    terminals = [node for node in k.nodes if isinstance(k.nodes[node], Vertex)]
+    terminals = [
+        node
+        for node in k.nodes
+        if isinstance(k.nodes[node], Vertex)
+        and (not join_bivalent_vertices or k.degree(node) != 2)
+    ]
 
     def _endpoints_have_attribute(eps: list[Endpoint], attr: dict) -> bool:
         if not attr:
@@ -259,7 +283,11 @@ def edges(k: PlanarDiagram, **endpoint_attributes) -> list[list[Endpoint]]:
     # Start with strands that originate at terminals
     for ep in start_candidates:
         if ep in unused_endpoints:
-            strand = path_from_endpoint(k, k.twin(ep))
+            strand = path_from_endpoint(
+                k,
+                k.twin(ep),
+                join_bivalent_vertices=join_bivalent_vertices,
+            )
             strand_set = set(strand)
             if not strand_set.issubset(unused_endpoints):
                 raise ValueError(f"Endpoints {strand} should be unused")
@@ -270,7 +298,11 @@ def edges(k: PlanarDiagram, **endpoint_attributes) -> list[list[Endpoint]]:
     # Remaining strands correspond to closed components
     while unused_endpoints:
         start = next(iter(unused_endpoints))
-        strand = path_from_endpoint(k, start)
+        strand = path_from_endpoint(
+            k,
+            start,
+            join_bivalent_vertices=join_bivalent_vertices,
+        )
         strand_set = set(strand)
         if not strand_set.issubset(unused_endpoints):
             raise ValueError(f"Endpoints {strand} should be unused")
@@ -342,6 +374,40 @@ def open_arc(k: PlanarDiagram, arc, inplace=False):
     k.set_endpoint((node1, 0), ep2, create_using=type(ep2))
 
     return k
+
+def _trivalent_graph_type(k: PlanarDiagram) -> str | None:
+    """Return "theta", "handcuff" or None, by following the three edges from one trivalent vertex.
+
+    Bivalent vertices are ignored (they only subdivide edges). Diagrams with any other vertices,
+    or with additional closed components, are neither theta curves nor handcuffs.
+    """
+    vertices = [v for v in k.vertices if k.degree(v) != 2]
+    if len(vertices) != 2 or any(k.degree(v) != 3 for v in vertices):
+        return None
+
+    u, v = vertices
+    # k.nodes[node] holds the opposite endpoints, so their twins are the endpoints at the node
+    paths = {node: [path_from_endpoint(k, k.twin(ep), join_bivalent_vertices=True) for ep in k.nodes[node]]
+             for node in (u, v)}
+
+    # every endpoint must lie on one of the three edges (no extra closed components)
+    if len({ep for node in (u, v) for path in paths[node] for ep in path}) != len(k.endpoints):
+        return None
+
+    # the number of edges between u and v is 3 (theta) or 1 (handcuff)
+    connecting_edges = sum(1 for path in paths[u] if path[-1].node == v)
+    return {3: "theta", 1: "handcuff"}.get(connecting_edges)
+
+
+def is_theta_curve(k: PlanarDiagram) -> bool:
+    """Return True if the diagram is a theta curve: two trivalent vertices joined by three edges."""
+    return _trivalent_graph_type(k) == "theta"
+
+
+def is_handcuff(k: PlanarDiagram) -> bool:
+    """Return True if the diagram is a handcuff: two trivalent vertices, each with a loop, joined by one edge."""
+    return _trivalent_graph_type(k) == "handcuff"
+
 
 def is_bonded_knot(k: PlanarDiagram):
     deg_seq = degree_sequence(k)

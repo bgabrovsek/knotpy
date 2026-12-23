@@ -93,7 +93,7 @@ def orientations(k: PlanarDiagram, up_to_reversal: bool = False) -> list[Oriente
         >>> k = kp.knot("3_1")
         >>> k1, k2 = kp.orientations(k)
         >>> print(f'Oriented trefoils: {k1} and {k2}')
-        Oriented diagrams: Diagram named 3_1+ a → X(b3o c0i c3i b0o), b → X(a3i c2o c1o a0i), c → X(a1o b2i b1i a2o) and Diagram named 3_1- a → X(b3i c0o c3o b0i), b → X(a3o c2i c1i a0o), c → X(a1i b2o b1o a2i)
+        Oriented trefoils: Oriented diagram named 3_1+ a → X(b3o c0i c3i b0o), b → X(a3i c2o c1o a0i), c → X(a1o b2i b1i a2o) and Oriented diagram named 3_1- a → X(b3i c0o c3o b0i), b → X(a3o c2i c1i a0o), c → X(a1i b2o b1o a2i)
     """
     if k.is_oriented():
         k = unorient(k)

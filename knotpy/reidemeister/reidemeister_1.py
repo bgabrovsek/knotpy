@@ -134,8 +134,10 @@ def reidemeister_1_remove_kink(k: Diagram, endpoint: Endpoint, inplace: bool = F
 
     # Double kink check: both CCW-neighbors point back to the same crossing node.
     if k.nodes[node][(position + 1) % 4].node == k.nodes[node][(position + 2) % 4].node == node:
+        # Both loops lie on the same closed strand: keep its attributes (e.g. color) on the new unknot.
+        unknot_attr = dict(k.nodes[node][position].attr)
         k.remove_node(node, remove_incident_endpoints=False)
-        add_unknot(k)  # TODO: copy endpoint attributes to new unknot; oriented case as needed.
+        add_unknot(k, attr=unknot_attr)  # TODO: oriented case as needed.
     else:
         # Single kink: attach endpoints at (pos+1) and (pos+2) and delete the crossing.
         ep_a, ep_b = k.nodes[node][(position + 1) & 3], k.nodes[node][(position + 2) & 3]

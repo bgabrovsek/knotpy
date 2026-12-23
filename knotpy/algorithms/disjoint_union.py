@@ -25,7 +25,12 @@ from knotpy.classes.planardiagram import PlanarDiagram, OrientedPlanarDiagram
 from knotpy.utils.disjoint_union_set import DisjointSetUnion
 
 
-def add_unknot(k: PlanarDiagram, number_of_unknots: int = 1, inplace: bool = True) -> PlanarDiagram:
+def add_unknot(
+    k: PlanarDiagram,
+    number_of_unknots: int = 1,
+    inplace: bool = True,
+    attr: dict | None = None,
+) -> PlanarDiagram:
     """
     Add one or more unknots disjointly to a diagram.
 
@@ -36,6 +41,8 @@ def add_unknot(k: PlanarDiagram, number_of_unknots: int = 1, inplace: bool = Tru
         k: Target diagram.
         number_of_unknots: How many unknots to add.
         inplace: If False, operate on a copy and return it.
+        attr: Optional endpoint attributes (e.g. ``{"color": "red"}``) given to
+            both endpoints of each new unknot.
 
     Returns:
         The diagram with the unknots added (same object if ``inplace=True``).
@@ -44,13 +51,14 @@ def add_unknot(k: PlanarDiagram, number_of_unknots: int = 1, inplace: bool = Tru
         k = k.copy()
 
     oriented = k.is_oriented()
+    attr = dict(attr) if attr else {}
 
     for _ in range(number_of_unknots):
         node = unique_new_node_name(k)
         k.add_vertex(node, degree=2)
         # connect the two endpoints of the same vertex
-        k.set_endpoint((node, 0), (node, 1), create_using=(IngoingEndpoint if oriented else Endpoint))
-        k.set_endpoint((node, 1), (node, 0), create_using=(OutgoingEndpoint if oriented else Endpoint))
+        k.set_endpoint((node, 0), (node, 1), create_using=(IngoingEndpoint if oriented else Endpoint), **attr)
+        k.set_endpoint((node, 1), (node, 0), create_using=(OutgoingEndpoint if oriented else Endpoint), **attr)
 
     return k
 

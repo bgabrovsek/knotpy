@@ -394,9 +394,9 @@ class PlanarDiagram(_CrossingDiagram, _VertexDiagram, _VirtualCrossingDiagram):
         node_inst = self._nodes[node_for_converting]
         if type(node_inst) is not node_type:
             self._nodes[node_for_converting] = node_type(
-                incoming_node_data=node_inst._inc,  # REVIEW: relies on internal shape
+                incoming_node_data=node_inst._inc,
                 degree=len(node_inst),
-                *node_inst.attr,  # REVIEW: confirm the node constructor signature supports this splat
+                **node_inst.attr,
             )
 
     def convert_nodes(self, nodes_for_converting: Iterable[Hashable], node_type: type) -> None:
@@ -507,7 +507,7 @@ class PlanarDiagram(_CrossingDiagram, _VertexDiagram, _VirtualCrossingDiagram):
 
         # Ensure node has capacity for this position
         for _ in range(node_pos + 1 - len(self._nodes[node])):
-            self._nodes[node].append(Node)
+            self._nodes[node].append(None)
 
         self._nodes[node][node_pos] = adj
 
@@ -559,11 +559,11 @@ class PlanarDiagram(_CrossingDiagram, _VertexDiagram, _VirtualCrossingDiagram):
                 )
             elif desc_norm in ("ui", "iu", "under ingoing", "ingoing under"):
                 return self.twin(self.twin((node, 0))) if isinstance(self.nodes[node][0], OutgoingEndpoint) else self.twin(
-                    self.twin((node, 1))
+                    self.twin((node, 2))
                 )
             elif desc_norm in ("uo", "under outgoing", "outgoing under"):
                 return self.twin(self.twin((node, 0))) if isinstance(self.nodes[node][0], IngoingEndpoint) else self.twin(
-                    self.twin((node, 1))
+                    self.twin((node, 2))
                 )
             else:
                 raise ValueError(f"Unknown description {desc} for endpoint {endpoint_pair}")
@@ -582,15 +582,15 @@ class PlanarDiagram(_CrossingDiagram, _VertexDiagram, _VirtualCrossingDiagram):
 
         # Adjust positions for adjacent endpoints in the suffix
         for adj_node, adj_pos in self._nodes[node][pos:]:
+            if adj_node == node and adj_pos == pos:
+                continue  # twin of the removed endpoint (loop); it is dangling and will be removed separately
             adj_node_inst = self._nodes[adj_node]
-            if adj_node == node and adj_pos >= pos:
+            if adj_node == node and adj_pos > pos:
                 adj_pos -= 1
 
-            adj_node_inst[adj_pos] = Endpoint(
-                adj_node_inst[adj_pos].node,
-                adj_node_inst[adj_pos].position - 1,
-                **adj_node_inst[adj_pos].attr,
-            )
+            old_ep = adj_node_inst[adj_pos]
+            # keep the concrete endpoint type (oriented diagrams use Ingoing/OutgoingEndpoint)
+            adj_node_inst[adj_pos] = type(old_ep)(old_ep.node, old_ep.position - 1, **old_ep.attr)
 
     def remove_endpoints_from(self, endpoints_for_removal: Iterable[Endpoint | tuple[Hashable, int]]) -> None:
         """Remove multiple endpoints safely (order-aware).
@@ -803,7 +803,7 @@ class PlanarDiagram(_CrossingDiagram, _VertexDiagram, _VirtualCrossingDiagram):
         attrib_str = " ".join(
             [f"{key}={value}" for key, value in self.attr.items() if key not in {"name", "framing"}]
         )
-        friendly_diag_name = "Oriented diagram" if isinstance(type(self), OrientedPlanarDiagram) else "Diagram"
+        friendly_diag_name = "Oriented diagram" if self.is_oriented() else "Diagram"
 
         return "".join(
             [

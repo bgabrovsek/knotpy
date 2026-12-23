@@ -474,36 +474,26 @@ class FaceView(NodeView):
         return 2 - number_of_nodes + number_of_arcs
 
     def __iter__(self) -> Iterator[tuple[Endpoint, ...]]:
-        """Return an iterator over faces as endpoint cycles.
+        """Iterate over faces as endpoint cycles.
 
-        Returns:
-            iterator: Iterator yielding tuples of endpoints along each face boundary.
-        """
-        # Collect all endpoints in a set to track unused ones
-        endpoints = set(chain(*self._nodes.values()))
-        self._unused_endpoints: set[Endpoint] = set(endpoints)
-        return self
+        Each call returns an independent generator, so several iterations over
+        the (cached) view can run at the same time.
 
-    def __next__(self) -> tuple[Endpoint, ...]:
-        """Return the next face as a tuple of endpoints.
-
-        Returns:
+        Yields:
             tuple[Endpoint, ...]: One face boundary.
-
-        Raises:
-            StopIteration: When all faces are exhausted.
         """
-        if self._unused_endpoints:
-            ep = self._unused_endpoints.pop()
+        unused_endpoints: set[Endpoint] = set(chain(*self._nodes.values()))
+        while unused_endpoints:
+            ep = unused_endpoints.pop()
             region: list[Endpoint] = []
             while True:
                 region.append(ep)
                 ep = self._nodes[ep.node][(ep.position - 1) % len(self._nodes[ep.node])]
-                if ep in self._unused_endpoints:
-                    self._unused_endpoints.remove(ep)
+                if ep in unused_endpoints:
+                    unused_endpoints.remove(ep)
                 else:
-                    return tuple(region)
-        raise StopIteration
+                    break
+            yield tuple(region)
 
     def __getitem__(self, key: Any) -> Any:
         """Random access to face-related elements (not implemented yet).

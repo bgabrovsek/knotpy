@@ -26,7 +26,7 @@ def clean_name(name: str) -> str:
     and orientation signs (+/-). Recognizes and formats identifiers like:
       - Knots: 'K10_14' → '10_14', '31' → '3_1', '112' → '11_2', '11a17' → '11a_17'
       - Links: 'l6A2*' → 'L6a_2*'
-      - Thetas: 'T31' → 'T3_1'
+      - Thetas: 'T31' → 'T3_1', 'T712' → 'T7_12'
       - Handcuffs: 'h6n42+-' → 'H6n_42+-'
 
     Returns:
@@ -90,6 +90,9 @@ def clean_name(name: str) -> str:
         else:
             if len(raw) == 2:
                 raw = f"{raw[0]}_{raw[1]}"
+            elif len(raw) == 3 and prefix in ("T", "H") and raw[0] != "1":
+                # Thetas and handcuffs have single-digit crossing numbers: 'T712' → 'T7_12'
+                raw = f"{raw[0]}_{raw[1:]}"
             elif len(raw) == 3:
                 raw = f"{raw[:2]}_{raw[2]}"
             else:

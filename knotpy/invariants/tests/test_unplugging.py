@@ -1,80 +1,130 @@
-from scipy.interpolate import RBFInterpolator
+import sys
+
+import pytest
 
 import knotpy as kp
+from knotpy.reidemeister.reidemeister import reidemeister_moves_generator
+
+# the module itself (knotpy.invariants.unplugging is shadowed by the function of the same name)
+import knotpy.invariants.unplugging  # noqa: F401
+_unplugging_module = sys.modules["knotpy.invariants.unplugging"]
+_canonical_sequence = _unplugging_module._canonical_sequence
+_color_set = _unplugging_module._color_set
 
 
-def test_colored_unplugging():
-    # 5 different uncolored bonded knot candidates
+def get_diagrams():
     notation1 = "a=V(b0 c0 d3) b=V(a0 d2 c1) c=X(a1 b2 e3 f0) d=X(f3 g0 b1 a2) e=X(g3 g2 f1 c2) f=X(c3 e2 g1 d0) g=X(d1 f2 e1 e0)"
     notation2 = "a=V(b0 c0 d0) b=V(a0 d2 e0) c=V(a1 e3 f0) d=V(a2 g3 b1) e=X(b2 g2 f1 c1) f=X(c2 e2 g1 g0) g=X(f3 f2 e1 d1)"
     notation3 = "a=X(b3 b2 c3 c2) b=X(d0 e0 a1 a0) c=X(e3 f3 a3 a2) d=X(b0 f2 f1 g3) e=X(b1 g2 g1 c0) f=X(g0 d2 d1 c1) g=X(f0 e2 e1 d3)"
     notation4 = "a=V(b0 c0 d0) b=V(a0 d3 e0) c=V(a1 e2 f0) d=X(a2 f2 g0 b1) e=V(b2 g2 c1) f=V(c2 g1 d1) g=V(d2 f1 e1)"
     notation5 = "a=V(b0 c0 d3) b=V(a0 d2 e3) c=X(a1 e2 f3 f2) d=X(f1 g0 b1 a2) e=X(g3 g2 c1 b2) f=X(g1 d0 c3 c2) g=X(d1 f0 e1 e0)"
 
-    knot1 = kp.from_knotpy_notation(notation1)
-    knot2 = kp.from_knotpy_notation(notation2)
-    knot3 = kp.from_knotpy_notation(notation3)
-    knot4 = kp.from_knotpy_notation(notation4)
-    knot5 = kp.from_knotpy_notation(notation5)
-
-    knots = [knot1, knot2, knot3, knot4, knot5]
-
-    for knot_index, knot in enumerate(knots):
-        print(knot)
-        bonded_knots = kp.bond_colorings(knot, bond_color="red", non_bonded_color="blue")
-        #kp.export_pdf(bonded_knots, f"bonded_knots-{knot_index}.pdf")
-
-        for b_index, b in enumerate(bonded_knots):
-            b_unplug = kp.unplugging(b, simplify=True,  mixed_color="magenta")
-            #kp.export_pdf(b_unplug,, f"unplugging-{knot_index}-{b_index}.pdf")
-
-            print("Reidemeister moves on\n", b)
+    return [kp.from_knotpy_notation(n) for n in (notation1, notation2, notation3, notation4, notation5)]
 
 
-            for rb in kp.all_reidemeister_moves_space(b, depth=1):
-                from knotpy.reidemeister.reidemeister import _is_all_colored
+def _reidemeister_neighbours(k, limit=10):
+    """The first `limit` (in canonical order) diagrams that are one Reidemeister move away from k.
+    The limit keeps the test time reasonable, since each constituent needs to be simplified."""
+    neighbours = sorted({kp.canonical(_) for _ in reidemeister_moves_generator([kp.canonical(k)])})
+    return neighbours if limit is None else neighbours[:limit]
 
 
-                print("Is all", _is_all_colored(rb))
+def show_uncolored_unplugging():
+    for k in get_diagrams():
+        print(k)
+        for _ in kp.unplugging(k, simplify=True):
+            print("  ", _, "   --->   ", kp.identify(_))
 
-                rb_unplug = kp.unplugging(rb, simplify=True, mixed_color="magenta")
 
-                if b_unplug != rb_unplug:
-                    print("not ok")
-                    print("B ", b)
-                    print("RB", rb)
-                    kp.export_pdf([b, rb], "u_both.pdf", ignore_errors=True)
-                    kp.export_pdf(b_unplug, "u_unplug_b.pdf", ignore_errors=True)
-                    kp.export_pdf(rb_unplug, "u_unplug_rb.pdf", ignore_errors=True)
+# labels
 
-                    print(len(b_unplug), len(rb_unplug))
-                    for _, __ in zip(b_unplug, rb_unplug):
-                        print(_)
-                        print(__)
-                        print(_ == __, "!", len(_),len(__))
+def test_color_set():
+    assert _color_set(["red", "red"], mixed_color=None) == ("red",)
+    assert _color_set(["red", "blue", "red"], mixed_color=None) == ("blue", "red")
+    assert _color_set(["red", "red"], mixed_color="magenta") == "red"
+    assert _color_set(["red", "blue"], mixed_color="magenta") == "magenta"
 
-                        print(kp.canonical(_))
-                        print(kp.canonical(__))
 
-                    exit()
+def test_canonical_sequence_closed():
+    r, b, g = "red", "blue", "green"
+    # rotations are the same cyclic sequence
+    assert _canonical_sequence([r, b, r, b], closed=True) == _canonical_sequence([b, r, b, r], closed=True) == (b, r, b, r)
+    # consecutive equal colors merge, also over the end of the cycle
+    assert _canonical_sequence([r, r, b, b, r], closed=True) == (b, r)
+    assert _canonical_sequence([r, r, r], closed=True) == (r,)
+    # reversing the direction gives the same sequence, unless oriented
+    assert _canonical_sequence([b, r, g], closed=True) == _canonical_sequence([b, g, r], closed=True) == (b, g, r)
+    assert _canonical_sequence([b, r, g], closed=True, oriented=True) == (b, r, g)
 
-                else:
-                    print("ok")
 
-                assert b_unplug == rb_unplug, f"Diff:\n{b}\n{rb}"
+def test_canonical_sequence_open():
+    r, b, g = "red", "blue", "green"
+    # open arcs are not cyclic: the ends do not merge
+    assert _canonical_sequence([r, b, b, r], closed=False) == (r, b, r)
+    assert _canonical_sequence([r, b, g], closed=False) == _canonical_sequence([g, b, r], closed=False) == (g, b, r)
+    assert _canonical_sequence([r, b, g], closed=False, oriented=True) == (r, b, g)
+
+
+# unplugging
+
+def test_theta_curve_constituents():
+    # standard theta curve: 3 x 3 choices, the 3 consistent ones give the (unknotted) constituent cycles,
+    # in the other 6 all edges are cut and nothing remains
+    theta = kp.from_knotpy_notation("a=V(b0 b1 b2) b=V(a0 a1 a2)")
+    u = kp.unplugging(theta)
+    assert len(u) == 9
+    assert sum(len(c) == 0 for c in u) == 6
+    assert sum(c.number_of_crossings == 0 and len(c) == 1 for c in u) == 3
+
+
+def test_input_not_modified():
+    k = get_diagrams()[1]
+    b = kp.bond_colorings(k, bond_color="red", non_bonded_color="blue")[0]
+    before = str(b)
+    kp.unplugging(b, colors="sequence")
+    assert str(b) == before
+
+
+def test_partly_colored():
+    theta = kp.from_knotpy_notation("a=V(b0 b1 b2) b=V(a0 a1 a2)")
+    ep = next(iter(theta.endpoints))
+    ep.attr["color"] = "red"
+    with pytest.raises(ValueError):
+        kp.unplugging(theta)
+    u = kp.unplugging(theta, default_color="blue")
+    assert len(u) == 9
+
+
+@pytest.mark.slow
+def test_uncolored_unplugging_invariance():
+    for k in get_diagrams():
+        u = kp.unplugging(k)
+        for rk in _reidemeister_neighbours(k):
+            assert kp.unplugging(rk) == u, f"Diff:\n{k}\n{rk}"
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("colors", ["set", "sequence"])
+def test_colored_unplugging_invariance(colors):
+    for k in get_diagrams():
+        try:
+            bonded_knots = kp.bond_colorings(k, bond_color="red", non_bonded_color="blue")
+        except ValueError:
+            continue  # not a bonded knot candidate (e.g. no vertices, or a closed component without vertices)
+        for b in bonded_knots:
+            u = kp.unplugging(b, colors=colors)
+            for rb in _reidemeister_neighbours(b):
+                assert kp.unplugging(rb, colors=colors) == u, f"Diff:\n{b}\n{rb}"
+
 
 def test_whitehead():
     """
     "Diagram a → V(b0), b → V(a0), c → X(d3 d2 e3 f0), d → X(f3 g0 c1 c0), e → X(g3 g2 f1 c2), f → X(c3 e2 g1 d0), g → X(d1 f2 e1 e0)"
-"Diagram a → V(b0), b → V(a0), c → X(g3 g2 e1 f2), d → X(e3 g0 f1 f0), e → X(f3 c2 g1 d0), f → X(d3 d2 c3 e0), g → X(d1 e2 c1 c0)"
+    "Diagram a → V(b0), b → V(a0), c → X(g3 g2 e1 f2), d → X(e3 g0 f1 f0), e → X(f3 c2 g1 d0), f → X(d3 d2 c3 e0), g → X(d1 e2 c1 c0)"
 
     Returns:
 
     """
-    a="c → X(d3 d2 e3 f0), d → X(f3 g0 c1 c0), e → X(g3 g2 f1 c2), f → X(c3 e2 g1 d0), g → X(d1 f2 e1 e0)"
-    b="c → X(g3 g2 e1 f2), d → X(e3 g0 f1 f0), e → X(f3 c2 g1 d0), f → X(d3 d2 c3 e0), g → X(d1 e2 c1 c0)"
-
-
     a="c → X(d3 d2 e3 f0), d → X(f3 g0 c1 c0), e → X(g3 g2 f1 c2), f → X(c3 e2 g1 d0), g → X(d1 f2 e1 e0)"
     b="c → X(g3 g2 e1 f2), d → X(e3 g0 f1 f0), e → X(f3 c2 g1 d0), f → X(d3 d2 c3 e0), g → X(d1 e2 c1 c0)"
 
@@ -105,31 +155,6 @@ def test_whitehead():
     print(c2)
     print(c1 == c2)
 
+
 if __name__ == '__main__':
-    #
-    # d1 = "a → V(b0), b → V(a0), c → X(d3 d2 e3 f0), d → X(f3 g0 c1 c0), e → X(g3 g2 f1 c2), f → X(c3 e2 g1 d0), g → X(d1 f2 e1 e0)"
-    # d2 = "a → V(b0), b → V(a0), c → X(g3 g2 d3 e0), d → X(f3 f2 e1 c2), e → X(c3 d2 f1 g0), f → X(g1 e2 d1 d0), g → X(e3 f0 c1 c0)"
-    #
-    # #d1 = "c → X(d3 d2 e3 f0), d → X(f3 g0 c1 c0), e → X(g3 g2 f1 c2), f → X(c3 e2 g1 d0), g → X(d1 f2 e1 e0)"
-    # #d2 = "c → X(g3 g2 d3 e0), d → X(f3 f2 e1 c2), e → X(c3 d2 f1 g0), f → X(g1 e2 d1 d0), g → X(e3 f0 c1 c0)"
-    #
-    # k1 = kp.from_knotpy_notation(d1)
-    # k2 = kp.from_knotpy_notation(d2)
-    #
-    # print(k1)
-    # print(k2)
-    #
-    # print()
-    #
-    # print(kp.canonical(k1))
-    # print(kp.canonical(k2))
-    #
-    #
-    # exit()
-
-
-    #test_whitehead()
-
-    #exit()
-
-    test_colored_unplugging()
+    show_uncolored_unplugging()

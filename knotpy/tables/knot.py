@@ -14,7 +14,7 @@ __author__ = "Boštjan Gabrovšek"
 from pathlib import Path
 from functools import partial
 
-from knotpy import from_knotpy_notation
+from knotpy.notation.native import from_knotpy_notation
 from knotpy.classes.planardiagram import Diagram, PlanarDiagram, OrientedPlanarDiagram
 from knotpy.utils.dict_utils import LazyDict
 from knotpy.tables.invariant_reader import load_invariant_table
@@ -24,10 +24,10 @@ from knotpy.algorithms.symmetry import mirror as mirror_diagram
 from knotpy.tables.invariant_reader import _eval_diagram_symmetry_dict, _eval_poly
 from knotpy.algorithms.orientation import orient, reverse, unorient
 from knotpy.tables.link import link
-from knotpy.tables.theta import theta
+from knotpy.tables.theta import theta, _identify_theta
 from knotpy.tables.name import _named, safe_clean_and_parse_name
 from knotpy._settings import settings
-from knotpy.algorithms.topology import is_knot, is_link
+from knotpy.algorithms.topology import is_knot, is_link, is_theta_curve, is_handcuff
 from knotpy.reidemeister.simplify import simplify_decreasing
 from knotpy.invariants.homflypt import homflypt, _homflypt_xyz_mirror
 
@@ -39,6 +39,9 @@ _KNOT_TABLE_CROSSINGS = [0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 _knot_table: list[dict] = [{} for _ in range(max(_KNOT_TABLE_CROSSINGS) + 1)]
 _knot_precomputed_homflypt: list[dict] = [{} for _ in range(max(_KNOT_TABLE_CROSSINGS) + 1)]
 _knot_precomputed_kauffman: list[dict] = [{} for _ in range(max(_KNOT_TABLE_CROSSINGS) + 1)]
+
+# Reverse index (canonical diagram -> knot name), built lazily per crossing count
+_knot_diagram_index: dict[int, dict] = {}
 
 _loaded_knot_table = False  # Tracks whether tables are already loaded
 
@@ -81,6 +84,52 @@ def _load_knot_table() -> None:
     _loaded_knot_table = True
 
 
+def _lookup_knot_diagram(k: Diagram) -> str | None:
+    """Return the table name of the (canonical, unoriented) diagram ``k``, or None.
+
+    The table of the diagram's own crossing number is searched. Diagrams with a crossing
+    number that is not tabulated (e.g. more than 12 crossings) are never found.
+    """
+    n = k.number_of_crossings
+    if n not in _KNOT_TABLE_CROSSINGS:
+        return None
+    _load_knot_table()
+    if n not in _knot_diagram_index:
+        _knot_diagram_index[n] = {v["diagram"]: key for key, v in _knot_table[n].items()}
+    return _knot_diagram_index[n].get(k)
+
+
+def _normalize_knot_name(name: str) -> str | None:
+    """Return the standard representative of the isotopy class named ``name``.
+
+    The name is rewritten according to the knot's symmetry type, e.g. for a reversible knot
+    "-3_1*" becomes "+3_1*", for a fully amphicheiral knot "-4_1*" becomes "+4_1", and for an
+    unoriented amphicheiral knot "4_1*" becomes "4_1". Returns None if the name is not a known knot.
+    """
+    if (sym := symmetry_type(name)) is None:
+        return None
+    _, number_of_crossings, alt_type, index, mirror, orientation = safe_clean_and_parse_name(name)
+    base_name = f"{number_of_crossings}{'' if not alt_type else alt_type}_{index}"
+
+    if not orientation:
+        if sym in ("fully amphicheiral", "negative amphicheiral", "positive amphicheiral"):
+            mirror = False
+        return base_name + ("*" if mirror else "")
+
+    if orientation not in ("+", "-"):
+        return None
+    sign = orientation
+    if sym == "fully amphicheiral":       # +K = -K = +K* = -K*
+        sign, mirror = "+", False
+    elif sym == "reversible":            # +K = -K, +K* = -K*
+        sign = "+"
+    elif sym == "positive amphicheiral":  # +K = +K*, -K = -K*
+        mirror = False
+    elif sym == "negative amphicheiral":  # +K = -K*, -K = +K*
+        if mirror:
+            sign, mirror = ("-" if sign == "+" else "+"), False
+    return sign + base_name + ("*" if mirror else "")
+
 
 
 """
@@ -104,9 +153,9 @@ def symmetry_type(knot_or_name: str | Diagram):
     _load_knot_table()  # Lazy load here
 
     if isinstance(knot_or_name, Diagram):
-        knot_or_name = identify(knot_or_name)
-        if knot_or_name is None:
-            return None
+        knot_or_name = identify(knot_or_name, with_color=False)
+        if not isinstance(knot_or_name, str):
+            return None  # not identified, or ambiguous (a list of candidates)
     elif not isinstance(knot_or_name, str):
         raise TypeError("Input must be a string or a Diagram")
 
@@ -215,10 +264,12 @@ def knot(name: str) -> Diagram:
         if mirror:
             k_oriented = mirror_diagram(k_oriented, inplace=True)   # adds '*' to the name
 
+        name = k_oriented.name  # e.g. "3_1" or "3_1*"
         if orientation == "+":
-            return _named(canonical(k_oriented), "+" + k_oriented.name)
+            return _named(canonical(k_oriented), "+" + name)
         elif orientation == "-":
-            return _named(canonical(reverse(k_oriented, inplace=True)), "-" + k_oriented.name)
+            # reverse() also flips/adds a sign to the name, so set the name explicitly
+            return _named(canonical(reverse(k_oriented, inplace=True)), "-" + name)
         else:
             raise ValueError(f"Invalid orientation: {orientation}")
 
@@ -357,69 +408,64 @@ def _candidates(k: Diagram):
     #print("sk*", canonical(mirror_diagram(k, inplace=False)))
     yield canonical(mirror_diagram(k, inplace=False)), "*"
 
-def _remove_symmetry_duplicates(list_of_knot_names: list):
-    # clean up the results based on symmetry
-    #print("rsd", list_of_knot_names)
+def _remove_symmetry_duplicates(list_of_knot_names: list) -> str | list | None:
+    """Normalize the names by symmetry, remove duplicates (keeping order).
+
+    Returns None if there are no names, a single name if there is exactly one, else a list of names.
+    """
     result = []
     for name in list_of_knot_names:
-        #print("vars", _knot_variations(name))
-        if name in _knot_variations(name):
-            result.append(name)
+        normalized = _normalize_knot_name(name)
+        if normalized is not None and normalized not in result:
+            result.append(normalized)
+    if not result:
+        return None
     return result[0] if len(result) == 1 else result
 
 
-def _identify_unoriented_knot(k: PlanarDiagram) -> str | list:
+def _homflypt_candidates(k: Diagram) -> list:
+    """Return the names (and mirrored names) of tabulated knots with the same HOMFLYPT polynomial as ``k``."""
+    homflypt_polynomial = homflypt(k, "xyz")
+    names = []
+    tables = [n_ for n_ in _KNOT_TABLE_CROSSINGS if n_ <= k.number_of_crossings]
+    # check knots
+    for n_ in tables:
+        names += [key for key, p in _knot_precomputed_homflypt[n_].items() if p == homflypt_polynomial]
+    # check mirrors
+    for n_ in tables:
+        names += [key + "*" for key, p in _knot_precomputed_homflypt[n_].items() if _homflypt_xyz_mirror(p) == homflypt_polynomial]
+    return names
+
+
+def _identify_unoriented_knot(k: PlanarDiagram) -> str | list | None:
     """Try to get the knot name, e.g. '3_1' of 'k'."""
-    # TODO: do not return mirror if it is not fully amphicheiral
 
     # find the exact knot (or the mirror) in the knot table
-    for k_, _ in _candidates(k):
-        if (knot_name := next((key for key, v in _knot_table[k.number_of_crossings].items() if v["diagram"] == k_), None)) is not None:
-            return knot_name + _
+    for k_, mirror_suffix in _candidates(k):
+        if (knot_name := _lookup_knot_diagram(k_)) is not None:
+            return _normalize_knot_name(knot_name + mirror_suffix)
 
     # searching the knot table failed, find candidates by homflypt polynomial
-    knot_name_candidates = []
     k = simplify_decreasing(k, inplace=False)
-    homflypt_polynomial = homflypt(k, "xyz")
-    # check knots
-    for n_ in range(0, k.number_of_crossings + 1):
-        knot_name_candidates += [key for key, p in _knot_precomputed_homflypt[n_].items() if p == homflypt_polynomial]
-    # check mirrors
-    for n_ in range(0, k.number_of_crossings + 1):
-        knot_name_candidates += [key + "*" for key, p in _knot_precomputed_homflypt[n_].items() if _homflypt_xyz_mirror(p) == homflypt_polynomial]
-
-    # clean up the results based on symmetry
-    return _remove_symmetry_duplicates(knot_name_candidates)
+    return _remove_symmetry_duplicates(_homflypt_candidates(k))
 
 
-def _identify_oriented_knot(k: OrientedPlanarDiagram) -> str | list:
-    """Try to get the knot name, e.g. '3_1' of 'k'."""
-    #print("--", k)
+def _identify_oriented_knot(k: OrientedPlanarDiagram) -> str | list | None:
+    """Try to get the knot name, e.g. '+3_1' of 'k'."""
 
     # find the exact oriented knot (or the mirror) in the knot table
-    for k_, _ in _candidates(k):
-        u_ = canonical(unorient(k_))
-        #print("u", u_)
-        if (knot_name := next((key for key, v in _knot_table[k.number_of_crossings].items() if v["diagram"] == u_), None)) is not None:
-
+    for k_, mirror_suffix in _candidates(k):
+        if (knot_name := _lookup_knot_diagram(canonical(unorient(k_)))) is not None:
             if knot("+" + knot_name) == k_:
-                return "+" + knot_name + _
+                return _normalize_knot_name("+" + knot_name + mirror_suffix)
             if knot("-" + knot_name) == k_:
-                return "-" + knot_name + _
-            return _remove_symmetry_duplicates(["+" + knot_name + _, "-" + knot_name + _])
+                return _normalize_knot_name("-" + knot_name + mirror_suffix)
+            return _remove_symmetry_duplicates(["+" + knot_name + mirror_suffix, "-" + knot_name + mirror_suffix])
 
     # searching the knot table failed, find candidates by homflypt polynomial
-    knot_name_candidates = []
+    # (HOMFLYPT does not detect orientation, so both orientations are candidates)
     k = simplify_decreasing(k, inplace=False)
-    homflypt_polynomial = homflypt(k, "xyz")
-    # check knots
-    for n_ in range(0, k.number_of_crossings + 1):
-        knot_name_candidates += [key for key, p in _knot_precomputed_homflypt[n_].items() if p == homflypt_polynomial]
-    # check mirrors
-    for n_ in range(0, k.number_of_crossings + 1):
-        knot_name_candidates += [key + "*" for key, p in _knot_precomputed_homflypt[n_].items() if _homflypt_xyz_mirror(p) == homflypt_polynomial]
-
-    return _remove_symmetry_duplicates([s + name for name in knot_name_candidates for s in "+-"])
+    return _remove_symmetry_duplicates([s + name for name in _homflypt_candidates(k) for s in "+-"])
 
 
 # def identify_knot(k: Diagram) -> str | list | None:
@@ -492,17 +538,80 @@ def _identify_oriented_knot(k: OrientedPlanarDiagram) -> str | list:
     #     return [s + key for key in knot_name for s in ["+", "-"]]
 
 
-def identify(k: Diagram) -> str | list | None:
+
+def _is_p2_graph(k: Diagram) -> bool:
+    if len(k) != 2:
+        return False
+    n1, n2 = k.nodes
+    ni1, ni2 = k.nodes[n1], k.nodes[n2]
+    if len(ni1) != 1 or len(ni2) != 1:
+        return False
+    if ni1[0].node == n2 and ni2[0].node == n1:
+        return True
+    return False
+
+def identify(k: Diagram, with_color=True) -> str | list | None:
+    """Return the table name of a knot, link, theta curve or handcuff.
+
+    Mirror images are named "3_1*" for knots and links and "-T3_1" for theta curves and handcuffs.
+    Returns a list of names if the diagram cannot be told apart, or None if it is not identified.
+    """
+
+    result = None
 
     if is_knot(k):
         _load_knot_table()
-        return _identify_oriented_knot(k) if k.is_oriented() else _identify_unoriented_knot(k)
+        result = _identify_oriented_knot(k) if k.is_oriented() else _identify_unoriented_knot(k)
     elif is_link(k):
-        from knotpy.tables.link import _identify_oriented_link
-        return _identify_oriented_link(k) if k.is_oriented() else None
+        from knotpy.tables.link import _identify_oriented_link, _identify_unoriented_link
+        result = _identify_oriented_link(k) if k.is_oriented() else _identify_unoriented_link(k)
+    elif _is_p2_graph(k):
+        result = "P2"
+    elif is_theta_curve(k) or is_handcuff(k):
+        result = _identify_theta(k)
     else:
+
+        k_simplified = simplify_decreasing(k, inplace=False)
+
+        from knotpy.algorithms.disjoint_union import disjoint_union_decomposition
+        components = disjoint_union_decomposition(k_simplified)
+        components = sorted([canonical(_) for _ in components])  # overhead?
+        if len(components) > 1:
+            identified_components = []
+            for index, component in enumerate(components, start=1):
+                name = identify(component)
+                if name is None:
+                    print(f"identify: component {index}/{len(components)} could not be identified", flush=True)
+                    print(f"  input diagram: {k!r}", flush=True)
+                    print(f"  simplified diagram: {k_simplified!r}", flush=True)
+                    print(f"  component: {component!r}", flush=True)
+                    print(f"  nodes: {len(component)}, crossings: {component.number_of_crossings}, "
+                          f"oriented: {component.is_oriented()}, "
+                          f"is_knot: {is_knot(component)}, is_link: {is_link(component)}", flush=True)
+                identified_components.append(name)
+            return " ⊔ ".join(identified_components)
+
+        print(f"identify: no table match and decomposition produced {len(components)} component(s): {k!r}",
+              flush=True)
+        print(f"  simplified diagram: {k_simplified!r}", flush=True)
         return None
 
+    if result is None:
+        print(f"identify: lookup returned None for {type(k).__name__} "
+              f"(nodes: {len(k)}, crossings: {k.number_of_crossings}, "
+              f"oriented: {k.is_oriented()}, is_knot: {is_knot(k)}, is_link: {is_link(k)}): {k!r}",
+              flush=True)
+
+    # also specify the color
+    if result is not None and with_color:
+        colors = {str(ep.attr["color"]) for ep in k.endpoints if "color" in ep.attr}
+        if not colors:
+            return result  # uncolored diagram: no "()" suffix
+        color_str = " ".join(sorted(list(colors)))
+        suffix = "(" + color_str + ")"
+        return [name + suffix for name in result] if isinstance(result, list) else result + suffix
+
+    return result
 
 if __name__ == "__main__":
 
