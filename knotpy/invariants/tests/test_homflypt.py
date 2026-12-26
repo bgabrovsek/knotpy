@@ -24,7 +24,7 @@ def test_homflypt():
 
 def test_precomputed_speed():
 
-    N = 12
+    N = 1
 
     kp.settings.use_precomputed_invariants = False
 

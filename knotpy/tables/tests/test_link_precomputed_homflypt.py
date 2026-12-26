@@ -32,7 +32,7 @@ def _flip(signs):
         ("L4a_1", 4, 2),
         ("L6a_5", 6, 3),
         ("L8a_21", 8, 4),
-        ("L10a_174", 10, 5),
+        # L10a_174 (5 components, 16 orientations) is left out to keep the test quick
         ("L11a_1", 11, 2),
     ],
 )

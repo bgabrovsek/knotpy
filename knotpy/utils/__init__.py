@@ -1,10 +1,5 @@
-"""
-In  utils we store general functions that are not knot/graph specific.
-"""
+"""General functions that are not specific to knots or graphs."""
 
-#from .cache import *
-#from .circlepack import *
-#from .combinatorics import *
 from .decorators import *
 from .string_utils import *
 from .dict_utils import *

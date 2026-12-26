@@ -1,8 +1,9 @@
 """The Yamada polynomial of theta curves and handcuffs must not change under Reidemeister moves.
 
-For graphs with at most four crossings every diagram one move away is checked. For larger graphs, and
-for the diagrams two moves away (there are thousands), a fixed random sample is checked. Run with pytest, or run this file directly to print
-how many diagrams were checked for each move:
+To keep the tests quick, only graphs with at most four crossings are used. For the graphs with at most two
+crossings every diagram one move away is checked; for the others, and for the diagrams two moves away
+(there are thousands), a small fixed random sample is checked. Every kind of move is still tested. Run with
+pytest, or run this file directly to print how many diagrams were checked for each move:
 
     python -m knotpy.reidemeister.tests.test_yamada_reidemeister_moves
 
@@ -34,9 +35,10 @@ from knotpy.utils.cache import Cache
 
 # H0_1 has a zero polynomial, so for it the test only shows that the polynomial stays zero.
 # The value is the number of diagrams checked for each kind of move (None checks all of them).
-DEPTH_1 = {"T0_1": None, "T3_1": None, "T4_1": None, "H0_1": None, "H2_1": None, "H4_1": None,
-           "T5_1": 3, "T5_3": 3, "H5_1": 3}
-DEPTH_2 = {"T0_1": 12, "H0_1": 12, "H2_1": 12, "T3_1": 6, "T4_1": 2, "H4_1": 2}
+# A table diagram is minimal, so one move away only crossing-adding moves (R1 add kink, R2 poke, R4 slide,
+# R5 twist) are possible; the inverse moves and R3 are tested two moves away.
+DEPTH_1 = {"T0_1": None, "H0_1": None, "H2_1": None, "T3_1": 4, "T4_1": 1}
+DEPTH_2 = {"T0_1": 4, "H0_1": 4, "H2_1": 4}
 
 MOVES = {
     "R1 remove kink": r1_remove_kink_generator,
@@ -132,9 +134,14 @@ def check_depth_2(name, sample, seed=0) -> Counter:
 
 
 def test_yamada_after_one_move():
+    checked = Counter()
     with _test_settings():
         for name, sample in DEPTH_1.items():
-            assert sum(check_depth_1(name, sample).values()) > 0, name
+            counts = check_depth_1(name, sample)
+            assert sum(counts.values()) > 0, name
+            checked += counts
+    # every move that is possible on a minimal diagram must really have been tested
+    assert set(checked) == {"R1 add kink", "R2 poke", "R4 slide", "R5 twist"}
 
 
 def test_yamada_after_two_moves():

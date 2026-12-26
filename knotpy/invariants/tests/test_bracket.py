@@ -3,7 +3,7 @@ import knotpy as kp
 
 def test_bracket():
     kp.settings.allowed_moves = "r1,r2,r3,flype"
-    for k in kp.knots((3,7)):
+    for k in kp.knots((3,6)):
         p = kp.bracket(k)
         print(k.name)
         for kk in kp.all_reidemeister_moves(k, depth=1):

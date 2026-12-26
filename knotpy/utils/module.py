@@ -1,92 +1,121 @@
+"""Elements of a free module."""
+
 from __future__ import annotations
 
 from copy import deepcopy
-from typing import Iterable, Iterator, Hashable, TypeVar, Generic, Union
-
-import sympy as sp
+from typing import Callable, Generic, Hashable, Iterable, Iterator, TypeVar
 
 __all__ = ["Module"]
 __version__ = "1.0"
 __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
-CoefT = TypeVar("CoefT")                 # coefficient type: int, float, sympy.Expr, ...
-BasisT = TypeVar("BasisT", bound=Hashable)  # basis label type: str, int, etc.
+CoefT = TypeVar("CoefT")                    # type of coefficients: int, float, sympy.Expr, ...
+BasisT = TypeVar("BasisT", bound=Hashable)  # type of basis elements: str, int, PlanarDiagram, ...
 
 
 class Module(Generic[CoefT, BasisT]):
-    """Sparse formal linear combination over a basis.
+    """Element r₁s₁ + r₂s₂ + ... of a free module, where rᵢ are coefficients and sᵢ are basis elements.
 
-    Stores terms as ``[(coefficient, basis_element), ...]`` and automatically
-    combines like basis elements.
+    ``Module(r, s)`` is the element rs, ``Module()`` is 0. Elements can be added, subtracted, and
+    multiplied or divided by a scalar.
+
+    Attributes:
+        terms (list[tuple]): List of pairs (r, s) with distinct basis elements.
 
     Example:
         >>> m = Module(2, "c") + Module(15, "a") - Module(3, "x")
         >>> m["x"]
         -3
-        >>> m["c"]
-        2
-        >>> m["a"]
-        15
-        >>> m["c"] = Module(4, "b") + Module(-3, "z")  # substitution
-        >>> m.to_tuple()
-        [(15, 'a'), (4, 'b'), (-3, 'z'), (-3, 'x')]
+        >>> m["c"] = Module(4, "b") + Module(-3, "z")  # substitute c = 4b - 3z
+        >>> m
+        15 [a] -3 [x] + 8 [b] -6 [z]
     """
 
     def __init__(self, r: CoefT | None = None, s: BasisT | None = None) -> None:
-        """Initialize a module element.
-
-        Args:
-            r: Optional coefficient.
-            s: Optional basis element. If both `r` and `s` are provided, one term is created.
-        """
+        self.terms: list[tuple[CoefT, BasisT]] = []
         if r is not None and s is not None:
-            self.terms: list[tuple[CoefT, BasisT]] = [(deepcopy(r), deepcopy(s))]
-        else:
-            self.terms = []
+            self.terms.append((deepcopy(r), deepcopy(s)))
 
-    def copy(self) -> "Module[CoefT, BasisT]":
+    @staticmethod
+    def from_tuples(list_of_tuples: Iterable[tuple[CoefT, BasisT]]) -> Module[CoefT, BasisT]:
+        """Return the sum of the terms (r, s)."""
+        m: Module[CoefT, BasisT] = Module()
+        m.extend(list_of_tuples)
+        return m
+
+    def to_tuple(self) -> list[tuple[CoefT, BasisT]]:
+        """Return the list of terms (r, s) with r ≠ 0, sorted by s."""
+        return [(r, s) for r, s in sorted(self.terms, key=lambda term: term[1]) if r]
+
+    def copy(self) -> Module[CoefT, BasisT]:
         """Return a deep copy."""
         return deepcopy(self)
 
-    # ---- internal/search ----
+    # Terms
 
     def index(self, s: BasisT) -> int | None:
-        """Return index of basis element `s` or ``None`` if not present."""
-        for i, (_, sb) in enumerate(self.terms):
-            if sb == s:
+        """Return the index of the term with the basis element ``s``, or None if there is none."""
+        for i, (_, basis_element) in enumerate(self.terms):
+            if basis_element == s:
                 return i
         return None
 
-    def __contains__(self, s: BasisT) -> bool:  # type: ignore[override]
-        """Return True if basis element `s` is present."""
+    def __contains__(self, s: BasisT) -> bool:
+        """Return True if there is a term with the basis element ``s`` (its coefficient can be 0)."""
         return self.index(s) is not None
 
-    # ---- mutation/combine ----
+    def __iter__(self) -> Iterator[tuple[CoefT, BasisT]]:
+        """Iterate over the terms (r, s)."""
+        return iter(self.terms)
+
+    def __getitem__(self, s: BasisT) -> CoefT:
+        """Return the coefficient of the basis element ``s``.
+
+        Raises:
+            KeyError: If there is no such term.
+        """
+        i = self.index(s)
+        if i is None:
+            raise KeyError(f"Basis element {s!r} not in module.")
+        return self.terms[i][0]
+
+    def __setitem__(self, s: BasisT, m: Module[CoefT, BasisT]) -> None:
+        """Substitute the basis element ``s`` by the module element ``m``.
+
+        Raises:
+            KeyError: If there is no term with the basis element ``s``.
+        """
+        r = self[s]
+        del self.terms[self.index(s)]
+        self.extend([(coefficient * r, basis_element) for coefficient, basis_element in m])
 
     def append(self, r: CoefT | tuple[CoefT, BasisT], s: BasisT | None = None) -> None:
-        """Append a term, combining with an existing basis element if present.
-
-        Args:
-            r: Coefficient or a (coefficient, basis) pair.
-            s: Basis element if `r` is just a coefficient.
-        """
+        """Add the term rs, given as ``append(r, s)`` or ``append((r, s))``."""
         if s is None:
-            r, s = r  # type: ignore[misc]
+            r, s = r
         i = self.index(s)
-        if i is not None:
-            self.terms[i] = (self.terms[i][0] + r, self.terms[i][1])
+        if i is None:
+            self.terms.append((r, s))
         else:
-            self.terms.append((r, s))  # could be inserted sorted if desired
+            self.terms[i] = (self.terms[i][0] + r, self.terms[i][1])
 
     def extend(self, module_element: Iterable[tuple[CoefT, BasisT]]) -> None:
-        """Extend by an iterable of (coefficient, basis) pairs."""
-        for rs in module_element:
-            self.append(*rs)
+        """Add multiple terms (r, s)."""
+        for r, s in module_element:
+            self.append(r, s)
 
-    # ---- arithmetic ----
+    def filter(self, filter_function: Callable[[BasisT], bool]) -> list[BasisT]:
+        """Return the list of basis elements s for which ``filter_function(s)`` is True."""
+        return [s for _, s in self.terms if filter_function(s)]
 
-    def __iadd__(self, other: "Module[CoefT, BasisT]" | tuple[CoefT, BasisT]) -> "Module[CoefT, BasisT]":
-        """In-place addition with another Module or a single (r, s) term."""
+    def sort(self) -> None:
+        """Sort the terms by basis elements."""
+        self.terms.sort(key=lambda term: term[1])
+
+    # Addition
+
+    def __iadd__(self, other: Module[CoefT, BasisT] | tuple[CoefT, BasisT]) -> Module[CoefT, BasisT]:
+        """Add a module element or a term (r, s)."""
         if isinstance(other, tuple):
             self.append(*other)
         elif isinstance(other, Module):
@@ -95,156 +124,87 @@ class Module(Generic[CoefT, BasisT]):
             raise ValueError(f"Cannot add type {type(other)} to module instance.")
         return self
 
-    def __isub__(self, other: "Module[CoefT, BasisT]" | tuple[CoefT, BasisT]) -> "Module[CoefT, BasisT]":
-        """In-place subtraction with another Module or a single (r, s) term."""
+    def __isub__(self, other: Module[CoefT, BasisT] | tuple[CoefT, BasisT]) -> Module[CoefT, BasisT]:
+        """Subtract a module element or a term (r, s)."""
         if isinstance(other, tuple):
             self.append(-other[0], other[1])
         elif isinstance(other, Module):
-            self.extend((-r, s) for r, s in other.terms)
+            self.extend((-r, s) for r, s in other)
         else:
             raise ValueError(f"Cannot subtract type {type(other)} from module instance.")
         return self
 
-    def __add__(self, other: "Module[CoefT, BasisT]" | tuple[CoefT, BasisT]) -> "Module[CoefT, BasisT]":
+    def __add__(self, other: Module[CoefT, BasisT] | tuple[CoefT, BasisT]) -> Module[CoefT, BasisT]:
         m = self.copy()
         m += other
         return m
 
-    def __sub__(self, other: "Module[CoefT, BasisT]" | tuple[CoefT, BasisT]) -> "Module[CoefT, BasisT]":
+    def __sub__(self, other: Module[CoefT, BasisT] | tuple[CoefT, BasisT]) -> Module[CoefT, BasisT]:
         m = self.copy()
         m -= other
         return m
 
-    def __radd__(self, other) -> "Module[CoefT, BasisT]":
-        """Support `sum([...], 0)` pattern."""
-        if other == 0:
-            return self.copy()
-        return self.__add__(other)
+    def __radd__(self, other) -> Module[CoefT, BasisT]:
+        """Return ``other + self``, where ``other`` can be 0, so that ``sum()`` works."""
+        return self.copy() if other == 0 else self + other
 
-    def __rsub__(self, other) -> "Module[CoefT, BasisT]":
-        return (-self).__add__(other)
+    def __rsub__(self, other) -> Module[CoefT, BasisT]:
+        """Return ``other - self``, where ``other`` can be 0."""
+        return -self if other == 0 else -self + other
 
-    def __imul__(self, r: CoefT) -> "Module[CoefT, BasisT]":
-        """Scalar in-place multiplication."""
+    def __neg__(self) -> Module[CoefT, BasisT]:
+        m = self.copy()
+        m.terms = [(-r, s) for r, s in m]
+        return m
+
+    # Multiplication and division by a scalar
+
+    @staticmethod
+    def _check_scalar(r) -> None:
+        """Raise an error if ``r`` is a module element."""
         if isinstance(r, Module):
-            raise ValueError("Module can only be multiplied by scalars.")
-        self.terms = [(coef * r, s) for coef, s in self.terms]
+            raise ValueError("Module can only be multiplied or divided by scalars.")
+
+    def __imul__(self, r: CoefT) -> Module[CoefT, BasisT]:
+        self._check_scalar(r)
+        self.terms = [(coefficient * r, s) for coefficient, s in self]
         return self
 
-    def __mul__(self, r: CoefT) -> "Module[CoefT, BasisT]":
-        if isinstance(r, Module):
-            raise ValueError("Module can only be multiplied by scalars.")
+    def __itruediv__(self, r: CoefT) -> Module[CoefT, BasisT]:
+        self._check_scalar(r)
+        self.terms = [(coefficient / r, s) for coefficient, s in self]
+        return self
+
+    def __ifloordiv__(self, r: CoefT) -> Module[CoefT, BasisT]:
+        self._check_scalar(r)
+        self.terms = [(coefficient // r, s) for coefficient, s in self]
+        return self
+
+    def __mul__(self, r: CoefT) -> Module[CoefT, BasisT]:
         m = self.copy()
         m *= r
         return m
 
-    def __rmul__(self, r: CoefT) -> "Module[CoefT, BasisT]":
-        if isinstance(r, Module):
-            raise ValueError("Module can only be multiplied by scalars.")
+    def __rmul__(self, r: CoefT) -> Module[CoefT, BasisT]:
         return self * r
 
-    def __itruediv__(self, r: CoefT) -> "Module[CoefT, BasisT]":
-        """Scalar in-place true division."""
-        if isinstance(r, Module):
-            raise ValueError("Module can only be divided by scalars.")
-        self.terms = [(coef / r, s) for coef, s in self.terms]
-        return self
-
-    def __truediv__(self, r: CoefT) -> "Module[CoefT, BasisT]":
-        if isinstance(r, Module):
-            raise ValueError("Module can only be divided by scalars.")
+    def __truediv__(self, r: CoefT) -> Module[CoefT, BasisT]:
         m = self.copy()
         m /= r
         return m
 
-    # Backwards-compat: Python 2 names (no-ops in Py3 but keep if old code imports them)
-    __idiv__ = __itruediv__      # type: ignore[assignment]
-    __div__ = __truediv__        # type: ignore[assignment]
-
-    def __ifloordiv__(self, r: CoefT) -> "Module[CoefT, BasisT]":
-        if isinstance(r, Module):
-            raise ValueError("Module can only be divided by scalars.")
-        self.terms = [(coef // r, s) for coef, s in self.terms]
-        return self
-
-    def __floordiv__(self, r: CoefT) -> "Module[CoefT, BasisT]":
-        if isinstance(r, Module):
-            raise ValueError("Module can only be divided by scalars.")
+    def __floordiv__(self, r: CoefT) -> Module[CoefT, BasisT]:
         m = self.copy()
         m //= r
         return m
 
-    def __neg__(self) -> "Module[CoefT, BasisT]":
-        m = self.copy()
-        m.terms = [(-r, s) for r, s in m.terms]
-        return m
-
-    # ---- iteration / access ----
-
-    def __iter__(self) -> Iterator[tuple[CoefT, BasisT]]:
-        """Iterate over terms as ``(coefficient, basis)`` tuples."""
-        self._current_index = 0
-        return self
-
-    def __next__(self) -> tuple[CoefT, BasisT]:
-        if self._current_index >= len(self.terms):
-            raise StopIteration
-        self._current_index += 1
-        return self.terms[self._current_index - 1]
-
-    def __getitem__(self, s: BasisT) -> CoefT:
-        """Return the coefficient of basis element `s`.
-
-        Raises:
-            KeyError: if `s` is not present.
-        """
-        ind = self.index(s)
-        if ind is None:
-            raise KeyError(f"Basis element {s!r} not in module.")
-        return self.terms[ind][0]
-
-    def __setitem__(self, s: BasisT, m: "Module[CoefT, BasisT]") -> None:
-        """Substitute basis element `s` by a module element `m` (linear expansion)."""
-        ind = self.index(s)
-        if ind is None:
-            raise KeyError(f"Basis element {s!r} not in module.")
-        r = self.terms[ind][0]  # current coefficient of s
-        del self.terms[ind]
-        self.extend((coef * r, sb) for coef, sb in m.terms)
-
-    def filter(self, filter_function) -> list[BasisT]:
-        """Return list of basis elements `s` for which `filter_function(s)` is True."""
-        return [s for _, s in self.terms if filter_function(s)]
-
-    # ---- conversions / ordering ----
-
-    def sort(self) -> None:
-        """Sort terms by basis element (lexicographic)."""
-        self.terms = [(r, s) for r, s in sorted(self.terms, key=lambda pair: pair[1])]
-
-    def to_tuple(self) -> list[tuple[CoefT, BasisT]]:
-        """Return a sorted, zero-coefficient-pruned term list."""
-        return [(r, s) for r, s in sorted(self.terms, key=lambda pair: pair[1]) if r]
-
-    @staticmethod
-    def from_tuples(list_of_tuples: Iterable[tuple[CoefT, BasisT]]) -> "Module[CoefT, BasisT]":
-        """Construct a Module from an iterable of (coefficient, basis) pairs, combining duplicates."""
-        expression: Module[CoefT, BasisT] = Module()
-        for r, s in list_of_tuples:
-            expression.append(r, s)
-        return expression
-
-    # ---- comparison / repr ----
+    # Comparison
 
     def __eq__(self, other: object) -> bool:
+        """Return True if the elements are equal, regardless of the order of terms and zero coefficients."""
         if not isinstance(other, Module):
             return NotImplemented
         return self.to_tuple() == other.to_tuple()
 
-    def __ne__(self, other: object) -> bool:
-        if not isinstance(other, Module):
-            return NotImplemented
-        return self.to_tuple() != other.to_tuple()
-
     def __repr__(self) -> str:
-        return (" + ".join(f"{r} [{s}]" for r, s in self.terms)).replace(" + -", " -")
+        return " + ".join(f"{r} [{s}]" for r, s in self).replace(" + -", " -")

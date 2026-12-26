@@ -1,34 +1,21 @@
-"""
-Provides a decorator to add total ordering to a class using a `_compare` method.
-
-This is useful in Python 3 when you want to define a single `_compare()` method and
-automatically get all comparison methods.
-"""
+"""Decorator that defines all comparison operators from a single method ``_compare``."""
 
 __all__ = ["total_ordering_from_compare"]
 __version__ = "1.0"
 __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
-from typing import TypeVar, Callable
+from typing import TypeVar
 
 T = TypeVar("T")
 
 
 def total_ordering_from_compare(cls: type[T]) -> type[T]:
-    """
-    Decorator that adds total ordering to a class by defining all comparison operators
-    using the `_compare(other)` method.
+    """Add the operators ==, !=, <, <=, >, >= to a class with the method ``_compare``.
 
-    The decorated class must implement:
-        def _compare(self, other) -> int
+    The integer ``a._compare(b)`` must be negative if a < b, zero if a = b, and positive if a > b.
 
-    Args:
-        cls: A class with a `_compare` method.
+    Example::
 
-    Returns:
-        The same class with comparison methods `__eq__`, `__ne__`, `__lt__`, `__le__`, `__gt__`, `__ge__`.
-
-    Example:
         @total_ordering_from_compare
         class MyObject:
             def __init__(self, value):
@@ -56,11 +43,7 @@ def total_ordering_from_compare(cls: type[T]) -> type[T]:
     def __ge__(self, other):
         return self._compare(other) >= 0
 
-    setattr(cls, "__eq__", __eq__)
-    setattr(cls, "__ne__", __ne__)
-    setattr(cls, "__lt__", __lt__)
-    setattr(cls, "__le__", __le__)
-    setattr(cls, "__gt__", __gt__)
-    setattr(cls, "__ge__", __ge__)
+    for operator in (__eq__, __ne__, __lt__, __le__, __gt__, __ge__):
+        setattr(cls, operator.__name__, operator)
 
     return cls

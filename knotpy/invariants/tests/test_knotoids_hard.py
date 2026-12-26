@@ -321,18 +321,26 @@ a=V(b0) b=X(a0 c0 d0 c1) c=X(b1 b3 e0 f3) d=X(b2 g0 h3 f0) e=V(c2) f=X(d3 h2 g1 
 """
 
 
+# Knotoids are not central, so the tests only check a few examples: every 160th knotoid,
+# the first few Reidemeister moves (in canonical order) and at most two flypes.
+
+def _some_moves(k, n=5):
+    """The first n diagrams (in canonical order) one Reidemeister move away from k."""
+    return sorted(kp.all_reidemeister_moves(k, depth=1))[:n]
+
+
 def test_bracket():
     kp.settings.allowed_moves="r1,r2,r3,flype"
 
-    knotoids = [kp.from_knotpy_notation(_) for _ in knotoid_codes.split("\n") if _][::80]
+    knotoids = [kp.from_knotpy_notation(_) for _ in knotoid_codes.split("\n") if _][::160]
 
-    for k in knotoids[::5]:
+    for k in knotoids:
         assert kp.sanity_check(k)
         p = kp.kauffman_bracket_skein_module(k, normalize=True)
-        for k_ in kp.all_reidemeister_moves(k, depth=1):
-            p_ = kp.kauffman_bracket_skein_module(k, normalize=True)
+        for k_ in _some_moves(k):
+            p_ = kp.kauffman_bracket_skein_module(k_, normalize=True)
             assert p == p_, f"{p} vs {p_}"
-        for f in kp.find_flypes(k):
+        for f in list(kp.find_flypes(k))[:2]:
             fk = kp.flype(k, f)
             p_ = kp.kauffman_bracket_skein_module(fk, normalize=True)
             assert kp.sanity_check(fk)
@@ -342,16 +350,16 @@ def test_bracket():
 def test_mock():
     kp.settings.allowed_moves="r1,r2,r3,flype"
 
-    knotoids = [kp.from_knotpy_notation(_) for _ in knotoid_codes.split("\n") if _][::80]
+    knotoids = [kp.from_knotpy_notation(_) for _ in knotoid_codes.split("\n") if _][::160]
 
     for k in knotoids:
         print(k)
         assert kp.sanity_check(k)
         p = kp.mock_alexander_polynomial(k)
-        for k_ in kp.all_reidemeister_moves(k, depth=1):
-            p_ = kp.mock_alexander_polynomial(k)
+        for k_ in _some_moves(k):
+            p_ = kp.mock_alexander_polynomial(k_)
             assert p == p_, f"{p} vs {p_}"
-        for f in kp.find_flypes(k):
+        for f in list(kp.find_flypes(k))[:2]:
             fk = kp.flype(k, f)
             p_ = kp.mock_alexander_polynomial(fk)
             assert kp.sanity_check(fk)
@@ -361,17 +369,16 @@ def test_mock():
 def test_arrow():
     kp.settings.allowed_moves="r1,r2,r3,flype"
 
-    knotoids = [kp.from_knotpy_notation(_) for _ in knotoid_codes.split("\n") if _][::100]
+    knotoids = [kp.from_knotpy_notation(_) for _ in knotoid_codes.split("\n") if _][::160]
 
     for k in knotoids:
         print(k)
         assert kp.sanity_check(k)
         p = kp.arrow_polynomial(k, normalize=True)
-        for i, k_ in enumerate(kp.all_reidemeister_moves(k, depth=1)):
-            if i%10:continue
-            p_ = kp.arrow_polynomial(k, normalize=True)
+        for k_ in _some_moves(k):
+            p_ = kp.arrow_polynomial(k_, normalize=True)
             assert p == p_, f"{p} vs {p_}"
-        for f in kp.find_flypes(k):
+        for f in list(kp.find_flypes(k))[:2]:
             fk = kp.flype(k, f)
             p_ = kp.arrow_polynomial(fk, normalize=True)
             assert kp.sanity_check(fk)
@@ -381,16 +388,16 @@ def test_arrow():
 def test_affine():
     kp.settings.allowed_moves="r1,r2,r3,flype"
 
-    knotoids = [kp.from_knotpy_notation(_) for _ in knotoid_codes.split("\n") if _][::80]
+    knotoids = [kp.from_knotpy_notation(_) for _ in knotoid_codes.split("\n") if _][::160]
 
     for k in knotoids:
         print(k)
         assert kp.sanity_check(k)
         p = kp.affine_index_polynomial(k)
-        for k_ in kp.all_reidemeister_moves(k, depth=1):
-            p_ = kp.affine_index_polynomial(k)
+        for k_ in _some_moves(k):
+            p_ = kp.affine_index_polynomial(k_)
             assert p == p_, f"{p} vs {p_}"
-        for f in kp.find_flypes(k):
+        for f in list(kp.find_flypes(k))[:2]:
             fk = kp.flype(k, f)
             p_ = kp.affine_index_polynomial(fk)
             assert kp.sanity_check(fk)

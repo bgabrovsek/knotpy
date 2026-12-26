@@ -6,6 +6,7 @@ Run with pytest, or run this file directly to print a full report:
 """
 
 from collections import defaultdict
+from functools import lru_cache
 
 import sympy as sp
 
@@ -21,8 +22,9 @@ def _all_graphs():
     return kp.thetas() + kp.handcuffs()
 
 
+@lru_cache(maxsize=1)
 def _stored_yamadas() -> dict:
-    """Return {public name: Yamada polynomial} as stored in the input file."""
+    """Return {public name: Yamada polynomial} as stored in the input file (read once)."""
     table = load_invariant_table(
         filename=_DATA_DIR / "thetas_yamada.csv.gz",
         evaluate=False,
@@ -31,10 +33,19 @@ def _stored_yamadas() -> dict:
     return {name.upper(): sp.expand(_eval_poly(value)) for name, value in table.items()}
 
 
-def yamada_mismatches() -> list[str]:
-    """Return names whose computed Yamada polynomial differs from the stored one."""
+def yamada_mismatches(graphs=None) -> list[str]:
+    """Return names whose computed Yamada polynomial differs from the stored one (for all graphs by default)."""
     stored = _stored_yamadas()
-    return [k.name for k in _all_graphs() if sp.expand(kp.yamada(k) - stored[k.name]) != 0]
+    graphs = _all_graphs() if graphs is None else graphs
+    return [k.name for k in graphs if sp.expand(kp.yamada(k) - stored[k.name]) != 0]
+
+
+def _yamada_sample():
+    """All graphs with up to 5 crossings and two larger ones (the 7-crossing polynomials are slow)."""
+    graphs = _all_graphs()
+    small = [k for k in graphs if k.number_of_crossings <= 5]
+    large = [k for k in graphs if k.number_of_crossings > 5]
+    return small + large[::63]
 
 
 def shared_yamadas(up_to_mirror: bool = True) -> list[list[str]]:
@@ -91,7 +102,8 @@ def test_counts_match_moriuchi():
 
 
 def test_computed_yamada_equals_stored():
-    assert yamada_mismatches() == []
+    """A sample, to keep the test quick. Run this file directly to check every graph."""
+    assert yamada_mismatches(_yamada_sample()) == []
 
 
 def test_yamada_polynomials_are_unique():
@@ -99,8 +111,12 @@ def test_yamada_polynomials_are_unique():
 
 
 def test_diagrams_are_minimal():
-    """Simplifying a table diagram must never give fewer crossings."""
-    assert non_minimal_diagrams(depth=1) == []
+    """Simplifying a table diagram must never give fewer crossings.
+
+    Depth 0 only uses moves that do not add crossings, to keep the test quick. Run this file directly for the
+    deeper check (depth 1).
+    """
+    assert non_minimal_diagrams(depth=0) == []
 
 
 if __name__ == "__main__":

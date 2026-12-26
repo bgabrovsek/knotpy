@@ -13,7 +13,7 @@ from knotpy.algorithms.disjoint_union import number_of_disjoint_components
 from knotpy.drawing._support import _visible
 from knotpy.utils.geometry import (Circle, CircularArc, Line, Segment, perpendicular_arc, is_angle_between, antipode,
                                    tangent_line, middle, bisector, bisect, split, angle_between,
-                                   perpendicular_arc_through_point, BoundingBox, weighted_circle_center_mean, orient_arc, arc_from_circle_and_points, arc_from_diameter)
+                                   perpendicular_arc_through_point, weighted_circle_center_mean, orient_arc, arc_from_circle_and_points, arc_from_diameter)
 from knotpy.utils.circlepack import circle_pack
 from knotpy.utils.disjoint_union_set import DisjointSetUnion
 from knotpy.drawing.alignment import canonically_rotate_circles

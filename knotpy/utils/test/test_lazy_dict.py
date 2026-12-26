@@ -1,4 +1,4 @@
-from knotpy.utils.dict_utils import LazyDict#, #LazyEvalDict, LazyLoadDict
+from knotpy.utils.dict_utils import LazyDict
 
 _loaded = False
 _evaluated = []
@@ -10,7 +10,6 @@ def _data_loader():
 
 def _eval(s: str):
     global _evaluated
-    #print("[evaluating {}]".format(s))
     _evaluated.append(s)
     return eval(s)
 

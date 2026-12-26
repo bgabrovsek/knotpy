@@ -1,7 +1,10 @@
+"""Circle packings with prescribed tangencies, used for drawing diagrams.
+
+The radii are computed by the iterative algorithm of C. R. Collins and K. Stephenson, "A circle packing
+algorithm", Comput. Geom. 25 (2003). A packing is a dictionary {key: (center, radius)}.
 """
-Implements a fast, dependency-free algorithm for packing circles with
-prescribed tangencies. Used internally in KnotPy for layout of graph structures.
-"""
+
+from math import acos, e, pi, sin
 
 __all__ = [
     "circle_pack",
@@ -12,35 +15,30 @@ __all__ = [
 __version__ = "1.0"
 __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
-tolerance = 1 + 1e-12  # Convergence threshold
+tolerance = 1 + 1e-12  # convergence threshold
 
 
 def circle_pack(internal: dict[str, list[str]], external: dict[str, float]) -> dict[str, tuple[complex, float]]:
-    """
-    Compute a circle packing layout given prescribed tangencies.
+    """Return the circle packing with given tangencies.
 
-    Internal circles are surrounded by a cycle of other circles; external circles
-    have fixed radii.
+    The neighbors of an internal circle form a closed chain of circles around it, each tangent to the
+    internal circle and to the next one. External circles form the boundary of the packing.
 
     Args:
-        internal: Mapping of internal keys to cyclic list of neighbor keys.
-        external: Mapping of external keys to fixed radii.
+        internal: Dictionary {circle: cyclic list of its neighbors}.
+        external: Dictionary {circle: radius}.
 
     Returns:
-        A dictionary mapping each key to a (center, radius) pair.
+        dict: Packing {circle: (center, radius)}.
 
     Raises:
-        ValueError: If keys are not disjoint or external radii are non-positive.
+        ValueError: If a circle is both internal and external, or if an external radius is not positive.
 
     Example:
-        >>> internal = {'A': ['B', 'C', 'D']}
-        >>> external = {'B': 1.0, 'C': 1.0, 'D': 1.0}
-        >>> packing = circle_pack(internal, external)
-        >>> len(packing)
-        4
+        >>> packing = circle_pack({'A': ['B', 'C', 'D']}, {'B': 1.0, 'C': 1.0, 'D': 1.0})
+        >>> round(packing['A'][1], 6)  # 2/√3 - 1
+        0.154701
     """
-    from math import pi, sin
-
     if min(external.values()) <= 0:
         raise ValueError("circle_pack: external radii must be positive")
     radii = dict(external)
@@ -48,7 +46,7 @@ def circle_pack(internal: dict[str, list[str]], external: dict[str, float]) -> d
     for k in internal:
         if k in external:
             raise ValueError("circle_pack: keys are not disjoint")
-        radii[k] = 1.0  # Initial guess
+        radii[k] = 1.0  # initial guess
 
     last_change = 2.0
     while last_change > tolerance:
@@ -56,7 +54,7 @@ def circle_pack(internal: dict[str, list[str]], external: dict[str, float]) -> d
         for k in internal:
             theta = flower(radii, k, internal[k])
             n = len(internal[k])
-            # Estimate new radius based on current angle sum
+            # new radius from the current sum of angles
             hat = radii[k] / (1 / sin(theta / (2 * n)) - 1)
             new_rad = hat * (1 / (sin(pi / n)) - 1)
             ratio = max(new_rad / radii[k], radii[k] / new_rad)
@@ -75,18 +73,9 @@ def circle_pack(internal: dict[str, list[str]], external: dict[str, float]) -> d
 
 
 def invert_packing(packing: dict[str, tuple[complex, float]], center: complex) -> dict[str, tuple[complex, float]]:
-    """
-    Invert all circles in the packing around a given complex point.
+    """Return the packing inverted through the unit circle around ``center`` and reflected (z → 1 / (z - center)).
 
-    Args:
-        packing: Dictionary mapping keys to (center, radius) pairs.
-        center: Complex point to invert around.
-
-    Returns:
-        A new packing where all circles are inverted.
-
-    Example:
-        >>> inverted = invert_packing(packing, 0j)
+    The point ``center`` must not lie on any of the circles.
     """
     result: dict[str, tuple[complex, float]] = {}
     for k, (z, r) in packing.items():
@@ -101,17 +90,7 @@ def invert_packing(packing: dict[str, tuple[complex, float]], center: complex) -
 
 
 def normalize_packing(packing: dict[str, tuple[complex, float]], k: str = None, target: float = 1.0) -> dict[str, tuple[complex, float]]:
-    """
-    Normalize the packing so that a given circle has radius `target`.
-
-    Args:
-        packing: Mapping from keys to (center, radius).
-        k: Optional key of the circle to normalize. If None, uses the smallest.
-        target: Desired radius for the selected circle.
-
-    Returns:
-        New packing with all circles scaled accordingly.
-    """
+    """Return the packing scaled so that the circle ``k`` (the smallest one by default) has radius ``target``."""
     if k is None:
         r = min(r for _, r in packing.values())
     else:
@@ -121,22 +100,18 @@ def normalize_packing(packing: dict[str, tuple[complex, float]], k: str = None, 
 
 
 def invert_around(packing: dict[str, tuple[complex, float]], k: str, smallCircles: list[str] | None = None) -> dict[str, tuple[complex, float]]:
-    """
-    Invert packing so that circle `k` surrounds the others.
+    """Return the inverted packing in which the circle ``k`` surrounds all other circles.
 
-    This finds a Möbius transform (via inversion) that places circle `k` large
-    enough to contain the others, based on a grid search.
+    The center of the inversion is chosen by a grid search, so that the smallest circle is as large as
+    possible relative to ``k``.
 
     Args:
-        packing: The circle packing to invert.
-        k: Key of the desired outer circle.
-        smallCircles: Optional list of keys to consider in optimization.
-
-    Returns:
-        A new packing with optimized inversion.
+        packing: Circle packing.
+        k: Circle that becomes the outer circle.
+        smallCircles: If given, consider only these circles when looking for the smallest one.
     """
     z, r = packing[k]
-    optpack = {kk: packing[kk] for kk in smallCircles} if smallCircles else packing
+    optpack = {kk: packing[kk] for kk in {k, *smallCircles}} if smallCircles else packing
     q, g = z, r * 0.4
     old_rad = None
     ratio = 2.0
@@ -150,11 +125,10 @@ def invert_around(packing: dict[str, tuple[complex, float]], k: str, smallCircle
 
     return invert_packing(packing, q)
 
-# Internal utilities
 
 def acxyz(x: float, y: float, z: float) -> float:
-    """Angle at x between y and z using circle geometry."""
-    from math import acos, pi
+    """Return the angle at the center of the circle with radius ``x`` in the triangle formed by the centers of
+    three pairwise tangent circles with radii ``x``, ``y``, ``z``."""
     try:
         return acos(((x + y) ** 2 + (x + z) ** 2 - (y + z) ** 2) / (2.0 * (x + y) * (x + z)))
     except (ValueError, ZeroDivisionError):
@@ -162,14 +136,19 @@ def acxyz(x: float, y: float, z: float) -> float:
 
 
 def flower(radius: dict[str, float], center: str, cycle: list[str]) -> float:
-    """Sum of angles at center formed with its neighboring cycle."""
+    """Return the sum of angles at the circle ``center``, formed by the consecutive circles of ``cycle``.
+
+    The circles close up around ``center`` if the sum is 2π.
+    """
     return sum(acxyz(radius[center], radius[cycle[i - 1]], radius[cycle[i]])
                for i in range(len(cycle)))
 
 
 def place(placements: dict[str, complex], radii: dict[str, float], internal: dict[str, list[str]], center: str) -> None:
-    """Recursively place neighbors of a given center based on geometry."""
-    from math import e
+    """Compute the centers of the neighbors of ``center`` and, recursively, of their neighbors.
+
+    The centers are added to ``placements``, which must already contain ``center`` and one of its neighbors.
+    """
     if center not in internal:
         return
     cycle = internal[center]
@@ -184,7 +163,11 @@ def place(placements: dict[str, complex], radii: dict[str, float], internal: dic
 
 
 def test_grid(packing: dict[str, tuple[complex, float]], k: str, z: complex, r: float, q: complex, g: complex):
-    """Yield candidate centers and their resulting smallest radius after inversion and normalization."""
+    """Yield (smallest radius, i, j, center of inversion) for the points of a 5 × 5 grid around ``q`` with step ``g``.
+
+    Only the points inside the circle ``k``, with center ``z`` and radius ``r``, are used. The inverted packing
+    is scaled so that ``k`` has radius 1.
+    """
     for i in (-2, -1, 0, 1, 2):
         for j in (-2, -1, 0, 1, 2):
             center = q + i * g + j * 1j * g

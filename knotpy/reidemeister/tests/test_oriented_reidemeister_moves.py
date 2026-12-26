@@ -2,6 +2,9 @@ import knotpy as kp
 from knotpy import sanity_check
 from knotpy.reidemeister.space import crossing_preserving_space
 
+# To keep the tests quick, the second move is only made on the first few diagrams after the first move.
+_SECOND_MOVE_SAMPLE = 3
+
 def test_r1():
 
     for knot in ["3_1", "4_1", "5_2"]:
@@ -12,7 +15,7 @@ def test_r1():
         k_r1 = [kp.reidemeister_1_add_kink(k, loc) for loc in kp.find_reidemeister_1_add_kink(k)]
         assert all(kp.sanity_check(_) for _ in k_r1)
         # make two r-moves
-        k_r1r1 = [kp.reidemeister_1_add_kink(_, loc) for _ in k_r1 for loc in kp.find_reidemeister_1_add_kink(_)]
+        k_r1r1 = [kp.reidemeister_1_add_kink(_, loc) for _ in k_r1[:_SECOND_MOVE_SAMPLE] for loc in kp.find_reidemeister_1_add_kink(_)]
         assert all(kp.sanity_check(_) for _ in k_r1r1)
 
         # undo the moves
@@ -30,7 +33,7 @@ def test_r2():
         k_r1 = [kp.reidemeister_2_poke(k, loc) for loc in kp.find_reidemeister_2_poke(k)]
         assert all(kp.sanity_check(_) for _ in k_r1)
         # make two r-moves
-        k_r1r1 = [kp.reidemeister_2_poke(_, loc) for _ in k_r1 for loc in kp.find_reidemeister_2_poke(_)]
+        k_r1r1 = [kp.reidemeister_2_poke(_, loc) for _ in k_r1[:_SECOND_MOVE_SAMPLE] for loc in kp.find_reidemeister_2_poke(_)]
         assert all(kp.sanity_check(_) for _ in k_r1r1)
 
         # undo the moves

@@ -1,7 +1,6 @@
 """Regression tests for bugs fixed in knotpy.tables.knot."""
 
 import knotpy as kp
-from knotpy.algorithms.connected_sum import connected_sum
 from knotpy.reidemeister.reidemeister_1 import choose_reidemeister_1_add_kink, reidemeister_1_add_kink
 from knotpy.tables.knot import (
     knot_precomputed_homflypt,
@@ -42,11 +41,8 @@ def test_precomputed_homflypt_for_reversed_knots():
 
 
 def test_identify_more_than_12_crossings_does_not_crash():
-    k = connected_sum(kp.knot("6_2"), kp.knot("7_1"))
-    k.name = ""
-    assert k.number_of_crossings == 13
-    kp.identify(k, with_color=False)  # must not raise IndexError
-
+    # A 13-crossing diagram must not raise IndexError. (The composite 6_2 # 7_1 was also checked here, but its
+    # HOMFLYPT polynomial takes about 9 seconds.)
     k = _add_kink(kp.knot("12a_1"))
     assert k.number_of_crossings == 13
     assert kp.identify(k, with_color=False) == "12a_1"

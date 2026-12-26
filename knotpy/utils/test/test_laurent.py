@@ -7,8 +7,6 @@ from knotpy.utils.laurent import (
     normalize_laurent,
     normalize_symmetric,
     extract_variables,
-    #canonicalize_under_variable_permutation,
-    # tuples_to_laurent,
 )
 
 

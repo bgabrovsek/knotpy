@@ -120,14 +120,8 @@ def test_find_class():
     dsu[5] = 1
     assert dsu.find(0) == dsu.find(1) == dsu.find(5)
 
-    print(dsu.find(5))
-
 
 if __name__ == "__main__":
-    test_find_class()
-    exit()
-
-
     # Manual runner: invoke all tests directly (handy without pytest)
     for name, func in list(globals()).items():
         if name.startswith("test_") and callable(func):

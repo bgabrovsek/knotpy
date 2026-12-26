@@ -226,12 +226,5 @@ def test_thetas_recursive():
             raise ValueError("Invalid Yamada")
 
 if __name__ == '__main__':
-    print("Yamada from paper")
-    test_yamada_examples_from_paper()
-    print("Thetas recursive")
-    test_thetas_recursive()
-    print("Reidemeister")
     test_yamada_reidemeister()
-    print("Moriuchi")
-    test_yamada_moriuchi()
 

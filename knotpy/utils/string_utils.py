@@ -1,12 +1,4 @@
-# knotpy/utils/string_utils.py
-
-"""
-String utilities for KnotPy.
-
-Currently includes:
-- `abcABC`: convenience alphabet string (a–z + A–Z).
-- `multi_replace`: repeated multi-substring replacement.
-"""
+"""String utilities."""
 
 from __future__ import annotations
 
@@ -16,61 +8,42 @@ __all__ = ["abcABC", "multi_replace"]
 __version__ = "1.0"
 __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
-abcABC = string.ascii_lowercase + string.ascii_uppercase
-# TODO: use string.ascii_letters
-
+abcABC = string.ascii_letters  # a-z, A-Z
 
 
 def multi_replace(text: str, *replacements: tuple[str, str] | dict[str, str]) -> str:
-    """Repeatedly apply multiple substring replacements until no change occurs.
+    """Replace substrings repeatedly, until the text no longer changes.
 
-    Replacements can be given as `(old, new)` tuples or `{old: new}` dicts.
-    All replacements are applied in sequence per pass, and the process repeats
-    until the text stops changing or `max_passes` is reached.
-
-    Note:
-        If your replacements create a cycle (e.g., `("A","B")` and `("B","A")`),
-        the function would otherwise loop forever. `max_passes` prevents that;
-        if reached, the current text is returned.
+    In each pass, the replacements are applied one after another in the given order.
 
     Args:
-        text: Input string to transform.
-        *replacements: One or more `(old, new)` tuples or `{old: new}` dicts.
-        max_passes: Safety cap on the number of full replacement passes.
+        text: Input string.
+        *replacements: Pairs ``(old, new)`` or dictionaries ``{old: new}``.
 
-    Returns:
-        The transformed string.
+    Raises:
+        ValueError: If the replacements never stabilize, e.g. ``("a", "b"), ("b", "ca")``.
 
     Examples:
         >>> multi_replace("AAAABC", ("AA", "a"), {"B": "b"}, ("C", "c"))
-        'aabc'  # first pass: AAAABC -> aAABC -> aaABC -> aabC -> aab c
-                # second pass: aabc (no change) -> stop
-
+        'aabc'
         >>> multi_replace("foo-bar", ("foo", "bar"), ("bar", "baz"))
-        'bar-baz'
+        'baz-baz'
     """
-    if not replacements:
-        return text
-
-    # Normalize input into a list of (old, new) tuples for fast iteration
-    normalized = []
+    pairs = []
     for r in replacements:
-        if isinstance(r, dict):
-            normalized.extend(r.items())
-        else:
-            old, new = r
-            normalized.append((old, new))
+        pairs.extend(r.items() if isinstance(r, dict) else [r])
 
-    while True:
+    seen = set()
+    max_length = 1000 * (len(text) + sum(len(new) for _, new in pairs))
+    while text not in seen:
+        seen.add(text)
         before = text
-        for old, new in normalized:
+        for old, new in pairs:
             if old:
                 text = text.replace(old, new)
         if text == before:
+            return text
+        if len(text) > max_length or len(seen) > 1000:
             break
 
-    return text
-
-
-if __name__ == "__main__":
-    pass
+    raise ValueError("The replacements do not stabilize.")

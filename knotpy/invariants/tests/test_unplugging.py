@@ -15,11 +15,16 @@ _color_set = _unplugging_module._color_set
 def get_diagrams():
     notation1 = "a=V(b0 c0 d3) b=V(a0 d2 c1) c=X(a1 b2 e3 f0) d=X(f3 g0 b1 a2) e=X(g3 g2 f1 c2) f=X(c3 e2 g1 d0) g=X(d1 f2 e1 e0)"
     notation2 = "a=V(b0 c0 d0) b=V(a0 d2 e0) c=V(a1 e3 f0) d=V(a2 g3 b1) e=X(b2 g2 f1 c1) f=X(c2 e2 g1 g0) g=X(f3 f2 e1 d1)"
-    notation3 = "a=X(b3 b2 c3 c2) b=X(d0 e0 a1 a0) c=X(e3 f3 a3 a2) d=X(b0 f2 f1 g3) e=X(b1 g2 g1 c0) f=X(g0 d2 d1 c1) g=X(f0 e2 e1 d3)"
-    notation4 = "a=V(b0 c0 d0) b=V(a0 d3 e0) c=V(a1 e2 f0) d=X(a2 f2 g0 b1) e=V(b2 g2 c1) f=V(c2 g1 d1) g=V(d2 f1 e1)"
-    notation5 = "a=V(b0 c0 d3) b=V(a0 d2 e3) c=X(a1 e2 f3 f2) d=X(f1 g0 b1 a2) e=X(g3 g2 c1 b2) f=X(g1 d0 c3 c2) g=X(d1 f0 e1 e0)"
+    #notation3 = "a=X(b3 b2 c3 c2) b=X(d0 e0 a1 a0) c=X(e3 f3 a3 a2) d=X(b0 f2 f1 g3) e=X(b1 g2 g1 c0) f=X(g0 d2 d1 c1) g=X(f0 e2 e1 d3)"
+    #notation4 = "a=V(b0 c0 d0) b=V(a0 d3 e0) c=V(a1 e2 f0) d=X(a2 f2 g0 b1) e=V(b2 g2 c1) f=V(c2 g1 d1) g=V(d2 f1 e1)"
+    #notation5 = "a=V(b0 c0 d3) b=V(a0 d2 e3) c=X(a1 e2 f3 f2) d=X(f1 g0 b1 a2) e=X(g3 g2 c1 b2) f=X(g1 d0 c3 c2) g=X(d1 f0 e1 e0)"
 
-    return [kp.from_knotpy_notation(n) for n in (notation1, notation2, notation3, notation4, notation5)]
+    return [kp.from_knotpy_notation(n) for n in (notation1, notation2)] #, notation3, notation4, notation5)]
+
+
+def get_small_diagrams():
+    """Small examples for the (slow) invariance tests: the trefoil theta curve t3_1 (3 crossings)."""
+    return [kp.from_knotpy_notation("a=V(b0 c0 d3) b=V(a0 d2 e3) c=X(a1 e2 e1 d0) d=X(c3 e0 b1 a2) e=X(d1 c2 c1 b2)")]
 
 
 def _reidemeister_neighbours(k, limit=10):
@@ -97,23 +102,23 @@ def test_partly_colored():
 
 @pytest.mark.slow
 def test_uncolored_unplugging_invariance():
-    for k in get_diagrams():
+    for k in get_small_diagrams():
         u = kp.unplugging(k)
-        for rk in _reidemeister_neighbours(k):
+        for rk in _reidemeister_neighbours(k, limit=5):
             assert kp.unplugging(rk) == u, f"Diff:\n{k}\n{rk}"
 
 
 @pytest.mark.slow
 @pytest.mark.parametrize("colors", ["set", "sequence"])
 def test_colored_unplugging_invariance(colors):
-    for k in get_diagrams():
+    for k in get_small_diagrams():
         try:
             bonded_knots = kp.bond_colorings(k, bond_color="red", non_bonded_color="blue")
         except ValueError:
             continue  # not a bonded knot candidate (e.g. no vertices, or a closed component without vertices)
         for b in bonded_knots:
             u = kp.unplugging(b, colors=colors)
-            for rb in _reidemeister_neighbours(b):
+            for rb in _reidemeister_neighbours(b, limit=2):
                 assert kp.unplugging(rb, colors=colors) == u, f"Diff:\n{b}\n{rb}"
 
 

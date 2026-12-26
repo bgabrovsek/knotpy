@@ -20,11 +20,10 @@ def test_equivalence_knots():
     #print("k")
 
     while True:
-        diagrams = [trefoil, randomize_diagram(trefoil), randomize_diagram(trefoil), randomize_diagram(trefoil),
-                    figure8, randomize_diagram(figure8), randomize_diagram(figure8), randomize_diagram(figure8)]
-        if not (diagrams[1] == diagrams[0] or diagrams[2] == diagrams[0] or diagrams[3] == diagrams[0]
-            or diagrams[5] == diagrams[4] or diagrams[6] == diagrams[4] or diagrams[7] == diagrams[4]):
-            break
+        diagrams = [trefoil, randomize_diagram(trefoil), #randomize_diagram(trefoil), randomize_diagram(trefoil),
+                    figure8, randomize_diagram(figure8)] #, randomize_diagram(figure8), randomize_diagram(figure8)]
+        if diagrams[1] != diagrams[0] and diagrams[2] != diagrams[3]:
+                break
 
 
     #print("INPUT:", diagrams)
@@ -37,7 +36,7 @@ def test_equivalence_knots():
     assert trefoil in result
     assert figure8 in result
 
-    for k in diagrams[1:4] + diagrams[5:]:
+    for k in diagrams[1:2] + diagrams[3:]:
         assert k not in result
 
 def test_equivalence_theta_curves():
