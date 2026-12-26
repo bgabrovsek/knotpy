@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from typing import Any
 
+from knotpy.notation.dt import from_dt_notation, to_dt_notation
 from knotpy.notation.em import from_condensed_em_notation, from_em_notation, to_condensed_em_notation, to_em_notation
 from knotpy.notation.native import from_knotpy_notation, to_knotpy_notation
 from knotpy.notation.pd import from_condensed_pd_notation, from_pd_notation, to_condensed_pd_notation, to_pd_notation
@@ -25,6 +26,7 @@ _NOTATIONS = (
     (("pd", "planardiagram", "planar"), to_pd_notation, from_pd_notation),
     (("cpd", "pdc", "condensedpd", "pdcondensed"), to_condensed_pd_notation, from_condensed_pd_notation),
     (("plantri", "planarcode", "pl"), to_plantri_notation, from_plantri_notation),
+    (("dt", "dowker", "dowkerthistlethwaite"), to_dt_notation, from_dt_notation),
 )
 
 _TO_NOTATION = {name: to_function for names, to_function, _ in _NOTATIONS for name in names}
@@ -46,7 +48,7 @@ def to_notation_dispatcher(notation: str) -> Callable[..., Any]:
 
     Args:
         notation: Name of the notation: ``"native"``, ``"em"``, ``"condensed em"`` (or ``"cem"``), ``"pd"``,
-            ``"condensed pd"`` (or ``"cpd"``), or ``"plantri"``. Case and punctuation are ignored.
+            ``"condensed pd"`` (or ``"cpd"``), ``"plantri"``, or ``"dt"``. Case and punctuation are ignored.
 
     Raises:
         ValueError: If the notation is unknown.

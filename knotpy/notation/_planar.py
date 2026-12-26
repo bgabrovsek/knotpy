@@ -9,7 +9,7 @@ from knotpy.utils.disjoint_union_set import DisjointSetUnion
 Pair = tuple[Hashable, int]  # endpoint (node, position)
 
 
-def _is_planar(twins: dict[Pair, Pair]) -> bool:
+def is_planar(twins: dict[Pair, Pair]) -> bool:
     """Return True if the arcs, given by twins, form a planar diagram. Other endpoints are ignored."""
     positions: dict[Hashable, list[int]] = {}
     for node, position in sorted(twins, key=lambda ep: ep[1]):
@@ -61,7 +61,7 @@ def planar_twins(parallel_arcs: list[tuple[list[Pair], list[Pair]]]) -> dict[Pai
         us, vs = remaining[0]
         for rotation in range(0, len(us), 2 if us == vs else 1):  # an odd rotation connects a loop to itself
             new_twins = twins | connect(us, vs, rotation)
-            if _is_planar(new_twins) and (result := extend(new_twins, remaining[1:])):
+            if is_planar(new_twins) and (result := extend(new_twins, remaining[1:])):
                 return result
         return None
 
@@ -70,7 +70,7 @@ def planar_twins(parallel_arcs: list[tuple[list[Pair], list[Pair]]]) -> dict[Pai
         twins |= connect(us, vs, 0)
 
     ambiguous = [(us, vs) for us, vs in parallel_arcs if len(us) > 1]
-    if ambiguous and not _is_planar(twins):
+    if ambiguous and not is_planar(twins):
         unique = {}
         for us, vs in parallel_arcs:
             if len(us) == 1:

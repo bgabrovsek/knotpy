@@ -200,7 +200,7 @@ def test_topoly():
 
 
 def test_dt_of_links():
-    assert kp.to_dt_notation(PlanarDiagram("L2a1")) == ((4,), (2,))
+    assert kp.to_dt_notation(PlanarDiagram("L2a1")) == [[4], [2]]
     for name in ("L4a1", "L5a1", "L6a4", "L7n1", "L8n3"):
         k = PlanarDiagram(name)
         labels = [abs(label) for component in kp.to_dt_notation(k) for label in component]
@@ -209,7 +209,7 @@ def test_dt_of_links():
 
 def test_dt_of_split_link():
     k = kp.disjoint_union(kp.knot("3_1"), kp.knot("3_1"))
-    assert kp.to_dt_notation(k) == ((4, 6, 2), (10, 12, 8))
+    assert kp.to_dt_notation(k) == [[4, 6, 2], [10, 12, 8]]
 
 
 # dispatcher
