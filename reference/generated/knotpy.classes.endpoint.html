@@ -45,7 +45,7 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="ensure_arc" href="knotpy.classes.endpoint.ensure_arc.html" />
+    <link rel="next" title="Arc" href="knotpy.classes.endpoint.Arc.html" />
     <link rel="prev" title="classes" href="knotpy.classes.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -585,8 +585,7 @@
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="knotpy.classes.html">classes</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 current active has-children"><a aria-current="page" class="current reference internal" href="#">endpoint</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.ensure_arc.html">ensure_arc</a></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.ensure_endpoint.html">ensure_endpoint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.Arc.html">Arc</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html">Endpoint</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.IngoingEndpoint.html">IngoingEndpoint</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.OutgoingEndpoint.html">OutgoingEndpoint</a></li>
@@ -594,7 +593,6 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.classes.freezing.html">freezing</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.freezing.freeze.html">freeze</a></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.freezing.frozen.html">frozen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.freezing.lock.html">lock</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.freezing.unfreeze.html">unfreeze</a></li>
 </ul>
@@ -623,7 +621,41 @@
 <li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_bugfixes.test_virtual_crossing_str_differs_from_vertex.html">test_virtual_crossing_str_differs_from_vertex</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.html">test_endpoint</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.html">test_classes_bugfixes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_add_node_errors.html">test_add_node_errors</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_arc_contains_endpoints_of_the_diagram.html">test_arc_contains_endpoints_of_the_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_compare_nodes_with_missing_endpoints.html">test_compare_nodes_with_missing_endpoints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_copies_of_an_unfrozen_diagram_are_independent.html">test_copies_of_an_unfrozen_diagram_are_independent</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_copy_oriented_to_unoriented_subclass.html">test_copy_oriented_to_unoriented_subclass</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_copy_unoriented_to_oriented.html">test_copy_unoriented_to_oriented</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_copy_with_missing_endpoints.html">test_copy_with_missing_endpoints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_endpoint_as_key.html">test_endpoint_as_key</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_equal_objects_have_equal_hash.html">test_equal_objects_have_equal_hash</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_equality_of_attributes_with_different_types.html">test_equality_of_attributes_with_different_types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_equality_with_other_types.html">test_equality_with_other_types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_filtered_view_contains_only_its_type.html">test_filtered_view_contains_only_its_type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_frozen_diagram_cannot_be_modified.html">test_frozen_diagram_cannot_be_modified</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_locked_diagram.html">test_locked_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_missing_keys.html">test_missing_keys</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_node_names_of_different_types.html">test_node_names_of_different_types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_number_of_faces.html">test_number_of_faces</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_permute_node_with_loops.html">test_permute_node_with_loops</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_relabel_nodes_with_the_same_name.html">test_relabel_nodes_with_the_same_name</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_remove_and_convert_all_nodes_of_a_view.html">test_remove_and_convert_all_nodes_of_a_view</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_remove_nodes_with_loops.html">test_remove_nodes_with_loops</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_remove_the_same_arc_twice.html">test_remove_the_same_arc_twice</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_repr_of_views.html">test_repr_of_views</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_sign_with_missing_endpoints.html">test_sign_with_missing_endpoints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_unknown_name.html">test_unknown_name</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_views_after_pickle_and_deepcopy.html">test_views_after_pickle_and_deepcopy</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.html">test_endpoint</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.test_endpoint_from_pair.html">test_endpoint_from_pair</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.test_iteration_and_attributes.html">test_iteration_and_attributes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.test_twin.html">test_twin</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.classes.tests.test_faces.html">test_faces</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_faces.test_faces.html">test_faces</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_faces.test_hopf.html">test_hopf</a></li>
@@ -865,6 +897,7 @@
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.html">test_unplugging</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.get_diagrams.html">get_diagrams</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.get_small_diagrams.html">get_small_diagrams</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.show_uncolored_unplugging.html">show_uncolored_unplugging</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_canonical_sequence_closed.html">test_canonical_sequence_closed</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_canonical_sequence_open.html">test_canonical_sequence_open</a></li>
@@ -899,7 +932,6 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.notation.dt.html">dt</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.notation.dt.flatten_nested_list.html">flatten_nested_list</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.notation.dt.from_dt_notation.html">from_dt_notation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.notation.dt.to_dt_notation.html">to_dt_notation</a></li>
 </ul>
@@ -929,10 +961,60 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.notation.tests.html">tests</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_dt.html">test_dt</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_does_not_change_the_diagram.html">test_does_not_change_the_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_empty_diagram.html">test_empty_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_formats.html">test_formats</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_invalid_notation.html">test_invalid_notation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_kinks.html">test_kinks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_knotinfo.html">test_knotinfo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_linkinfo.html">test_linkinfo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_notation_without_a_planar_diagram.html">test_notation_without_a_planar_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_oriented.html">test_oriented</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_other_nodes.html">test_other_nodes</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_dt_identify.html">test_dt_identify</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt_identify.test_identify.html">test_identify</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_notation.html">test_notation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation.test_native_notation_from.html">test_native_notation_from</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation.test_native_notation_to.html">test_native_notation_to</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation.test_native_notation_to_from.html">test_native_notation_to_from</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.html">test_notation_bugfixes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_condensed_em_separator.html">test_condensed_em_separator</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_condensed_pd_isolated_vertex.html">test_condensed_pd_isolated_vertex</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_dispatcher_condensed_pd.html">test_dispatcher_condensed_pd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_dt_of_links.html">test_dt_of_links</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_dt_of_split_link.html">test_dt_of_split_link</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_em.html">test_em</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_em_from_iterators.html">test_em_from_iterators</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_em_invalid.html">test_em_invalid</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_attribute_values.html">test_native_attribute_values</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_attributes_that_are_not_literals.html">test_native_attributes_that_are_not_literals</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_does_not_run_code.html">test_native_does_not_run_code</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_endpoint_that_is_not_set.html">test_native_endpoint_that_is_not_set</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_invalid.html">test_native_invalid</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_isolated_vertices_and_virtual_crossings.html">test_native_isolated_vertices_and_virtual_crossings</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_node_names.html">test_native_node_names</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_empty_and_virtual.html">test_pd_empty_and_virtual</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_formats.html">test_pd_formats</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_invalid.html">test_pd_invalid</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_many_nodes.html">test_pd_many_nodes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_notation_of_previous_versions.html">test_pd_notation_of_previous_versions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_of_trefoil.html">test_pd_of_trefoil</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_orientation_is_not_determined.html">test_pd_orientation_is_not_determined</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_standard_numbers.html">test_pd_standard_numbers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_symbols.html">test_pd_symbols</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_52_vertices.html">test_plantri_52_vertices</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_and_topoly_parallel_edges.html">test_plantri_and_topoly_parallel_edges</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_convention_of_parallel_edges.html">test_plantri_convention_of_parallel_edges</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_isolated_and_invalid.html">test_plantri_isolated_and_invalid</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_uses_cw_order_and_sorted_nodes.html">test_plantri_uses_cw_order_and_sorted_nodes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_topoly.html">test_topoly</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_plantri.html">test_plantri</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -1000,7 +1082,6 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.utils.disjoint_union_set.html">disjoint_union_set</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.utils.disjoint_union_set.what_sdsu.html">what_sdsu</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.disjoint_union_set.DisjointSetUnion.html">DisjointSetUnion</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.disjoint_union_set.SymmetryDSU.html">SymmetryDSU</a></li>
 </ul>
@@ -1025,7 +1106,6 @@
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.tangent_line.html">tangent_line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.translate.html">translate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.weighted_circle_center_mean.html">weighted_circle_center_mean</a></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.BoundingBox.html">BoundingBox</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.Circle.html">Circle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.CircularArc.html">CircularArc</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.Line.html">Line</a></li>
@@ -1087,7 +1167,6 @@
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_circlepack.test_normalization.html">test_normalization</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.utils.test.test_combinatorics.html">test_combinatorics</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.utils.test.test_dict.html">test_dict</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_dict.test_dict.html">test_dict</a></li>
 </ul>
@@ -1198,6 +1277,37 @@
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_set_utils.test_powerset_basic.html">test_powerset_basic</a></li>
 </ul>
 </details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.html">test_utils_bugfixes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_arc_contains_its_endpoints.html">test_arc_contains_its_endpoints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_arc_from_points_not_on_circle.html">test_arc_from_points_not_on_circle</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_bounding_box.html">test_bounding_box</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_compare_dicts_with_frozensets.html">test_compare_dicts_with_frozensets</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_identity_dict_copy.html">test_identity_dict_copy</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_invert_around_with_small_circles.html">test_invert_around_with_small_circles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_laurent_to_tuples_collects_terms.html">test_laurent_to_tuples_collects_terms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_lazy_dict_before_loading.html">test_lazy_dict_before_loading</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_lazy_dict_does_not_evaluate_assigned_values.html">test_lazy_dict_does_not_evaluate_assigned_values</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_leveled_set_add_after_removing_all_levels.html">test_leveled_set_add_after_removing_all_levels</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_line_intersection_with_unsupported_type.html">test_line_intersection_with_unsupported_type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_line_length.html">test_line_length</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_middle_and_bisect_of_long_arc.html">test_middle_and_bisect_of_long_arc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_module_nested_iteration.html">test_module_nested_iteration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_multi_replace.html">test_multi_replace</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_negative_segment_is_segment.html">test_negative_segment_is_segment</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_nested_and_concentric_circles_do_not_intersect.html">test_nested_and_concentric_circles_do_not_intersect</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_normalize_symmetric.html">test_normalize_symmetric</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_orient_arc_with_both_points.html">test_orient_arc_with_both_points</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_parse_arc_rejects_garbage.html">test_parse_arc_rejects_garbage</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_parse_spaced_rows_with_one_row.html">test_parse_spaced_rows_with_one_row</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_progress_bar_loop_with_shared_counter.html">test_progress_bar_loop_with_shared_counter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_progress_bar_tick.html">test_progress_bar_tick</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_sample_degenerate_polysegment.html">test_sample_degenerate_polysegment</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_shorten_segment_inplace.html">test_shorten_segment_inplace</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_symmetry_dsu.html">test_symmetry_dsu</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_tangent_circles_and_lines_intersect_in_one_point.html">test_tangent_circles_and_lines_intersect_in_one_point</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_zero_minus_module.html">test_zero_minus_module</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.utils.test.test_value_partitioner.html">test_value_partitioner</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_value_partitioner.mod2.html">mod2</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_value_partitioner.mod3.html">mod3</a></li>
@@ -1273,14 +1383,12 @@
                   
   <section id="module-knotpy.classes.endpoint">
 <span id="endpoint"></span><h1>endpoint<a class="headerlink" href="#module-knotpy.classes.endpoint" title="Link to this heading">#</a></h1>
-<p class="rubric">Functions</p>
+<p>Endpoints of arcs.</p>
+<p class="rubric">Module Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.classes.endpoint.ensure_arc.html#knotpy.classes.endpoint.ensure_arc" title="knotpy.classes.endpoint.ensure_arc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_arc</span></code></a>(k, arc_like)</p></td>
-<td><p>Convert various arc-like inputs into a frozenset of two Endpoints.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="knotpy.classes.endpoint.ensure_endpoint.html#knotpy.classes.endpoint.ensure_endpoint" title="knotpy.classes.endpoint.ensure_endpoint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_endpoint</span></code></a>(k, ep_like)</p></td>
-<td><p>Return an Endpoint for an endpoint-like input.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.classes.endpoint.Arc.html#knotpy.classes.endpoint.Arc" title="knotpy.classes.endpoint.Arc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Arc</span></code></a></p></td>
+<td><p>An arc is a pair of twin endpoints.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1289,13 +1397,13 @@
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Endpoint</span></code></a>(node, position, **attr)</p></td>
-<td><p>Endpoint at a given node and position, with optional attributes.</p></td>
+<td><p>Endpoint of an arc, given by a node and a position at the node.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="knotpy.classes.endpoint.IngoingEndpoint.html#knotpy.classes.endpoint.IngoingEndpoint" title="knotpy.classes.endpoint.IngoingEndpoint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IngoingEndpoint</span></code></a>(node, position, **attr)</p></td>
-<td><p>Oriented incoming endpoint.</p></td>
+<td><p>Endpoint at which the arc enters the node.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="knotpy.classes.endpoint.OutgoingEndpoint.html#knotpy.classes.endpoint.OutgoingEndpoint" title="knotpy.classes.endpoint.OutgoingEndpoint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OutgoingEndpoint</span></code></a>(node, position, **attr)</p></td>
-<td><p>Oriented outgoing endpoint.</p></td>
+<td><p>Endpoint at which the arc leaves the node.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1304,15 +1412,17 @@
 <dt class="sig sig-object py" id="knotpy.classes.endpoint.Endpoint">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Endpoint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">position</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">attr</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.endpoint.Endpoint" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<p>Endpoint at a given node and position, with optional attributes.</p>
-<p>Endpoints are incidences of nodes in a planar diagram. Oriented variants are
-represented by subclasses <a class="reference internal" href="knotpy.classes.endpoint.IngoingEndpoint.html#knotpy.classes.endpoint.IngoingEndpoint" title="knotpy.classes.endpoint.IngoingEndpoint"><code class="xref py py-class docutils literal notranslate"><span class="pre">IngoingEndpoint</span></code></a> and <a class="reference internal" href="knotpy.classes.endpoint.OutgoingEndpoint.html#knotpy.classes.endpoint.OutgoingEndpoint" title="knotpy.classes.endpoint.OutgoingEndpoint"><code class="xref py py-class docutils literal notranslate"><span class="pre">OutgoingEndpoint</span></code></a>.</p>
+<p>Endpoint of an arc, given by a node and a position at the node.</p>
+<p>The endpoints at a node of degree n have positions 0, 1, …, n - 1 in CCW order. Every endpoint has a twin, the
+endpoint at the other end of the arc. In oriented diagrams, the subclasses <a class="reference internal" href="knotpy.classes.endpoint.IngoingEndpoint.html#knotpy.classes.endpoint.IngoingEndpoint" title="knotpy.classes.endpoint.IngoingEndpoint"><code class="xref py py-class docutils literal notranslate"><span class="pre">IngoingEndpoint</span></code></a>
+and <a class="reference internal" href="knotpy.classes.endpoint.OutgoingEndpoint.html#knotpy.classes.endpoint.OutgoingEndpoint" title="knotpy.classes.endpoint.OutgoingEndpoint"><code class="xref py py-class docutils literal notranslate"><span class="pre">OutgoingEndpoint</span></code></a> are used.</p>
+<p>Endpoints are equal if they have the same type, node, and position. The attributes are ignored.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>node</strong> (<em>Hashable</em>)</p></li>
 <li><p><strong>position</strong> (<em>int</em>)</p></li>
-<li><p><strong>attr</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>)</p></li>
+<li><p><strong>attr</strong> (<em>Any</em>)</p></li>
 </ul>
 </dd>
 </dl>
@@ -1330,7 +1440,7 @@ represented by subclasses <a class="reference internal" href="knotpy.classes.end
 <dl class="py attribute">
 <dt class="sig sig-object py" id="knotpy.classes.endpoint.Endpoint.position">
 <span class="sig-name descname"><span class="pre">position</span></span><a class="headerlink" href="#knotpy.classes.endpoint.Endpoint.position" title="Link to this definition">#</a></dt>
-<dd><p>Position index at the node (counter-clockwise order).</p>
+<dd><p>Position at the node.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>int</p>
@@ -1341,7 +1451,7 @@ represented by subclasses <a class="reference internal" href="knotpy.classes.end
 <dl class="py attribute">
 <dt class="sig sig-object py" id="knotpy.classes.endpoint.Endpoint.attr">
 <span class="sig-name descname"><span class="pre">attr</span></span><a class="headerlink" href="#knotpy.classes.endpoint.Endpoint.attr" title="Link to this definition">#</a></dt>
-<dd><p>Arbitrary endpoint attributes (e.g., colors).</p>
+<dd><p>Endpoint attributes (e.g., color).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>dict[str, Any]</p>
@@ -1349,52 +1459,26 @@ represented by subclasses <a class="reference internal" href="knotpy.classes.end
 </dl>
 </dd></dl>
 
-<dl class="py attribute">
-<dt class="sig sig-object py" id="id0">
-<span class="sig-name descname"><span class="pre">node</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Hashable</span></span><a class="headerlink" href="#id0" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="id1">
-<span class="sig-name descname"><span class="pre">position</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#id1" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="id2">
-<span class="sig-name descname"><span class="pre">attr</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#id2" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">ep</span> <span class="o">=</span> <span class="n">Endpoint</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"red"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">node</span><span class="p">,</span> <span class="n">position</span> <span class="o">=</span> <span class="n">ep</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ep</span><span class="p">[</span><span class="s2">"color"</span><span class="p">]</span>
+<span class="go">'red'</span>
+</pre></div>
+</div>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.endpoint.Endpoint.get">
-<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_Endpoint__default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.endpoint.Endpoint.get" title="Link to this definition">#</a></dt>
-<dd><p>Return an attribute value with a default.</p>
+<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.endpoint.Endpoint.get" title="Link to this definition">#</a></dt>
+<dd><p>Return an attribute, or <code class="docutils literal notranslate"><span class="pre">default</span></code> if it does not exist.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>key</strong> (<em>str</em>) – Attribute key.</p></li>
-<li><p><strong>__default</strong> – Default value if key is missing.</p></li>
-<li><p><strong>_Endpoint__default</strong> (<em>Any</em>)</p></li>
+<li><p><strong>key</strong> (<em>str</em>)</p></li>
+<li><p><strong>default</strong> (<em>Any</em>)</p></li>
 </ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>Any</em> – Stored value or <code class="docutils literal notranslate"><span class="pre">__default</span></code>.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>Any</em></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="knotpy.classes.endpoint.Endpoint.reverse_type">
-<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">reverse_type</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.endpoint.Endpoint.reverse_type" title="Link to this definition">#</a></dt>
-<dd><p>Return the opposite endpoint type.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>type[Endpoint]</em> – For base <code class="docutils literal notranslate"><span class="pre">Endpoint</span></code>, returns <code class="docutils literal notranslate"><span class="pre">Endpoint</span></code> itself.</p>
-</dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>type[<a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a>]</p>
+<dd class="field-even"><p><em>Any</em></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1402,13 +1486,21 @@ represented by subclasses <a class="reference internal" href="knotpy.classes.end
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.endpoint.Endpoint.is_oriented">
 <span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">is_oriented</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.endpoint.Endpoint.is_oriented" title="Link to this definition">#</a></dt>
-<dd><p>Return whether this endpoint type is oriented.</p>
+<dd><p>Return True for ingoing and outgoing endpoints.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>bool</em> – <code class="docutils literal notranslate"><span class="pre">False</span></code> for base <code class="docutils literal notranslate"><span class="pre">Endpoint</span></code>.</p>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
 </dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>bool</p>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="knotpy.classes.endpoint.Endpoint.reverse_type">
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">reverse_type</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.endpoint.Endpoint.reverse_type" title="Link to this definition">#</a></dt>
+<dd><p>Return the endpoint type with the opposite orientation (for unoriented endpoints, the same type).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>type[<a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a>]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1419,40 +1511,34 @@ represented by subclasses <a class="reference internal" href="knotpy.classes.end
 <dt class="sig sig-object py" id="knotpy.classes.endpoint.IngoingEndpoint">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">IngoingEndpoint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">position</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">attr</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.endpoint.IngoingEndpoint" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><code class="xref py py-class docutils literal notranslate"><span class="pre">Endpoint</span></code></a></p>
-<p>Oriented incoming endpoint.</p>
+<p>Endpoint at which the arc enters the node.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>node</strong> (<em>Hashable</em>)</p></li>
 <li><p><strong>position</strong> (<em>int</em>)</p></li>
-<li><p><strong>attr</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>)</p></li>
+<li><p><strong>attr</strong> (<em>Any</em>)</p></li>
 </ul>
 </dd>
 </dl>
 <dl class="py method">
-<dt class="sig sig-object py" id="knotpy.classes.endpoint.IngoingEndpoint.reverse_type">
-<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">reverse_type</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.endpoint.IngoingEndpoint.reverse_type" title="Link to this definition">#</a></dt>
-<dd><p>Return the opposite endpoint type.</p>
+<dt class="sig sig-object py" id="knotpy.classes.endpoint.IngoingEndpoint.is_oriented">
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">is_oriented</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.endpoint.IngoingEndpoint.is_oriented" title="Link to this definition">#</a></dt>
+<dd><p>Return True for ingoing and outgoing endpoints.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>type[OutgoingEndpoint]</em> – The outgoing endpoint class.</p>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>type[<a class="reference internal" href="knotpy.classes.endpoint.OutgoingEndpoint.html#knotpy.classes.endpoint.OutgoingEndpoint" title="knotpy.classes.endpoint.OutgoingEndpoint"><em>OutgoingEndpoint</em></a>]</p>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="knotpy.classes.endpoint.IngoingEndpoint.is_oriented">
-<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">is_oriented</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.endpoint.IngoingEndpoint.is_oriented" title="Link to this definition">#</a></dt>
-<dd><p>Return whether the endpoint type is oriented.</p>
+<dt class="sig sig-object py" id="knotpy.classes.endpoint.IngoingEndpoint.reverse_type">
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">reverse_type</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.endpoint.IngoingEndpoint.reverse_type" title="Link to this definition">#</a></dt>
+<dd><p>Return the endpoint type with the opposite orientation (for unoriented endpoints, the same type).</p>
 <dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>bool</em> – Always <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>bool</p>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>type[<a class="reference internal" href="knotpy.classes.endpoint.OutgoingEndpoint.html#knotpy.classes.endpoint.OutgoingEndpoint" title="knotpy.classes.endpoint.OutgoingEndpoint"><em>OutgoingEndpoint</em></a>]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1463,44 +1549,45 @@ represented by subclasses <a class="reference internal" href="knotpy.classes.end
 <dt class="sig sig-object py" id="knotpy.classes.endpoint.OutgoingEndpoint">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">OutgoingEndpoint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">position</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">attr</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.endpoint.OutgoingEndpoint" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><code class="xref py py-class docutils literal notranslate"><span class="pre">Endpoint</span></code></a></p>
-<p>Oriented outgoing endpoint.</p>
+<p>Endpoint at which the arc leaves the node.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>node</strong> (<em>Hashable</em>)</p></li>
 <li><p><strong>position</strong> (<em>int</em>)</p></li>
-<li><p><strong>attr</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>)</p></li>
+<li><p><strong>attr</strong> (<em>Any</em>)</p></li>
 </ul>
 </dd>
 </dl>
 <dl class="py method">
-<dt class="sig sig-object py" id="knotpy.classes.endpoint.OutgoingEndpoint.reverse_type">
-<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">reverse_type</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.endpoint.OutgoingEndpoint.reverse_type" title="Link to this definition">#</a></dt>
-<dd><p>Return the opposite endpoint type.</p>
+<dt class="sig sig-object py" id="knotpy.classes.endpoint.OutgoingEndpoint.is_oriented">
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">is_oriented</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.endpoint.OutgoingEndpoint.is_oriented" title="Link to this definition">#</a></dt>
+<dd><p>Return True for ingoing and outgoing endpoints.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>type[IngoingEndpoint]</em> – The ingoing endpoint class.</p>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>type[<a class="reference internal" href="knotpy.classes.endpoint.IngoingEndpoint.html#knotpy.classes.endpoint.IngoingEndpoint" title="knotpy.classes.endpoint.IngoingEndpoint"><em>IngoingEndpoint</em></a>]</p>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="knotpy.classes.endpoint.OutgoingEndpoint.is_oriented">
-<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">is_oriented</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.endpoint.OutgoingEndpoint.is_oriented" title="Link to this definition">#</a></dt>
-<dd><p>Return whether the endpoint type is oriented.</p>
+<dt class="sig sig-object py" id="knotpy.classes.endpoint.OutgoingEndpoint.reverse_type">
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">reverse_type</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.endpoint.OutgoingEndpoint.reverse_type" title="Link to this definition">#</a></dt>
+<dd><p>Return the endpoint type with the opposite orientation (for unoriented endpoints, the same type).</p>
 <dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>bool</em> – Always <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>bool</p>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>type[<a class="reference internal" href="knotpy.classes.endpoint.IngoingEndpoint.html#knotpy.classes.endpoint.IngoingEndpoint" title="knotpy.classes.endpoint.IngoingEndpoint"><em>IngoingEndpoint</em></a>]</p>
 </dd>
 </dl>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="knotpy.classes.endpoint.Arc">
+<span class="sig-name descname"><span class="pre">Arc</span></span><a class="headerlink" href="#knotpy.classes.endpoint.Arc" title="Link to this definition">#</a></dt>
+<dd><p>An arc is a pair of twin endpoints.</p>
+<p>alias of <code class="xref py py-class docutils literal notranslate"><span class="pre">frozenset</span></code>[<a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><code class="xref py py-class docutils literal notranslate"><span class="pre">Endpoint</span></code></a>]</p>
 </dd></dl>
 
 </section>
@@ -1532,24 +1619,22 @@ represented by subclasses <a class="reference internal" href="knotpy.classes.end
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.endpoint.Endpoint.node"><code class="docutils literal notranslate"><span class="pre">Endpoint.node</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.endpoint.Endpoint.position"><code class="docutils literal notranslate"><span class="pre">Endpoint.position</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.endpoint.Endpoint.attr"><code class="docutils literal notranslate"><span class="pre">Endpoint.attr</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id0"><code class="docutils literal notranslate"><span class="pre">Endpoint.node</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id1"><code class="docutils literal notranslate"><span class="pre">Endpoint.position</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2"><code class="docutils literal notranslate"><span class="pre">Endpoint.attr</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.endpoint.Endpoint.get"><code class="docutils literal notranslate"><span class="pre">Endpoint.get()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.endpoint.Endpoint.reverse_type"><code class="docutils literal notranslate"><span class="pre">Endpoint.reverse_type()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.endpoint.Endpoint.is_oriented"><code class="docutils literal notranslate"><span class="pre">Endpoint.is_oriented()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.endpoint.Endpoint.reverse_type"><code class="docutils literal notranslate"><span class="pre">Endpoint.reverse_type()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.endpoint.IngoingEndpoint"><code class="docutils literal notranslate"><span class="pre">IngoingEndpoint</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.endpoint.IngoingEndpoint.reverse_type"><code class="docutils literal notranslate"><span class="pre">IngoingEndpoint.reverse_type()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.endpoint.IngoingEndpoint.is_oriented"><code class="docutils literal notranslate"><span class="pre">IngoingEndpoint.is_oriented()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.endpoint.IngoingEndpoint.reverse_type"><code class="docutils literal notranslate"><span class="pre">IngoingEndpoint.reverse_type()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.endpoint.OutgoingEndpoint"><code class="docutils literal notranslate"><span class="pre">OutgoingEndpoint</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.endpoint.OutgoingEndpoint.reverse_type"><code class="docutils literal notranslate"><span class="pre">OutgoingEndpoint.reverse_type()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.endpoint.OutgoingEndpoint.is_oriented"><code class="docutils literal notranslate"><span class="pre">OutgoingEndpoint.is_oriented()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.endpoint.OutgoingEndpoint.reverse_type"><code class="docutils literal notranslate"><span class="pre">OutgoingEndpoint.reverse_type()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.endpoint.Arc"><code class="docutils literal notranslate"><span class="pre">Arc</span></code></a></li>
 </ul>
   </nav></div>
 

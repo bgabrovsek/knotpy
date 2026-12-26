@@ -585,8 +585,7 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="knotpy.classes.html">classes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.classes.endpoint.html">endpoint</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.ensure_arc.html">ensure_arc</a></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.ensure_endpoint.html">ensure_endpoint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.Arc.html">Arc</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html">Endpoint</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.IngoingEndpoint.html">IngoingEndpoint</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.OutgoingEndpoint.html">OutgoingEndpoint</a></li>
@@ -594,7 +593,6 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.classes.freezing.html">freezing</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.freezing.freeze.html">freeze</a></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.freezing.frozen.html">frozen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.freezing.lock.html">lock</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.freezing.unfreeze.html">unfreeze</a></li>
 </ul>
@@ -623,7 +621,41 @@
 <li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_bugfixes.test_virtual_crossing_str_differs_from_vertex.html">test_virtual_crossing_str_differs_from_vertex</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.html">test_endpoint</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.html">test_classes_bugfixes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_add_node_errors.html">test_add_node_errors</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_arc_contains_endpoints_of_the_diagram.html">test_arc_contains_endpoints_of_the_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_compare_nodes_with_missing_endpoints.html">test_compare_nodes_with_missing_endpoints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_copies_of_an_unfrozen_diagram_are_independent.html">test_copies_of_an_unfrozen_diagram_are_independent</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_copy_oriented_to_unoriented_subclass.html">test_copy_oriented_to_unoriented_subclass</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_copy_unoriented_to_oriented.html">test_copy_unoriented_to_oriented</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_copy_with_missing_endpoints.html">test_copy_with_missing_endpoints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_endpoint_as_key.html">test_endpoint_as_key</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_equal_objects_have_equal_hash.html">test_equal_objects_have_equal_hash</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_equality_of_attributes_with_different_types.html">test_equality_of_attributes_with_different_types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_equality_with_other_types.html">test_equality_with_other_types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_filtered_view_contains_only_its_type.html">test_filtered_view_contains_only_its_type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_frozen_diagram_cannot_be_modified.html">test_frozen_diagram_cannot_be_modified</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_locked_diagram.html">test_locked_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_missing_keys.html">test_missing_keys</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_node_names_of_different_types.html">test_node_names_of_different_types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_number_of_faces.html">test_number_of_faces</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_permute_node_with_loops.html">test_permute_node_with_loops</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_relabel_nodes_with_the_same_name.html">test_relabel_nodes_with_the_same_name</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_remove_and_convert_all_nodes_of_a_view.html">test_remove_and_convert_all_nodes_of_a_view</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_remove_nodes_with_loops.html">test_remove_nodes_with_loops</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_remove_the_same_arc_twice.html">test_remove_the_same_arc_twice</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_repr_of_views.html">test_repr_of_views</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_sign_with_missing_endpoints.html">test_sign_with_missing_endpoints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_unknown_name.html">test_unknown_name</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_views_after_pickle_and_deepcopy.html">test_views_after_pickle_and_deepcopy</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.html">test_endpoint</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.test_endpoint_from_pair.html">test_endpoint_from_pair</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.test_iteration_and_attributes.html">test_iteration_and_attributes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.test_twin.html">test_twin</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.classes.tests.test_faces.html">test_faces</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_faces.test_faces.html">test_faces</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_faces.test_hopf.html">test_hopf</a></li>
@@ -865,6 +897,7 @@
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.html">test_unplugging</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.get_diagrams.html">get_diagrams</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.get_small_diagrams.html">get_small_diagrams</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.show_uncolored_unplugging.html">show_uncolored_unplugging</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_canonical_sequence_closed.html">test_canonical_sequence_closed</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_canonical_sequence_open.html">test_canonical_sequence_open</a></li>
@@ -899,7 +932,6 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.notation.dt.html">dt</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.notation.dt.flatten_nested_list.html">flatten_nested_list</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.notation.dt.from_dt_notation.html">from_dt_notation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.notation.dt.to_dt_notation.html">to_dt_notation</a></li>
 </ul>
@@ -929,10 +961,60 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.notation.tests.html">tests</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_dt.html">test_dt</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_does_not_change_the_diagram.html">test_does_not_change_the_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_empty_diagram.html">test_empty_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_formats.html">test_formats</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_invalid_notation.html">test_invalid_notation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_kinks.html">test_kinks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_knotinfo.html">test_knotinfo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_linkinfo.html">test_linkinfo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_notation_without_a_planar_diagram.html">test_notation_without_a_planar_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_oriented.html">test_oriented</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_other_nodes.html">test_other_nodes</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_dt_identify.html">test_dt_identify</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt_identify.test_identify.html">test_identify</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_notation.html">test_notation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation.test_native_notation_from.html">test_native_notation_from</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation.test_native_notation_to.html">test_native_notation_to</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation.test_native_notation_to_from.html">test_native_notation_to_from</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.html">test_notation_bugfixes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_condensed_em_separator.html">test_condensed_em_separator</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_condensed_pd_isolated_vertex.html">test_condensed_pd_isolated_vertex</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_dispatcher_condensed_pd.html">test_dispatcher_condensed_pd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_dt_of_links.html">test_dt_of_links</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_dt_of_split_link.html">test_dt_of_split_link</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_em.html">test_em</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_em_from_iterators.html">test_em_from_iterators</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_em_invalid.html">test_em_invalid</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_attribute_values.html">test_native_attribute_values</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_attributes_that_are_not_literals.html">test_native_attributes_that_are_not_literals</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_does_not_run_code.html">test_native_does_not_run_code</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_endpoint_that_is_not_set.html">test_native_endpoint_that_is_not_set</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_invalid.html">test_native_invalid</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_isolated_vertices_and_virtual_crossings.html">test_native_isolated_vertices_and_virtual_crossings</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_node_names.html">test_native_node_names</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_empty_and_virtual.html">test_pd_empty_and_virtual</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_formats.html">test_pd_formats</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_invalid.html">test_pd_invalid</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_many_nodes.html">test_pd_many_nodes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_notation_of_previous_versions.html">test_pd_notation_of_previous_versions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_of_trefoil.html">test_pd_of_trefoil</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_orientation_is_not_determined.html">test_pd_orientation_is_not_determined</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_standard_numbers.html">test_pd_standard_numbers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_symbols.html">test_pd_symbols</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_52_vertices.html">test_plantri_52_vertices</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_and_topoly_parallel_edges.html">test_plantri_and_topoly_parallel_edges</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_convention_of_parallel_edges.html">test_plantri_convention_of_parallel_edges</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_isolated_and_invalid.html">test_plantri_isolated_and_invalid</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_uses_cw_order_and_sorted_nodes.html">test_plantri_uses_cw_order_and_sorted_nodes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_topoly.html">test_topoly</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_plantri.html">test_plantri</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -1000,7 +1082,6 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.utils.disjoint_union_set.html">disjoint_union_set</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.utils.disjoint_union_set.what_sdsu.html">what_sdsu</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.disjoint_union_set.DisjointSetUnion.html">DisjointSetUnion</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.disjoint_union_set.SymmetryDSU.html">SymmetryDSU</a></li>
 </ul>
@@ -1025,7 +1106,6 @@
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.tangent_line.html">tangent_line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.translate.html">translate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.weighted_circle_center_mean.html">weighted_circle_center_mean</a></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.BoundingBox.html">BoundingBox</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.Circle.html">Circle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.CircularArc.html">CircularArc</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.Line.html">Line</a></li>
@@ -1087,7 +1167,6 @@
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_circlepack.test_normalization.html">test_normalization</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.utils.test.test_combinatorics.html">test_combinatorics</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.utils.test.test_dict.html">test_dict</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_dict.test_dict.html">test_dict</a></li>
 </ul>
@@ -1198,6 +1277,37 @@
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_set_utils.test_powerset_basic.html">test_powerset_basic</a></li>
 </ul>
 </details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.html">test_utils_bugfixes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_arc_contains_its_endpoints.html">test_arc_contains_its_endpoints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_arc_from_points_not_on_circle.html">test_arc_from_points_not_on_circle</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_bounding_box.html">test_bounding_box</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_compare_dicts_with_frozensets.html">test_compare_dicts_with_frozensets</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_identity_dict_copy.html">test_identity_dict_copy</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_invert_around_with_small_circles.html">test_invert_around_with_small_circles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_laurent_to_tuples_collects_terms.html">test_laurent_to_tuples_collects_terms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_lazy_dict_before_loading.html">test_lazy_dict_before_loading</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_lazy_dict_does_not_evaluate_assigned_values.html">test_lazy_dict_does_not_evaluate_assigned_values</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_leveled_set_add_after_removing_all_levels.html">test_leveled_set_add_after_removing_all_levels</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_line_intersection_with_unsupported_type.html">test_line_intersection_with_unsupported_type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_line_length.html">test_line_length</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_middle_and_bisect_of_long_arc.html">test_middle_and_bisect_of_long_arc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_module_nested_iteration.html">test_module_nested_iteration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_multi_replace.html">test_multi_replace</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_negative_segment_is_segment.html">test_negative_segment_is_segment</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_nested_and_concentric_circles_do_not_intersect.html">test_nested_and_concentric_circles_do_not_intersect</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_normalize_symmetric.html">test_normalize_symmetric</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_orient_arc_with_both_points.html">test_orient_arc_with_both_points</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_parse_arc_rejects_garbage.html">test_parse_arc_rejects_garbage</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_parse_spaced_rows_with_one_row.html">test_parse_spaced_rows_with_one_row</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_progress_bar_loop_with_shared_counter.html">test_progress_bar_loop_with_shared_counter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_progress_bar_tick.html">test_progress_bar_tick</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_sample_degenerate_polysegment.html">test_sample_degenerate_polysegment</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_shorten_segment_inplace.html">test_shorten_segment_inplace</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_symmetry_dsu.html">test_symmetry_dsu</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_tangent_circles_and_lines_intersect_in_one_point.html">test_tangent_circles_and_lines_intersect_in_one_point</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_zero_minus_module.html">test_zero_minus_module</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.utils.test.test_value_partitioner.html">test_value_partitioner</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_value_partitioner.mod2.html">mod2</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_value_partitioner.mod3.html">mod3</a></li>
@@ -1273,29 +1383,27 @@
                   
   <section id="module-knotpy.utils.dict_utils">
 <span id="dict-utils"></span><h1>dict_utils<a class="headerlink" href="#module-knotpy.utils.dict_utils" title="Link to this heading">#</a></h1>
-<p>Utility functions and classes for manipulating dictionaries in KnotPy.</p>
-<p>Includes comparison utilities, inversion helpers (flat, multi, nested), and
-lazy/identity/classifier dict variants.</p>
+<p>Comparison and inversion of dictionaries, and dictionaries with special behaviour (lazy, identity, classifier).</p>
 <p class="rubric">Functions</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="knotpy.utils.dict_utils.common_dict.html#knotpy.utils.dict_utils.common_dict" title="knotpy.utils.dict_utils.common_dict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">common_dict</span></code></a>(*dicts)</p></td>
-<td><p>Find key/value pairs shared across all provided dictionaries.</p></td>
+<td><p>Return the items that appear in all of the dictionaries.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="knotpy.utils.dict_utils.compare_dicts.html#knotpy.utils.dict_utils.compare_dicts" title="knotpy.utils.dict_utils.compare_dicts"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compare_dicts</span></code></a>(dict1, dict2[, exclude_keys, ...])</p></td>
-<td><p>Recursively compare two dictionaries with optional key filters.</p></td>
+<td><p>Compare two dictionaries, first by sorted keys, then by values.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="knotpy.utils.dict_utils.invert_dict.html#knotpy.utils.dict_utils.invert_dict" title="knotpy.utils.dict_utils.invert_dict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">invert_dict</span></code></a>(d)</p></td>
-<td><p>Invert a dictionary with unique values.</p></td>
+<td><p>Return the inverse {value: key} of an injective dictionary.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="knotpy.utils.dict_utils.invert_dict_of_sets.html#knotpy.utils.dict_utils.invert_dict_of_sets" title="knotpy.utils.dict_utils.invert_dict_of_sets"><code class="xref py py-obj docutils literal notranslate"><span class="pre">invert_dict_of_sets</span></code></a>(d)</p></td>
-<td><p>Invert a dictionary of sets.</p></td>
+<td><p>Return the inverse relation: {key: set of items} becomes {item: set of keys}.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="knotpy.utils.dict_utils.invert_multi_dict.html#knotpy.utils.dict_utils.invert_multi_dict" title="knotpy.utils.dict_utils.invert_multi_dict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">invert_multi_dict</span></code></a>(d)</p></td>
-<td><p>Invert a dictionary, grouping keys by shared values.</p></td>
+<td><p>Return the preimages {value: set of keys}.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="knotpy.utils.dict_utils.invert_nested_dict.html#knotpy.utils.dict_utils.invert_nested_dict" title="knotpy.utils.dict_utils.invert_nested_dict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">invert_nested_dict</span></code></a>(d)</p></td>
-<td><p>Group keys by their nested dictionary value signatures.</p></td>
+<td><p>Group the keys with equal inner dictionaries.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1304,13 +1412,13 @@ lazy/identity/classifier dict variants.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="knotpy.utils.dict_utils.ClassifierDict.html#knotpy.utils.dict_utils.ClassifierDict" title="knotpy.utils.dict_utils.ClassifierDict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ClassifierDict</span></code></a>(functions)</p></td>
-<td><p>Dictionary that groups items by a tuple of classifier function outputs.</p></td>
+<td><p>Dictionary that partitions items by the values of given functions (e.g. invariants).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="knotpy.utils.dict_utils.IdentityDict.html#knotpy.utils.dict_utils.IdentityDict" title="knotpy.utils.dict_utils.IdentityDict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IdentityDict</span></code></a>()</p></td>
-<td><p>A <code class="docutils literal notranslate"><span class="pre">defaultdict</span></code> that returns the key itself as the default.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="knotpy.utils.dict_utils.IdentityDict.html#knotpy.utils.dict_utils.IdentityDict" title="knotpy.utils.dict_utils.IdentityDict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IdentityDict</span></code></a></p></td>
+<td><p>Dictionary with <code class="docutils literal notranslate"><span class="pre">d[key]</span> <span class="pre">=</span> <span class="pre">key</span></code> for missing keys.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="knotpy.utils.dict_utils.LazyDict.html#knotpy.utils.dict_utils.LazyDict" title="knotpy.utils.dict_utils.LazyDict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LazyDict</span></code></a>(load_function[, eval_function])</p></td>
-<td><p>Dictionary that supports lazy loading and optional lazy value evaluation.</p></td>
+<td><p>Dictionary that loads its content on first use and evaluates each value on first access.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1318,29 +1426,22 @@ lazy/identity/classifier dict variants.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="knotpy.utils.dict_utils.compare_dicts">
 <span class="sig-name descname"><span class="pre">compare_dicts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dict1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dict2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exclude_keys</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_only_keys</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.dict_utils.compare_dicts" title="Link to this definition">#</a></dt>
-<dd><p>Recursively compare two dictionaries with optional key filters.</p>
-<dl class="simple">
-<dt>Comparison order:</dt><dd><ol class="arabic simple">
-<li><p>Effective key sets (after include/exclude),</p></li>
-<li><p>Values under those keys (recursing into nested dicts),</p></li>
-<li><p>Sets are compared via sorted order, other values via native ordering.</p></li>
-</ol>
-</dd>
-</dl>
+<dd><p>Compare two dictionaries, first by sorted keys, then by values.</p>
+<p>Nested dictionaries are compared recursively, sets are compared as sorted lists.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>dict1</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>) – First dictionary to compare.</p></li>
-<li><p><strong>dict2</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>) – Second dictionary to compare.</p></li>
-<li><p><strong>exclude_keys</strong> (<em>Iterable</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>) – Keys to ignore at the <strong>top level</strong>.</p></li>
-<li><p><strong>include_only_keys</strong> (<em>Iterable</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>) – If provided, only these <strong>top-level</strong> keys are considered.</p></li>
+<li><p><strong>dict1</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>) – First dictionary.</p></li>
+<li><p><strong>dict2</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>) – Second dictionary.</p></li>
+<li><p><strong>exclude_keys</strong> (<em>Iterable</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>) – Keys to ignore (not applied to nested dictionaries).</p></li>
+<li><p><strong>include_only_keys</strong> (<em>Iterable</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>) – If given, compare only these keys (not applied to nested dictionaries).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>1 if <code class="docutils literal notranslate"><span class="pre">dict1</span> <span class="pre">&gt;</span> <span class="pre">dict2</span></code>, -1 if <code class="docutils literal notranslate"><span class="pre">dict1</span> <span class="pre">&lt;</span> <span class="pre">dict2</span></code>, 0 if equal.</p>
+<dd class="field-even"><p><em>int</em> – -1 if <code class="docutils literal notranslate"><span class="pre">dict1</span> <span class="pre">&lt;</span> <span class="pre">dict2</span></code>, 0 if they are equal, 1 if <code class="docutils literal notranslate"><span class="pre">dict1</span> <span class="pre">&gt;</span> <span class="pre">dict2</span></code>.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>TypeError</strong> – If corresponding values have mismatched types and cannot be compared.</p>
+<dd class="field-odd"><p><strong>TypeError</strong> – If two different values with the same key have different types.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>int</p>
@@ -1351,19 +1452,16 @@ lazy/identity/classifier dict variants.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="knotpy.utils.dict_utils.invert_dict">
 <span class="sig-name descname"><span class="pre">invert_dict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">d</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.dict_utils.invert_dict" title="Link to this definition">#</a></dt>
-<dd><p>Invert a dictionary with unique values.</p>
+<dd><p>Return the inverse {value: key} of an injective dictionary.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>d</strong> (<em>dict</em><em>[</em><em>K</em><em>, </em><em>V</em><em>]</em>) – Input mapping with unique values.</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Inverse mapping from value to key.</p>
-</dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ValueError</strong> – If a duplicate value is encountered.</p>
+<dd class="field-odd"><p><strong>ValueError</strong> – If two keys have the same value.</p>
 </dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>dict[<em>V</em>, <em>K</em>]</p>
+<dt class="field-even">Parameters<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>d</strong> (<em>dict</em><em>[</em><em>K</em><em>, </em><em>V</em><em>]</em>)</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[<em>V</em>, <em>K</em>]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1371,16 +1469,13 @@ lazy/identity/classifier dict variants.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="knotpy.utils.dict_utils.invert_multi_dict">
 <span class="sig-name descname"><span class="pre">invert_multi_dict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">d</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.dict_utils.invert_multi_dict" title="Link to this definition">#</a></dt>
-<dd><p>Invert a dictionary, grouping keys by shared values.</p>
+<dd><p>Return the preimages {value: set of keys}.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>d</strong> (<em>dict</em><em>[</em><em>K</em><em>, </em><em>V</em><em>]</em>) – Input mapping (values need not be unique).</p>
+<dd class="field-odd"><p><strong>d</strong> (<em>dict</em><em>[</em><em>K</em><em>, </em><em>V</em><em>]</em>)</p>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Mapping from value to set of keys that mapped to it.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>dict[<em>V</em>, set[<em>K</em>]]</p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict[<em>V</em>, set[<em>K</em>]]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1388,16 +1483,13 @@ lazy/identity/classifier dict variants.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="knotpy.utils.dict_utils.invert_dict_of_sets">
 <span class="sig-name descname"><span class="pre">invert_dict_of_sets</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">d</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.dict_utils.invert_dict_of_sets" title="Link to this definition">#</a></dt>
-<dd><p>Invert a dictionary of sets.</p>
+<dd><p>Return the inverse relation: {key: set of items} becomes {item: set of keys}.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>d</strong> (<em>dict</em><em>[</em><em>K</em><em>, </em><em>set</em><em>[</em><em>V</em><em>]</em><em>]</em>) – Mapping where values are sets.</p>
+<dd class="field-odd"><p><strong>d</strong> (<em>dict</em><em>[</em><em>K</em><em>, </em><em>set</em><em>[</em><em>V</em><em>]</em><em>]</em>)</p>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Inverse mapping value -&gt; set of original keys.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>dict[<em>V</em>, set[<em>K</em>]]</p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict[<em>V</em>, set[<em>K</em>]]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1405,16 +1497,19 @@ lazy/identity/classifier dict variants.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="knotpy.utils.dict_utils.invert_nested_dict">
 <span class="sig-name descname"><span class="pre">invert_nested_dict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">d</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.dict_utils.invert_nested_dict" title="Link to this definition">#</a></dt>
-<dd><p>Group keys by their nested dictionary value signatures.</p>
+<dd><p>Group the keys with equal inner dictionaries.</p>
+<p>The new keys are tuples of inner values, ordered by the inner keys. A missing inner key counts as None.</p>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">invert_nested_dict</span><span class="p">({</span><span class="s2">"a"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="mi">2</span><span class="p">},</span> <span class="s2">"b"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"y"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">:</span> <span class="mi">1</span><span class="p">}})</span> <span class="o">==</span> <span class="p">{(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span> <span class="p">{</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">}}</span>
+<span class="go">True</span>
+</pre></div>
+</div>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>d</strong> (<em>dict</em><em>[</em><em>K</em><em>, </em><em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em><em>]</em>) – Mapping whose values are nested dicts.</p>
+<dd class="field-odd"><p><strong>d</strong> (<em>dict</em><em>[</em><em>K</em><em>, </em><em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em><em>]</em>)</p>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Mapping from tuples of inner values (ordered by inner key name) to sets of outer keys.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>dict[tuple[<em>Any</em>, …], set[<em>K</em>]]</p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict[tuple[<em>Any</em>, …], set[<em>K</em>]]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1423,25 +1518,36 @@ lazy/identity/classifier dict variants.</p>
 <dt class="sig sig-object py" id="knotpy.utils.dict_utils.LazyDict">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">LazyDict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">load_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eval_function</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.dict_utils.LazyDict" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">K</span></code>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">V</span></code>], <code class="xref py py-class docutils literal notranslate"><span class="pre">Generic</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">K</span></code>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">V</span></code>]</p>
-<p>Dictionary that supports lazy loading and optional lazy value evaluation.</p>
+<p>Dictionary that loads its content on first use and evaluates each value on first access.</p>
+<p>Used for the knot tables, where reading the file and parsing the diagrams takes time.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>load_function</strong> (<em>Callable</em><em>[</em><em>[</em><em>]</em><em>, </em><em>dict</em><em>[</em><em>K</em><em>, </em><em>V</em><em>] </em><em>| </em><em>Iterable</em><em>[</em><em>tuple</em><em>[</em><em>K</em><em>, </em><em>V</em><em>]</em><em>]</em><em>]</em>) – Callable returning either a dict or an iterable of <code class="docutils literal notranslate"><span class="pre">(key,</span> <span class="pre">value)</span></code> pairs.</p></li>
-<li><p><strong>eval_function</strong> (<em>Callable</em><em>[</em><em>[</em><em>V</em><em>]</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>) – Optional callable applied to values on first access (per key).</p></li>
+<li><p><strong>load_function</strong> (<em>Callable</em><em>[</em><em>[</em><em>]</em><em>, </em><em>dict</em><em>[</em><em>K</em><em>, </em><em>V</em><em>] </em><em>| </em><em>Iterable</em><em>[</em><em>tuple</em><em>[</em><em>K</em><em>, </em><em>V</em><em>]</em><em>]</em><em>]</em>) – Function that returns a dictionary or an iterable of pairs (key, value).</p></li>
+<li><p><strong>eval_function</strong> (<em>Callable</em><em>[</em><em>[</em><em>V</em><em>]</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>) – Function applied to a loaded value on first access. Values assigned
+by <code class="docutils literal notranslate"><span class="pre">d[key]</span> <span class="pre">=</span> <span class="pre">value</span></code> are not evaluated.</p></li>
 <li><p><strong>args</strong> (<em>Any</em>)</p></li>
 <li><p><strong>kwargs</strong> (<em>Any</em>)</p></li>
 </ul>
 </dd>
 </dl>
 <p class="rubric">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">():</span> <span class="k">return</span> <span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="s2">"2 + 2"</span><span class="p">}</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="n">expr</span><span class="p">):</span> <span class="k">return</span> <span class="nb">eval</span><span class="p">(</span><span class="n">expr</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">d</span> <span class="o">=</span> <span class="n">LazyDict</span><span class="p">(</span><span class="n">load</span><span class="p">,</span> <span class="n">evaluate</span><span class="p">)</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">d</span> <span class="o">=</span> <span class="n">LazyDict</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="s2">"10"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="s2">"20"</span><span class="p">},</span> <span class="nb">int</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">d</span><span class="p">[</span><span class="s2">"a"</span><span class="p">]</span>
-<span class="go">4</span>
+<span class="go">10</span>
 </pre></div>
 </div>
+<dl class="py method">
+<dt class="sig sig-object py" id="knotpy.utils.dict_utils.LazyDict.reload">
+<span class="sig-name descname"><span class="pre">reload</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.dict_utils.LazyDict.reload" title="Link to this definition">#</a></dt>
+<dd><p>Discard the content and load it again.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.utils.dict_utils.LazyDict.keys">
 <span class="sig-name descname"><span class="pre">keys</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">a</span> <span class="pre">set-like</span> <span class="pre">object</span> <span class="pre">providing</span> <span class="pre">a</span> <span class="pre">view</span> <span class="pre">on</span> <span class="pre">D's</span> <span class="pre">keys</span></span></span><a class="headerlink" href="#knotpy.utils.dict_utils.LazyDict.keys" title="Link to this definition">#</a></dt>
@@ -1449,13 +1555,15 @@ lazy/identity/classifier dict variants.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.utils.dict_utils.LazyDict.values">
-<span class="sig-name descname"><span class="pre">values</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">an</span> <span class="pre">object</span> <span class="pre">providing</span> <span class="pre">a</span> <span class="pre">view</span> <span class="pre">on</span> <span class="pre">D's</span> <span class="pre">values</span></span></span><a class="headerlink" href="#knotpy.utils.dict_utils.LazyDict.values" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<span class="sig-name descname"><span class="pre">values</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.dict_utils.LazyDict.values" title="Link to this definition">#</a></dt>
+<dd><p>Return all values, evaluated.</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.utils.dict_utils.LazyDict.items">
-<span class="sig-name descname"><span class="pre">items</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">a</span> <span class="pre">set-like</span> <span class="pre">object</span> <span class="pre">providing</span> <span class="pre">a</span> <span class="pre">view</span> <span class="pre">on</span> <span class="pre">D's</span> <span class="pre">items</span></span></span><a class="headerlink" href="#knotpy.utils.dict_utils.LazyDict.items" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<span class="sig-name descname"><span class="pre">items</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.dict_utils.LazyDict.items" title="Link to this definition">#</a></dt>
+<dd><p>Return all items, with the values evaluated.</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.utils.dict_utils.LazyDict.get">
@@ -1475,13 +1583,19 @@ lazy/identity/classifier dict variants.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="knotpy.utils.dict_utils.LazyDict.reload">
-<span class="sig-name descname"><span class="pre">reload</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.dict_utils.LazyDict.reload" title="Link to this definition">#</a></dt>
-<dd><p>Reload the dictionary using the original load function.</p>
-<p>Clears existing values and evaluation state, then loads fresh data.</p>
+<dt class="sig sig-object py" id="knotpy.utils.dict_utils.LazyDict.pop">
+<span class="sig-name descname"><span class="pre">pop</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">k</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">d</span></span></em><span class="optional">]</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">v,</span> <span class="pre">remove</span> <span class="pre">specified</span> <span class="pre">key</span> <span class="pre">and</span> <span class="pre">return</span> <span class="pre">the</span> <span class="pre">corresponding</span> <span class="pre">value.</span></span></span><a class="headerlink" href="#knotpy.utils.dict_utils.LazyDict.pop" title="Link to this definition">#</a></dt>
+<dd><p>If the key is not found, return the default if given; otherwise,
+raise a KeyError.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>None</p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>key</strong> (<em>K</em>)</p></li>
+<li><p><strong>default</strong> (<em>V</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>V</em></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1491,35 +1605,42 @@ lazy/identity/classifier dict variants.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="knotpy.utils.dict_utils.IdentityDict">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">IdentityDict</span></span><a class="headerlink" href="#knotpy.utils.dict_utils.IdentityDict" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">defaultdict</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">K</span></code>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">K</span></code>]</p>
-<p>A <code class="docutils literal notranslate"><span class="pre">defaultdict</span></code> that returns the key itself as the default.</p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">K</span></code>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">K</span></code>]</p>
+<p>Dictionary with <code class="docutils literal notranslate"><span class="pre">d[key]</span> <span class="pre">=</span> <span class="pre">key</span></code> for missing keys.</p>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">d</span> <span class="o">=</span> <span class="n">IdentityDict</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">d</span><span class="p">[</span><span class="s2">"x"</span><span class="p">]</span>
 <span class="go">'x'</span>
 </pre></div>
 </div>
-<dl class="field-list simple">
-</dl>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="knotpy.utils.dict_utils.ClassifierDict">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ClassifierDict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">functions</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.dict_utils.ClassifierDict" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">Any</span></code>, …], <code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">T</span></code>]], <code class="xref py py-class docutils literal notranslate"><span class="pre">Generic</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">T</span></code>]</p>
-<p>Dictionary that groups items by a tuple of classifier function outputs.</p>
+<p>Dictionary that partitions items by the values of given functions (e.g. invariants).</p>
+<p>The key of an item x is the tuple (f₁(x), f₂(x), …).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>functions</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Callable</em><em>[</em><em>[</em><em>T</em><em>]</em><em>, </em><em>Any</em><em>]</em><em>]</em>) – Mapping <code class="docutils literal notranslate"><span class="pre">label</span> <span class="pre">-&gt;</span> <span class="pre">function(item)</span></code> used to compute the grouping key.</p>
+<dd class="field-odd"><p><strong>functions</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Callable</em><em>[</em><em>[</em><em>T</em><em>]</em><em>, </em><em>Any</em><em>]</em><em>]</em>) – Functions, given as a dictionary {name: function}.</p>
 </dd>
 </dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">d</span> <span class="o">=</span> <span class="n">ClassifierDict</span><span class="p">({</span><span class="s2">"parity"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span> <span class="o">%</span> <span class="mi">2</span><span class="p">})</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">d</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">d</span>
+<span class="go">{(0,): [0, 2, 4], (1,): [1, 3]}</span>
+</pre></div>
+</div>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.utils.dict_utils.ClassifierDict.append">
 <span class="sig-name descname"><span class="pre">append</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">item</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.dict_utils.ClassifierDict.append" title="Link to this definition">#</a></dt>
-<dd><p>Group the given item under a key defined by its classification values.</p>
+<dd><p>Add an item to its class.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>item</strong> (<em>T</em>) – The item to group.</p>
+<dd class="field-odd"><p><strong>item</strong> (<em>T</em>)</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>None</p>
@@ -1532,23 +1653,20 @@ lazy/identity/classifier dict variants.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="knotpy.utils.dict_utils.common_dict">
 <span class="sig-name descname"><span class="pre">common_dict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">dicts</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.dict_utils.common_dict" title="Link to this definition">#</a></dt>
-<dd><p>Find key/value pairs shared across all provided dictionaries.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>*dicts</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>) – One or more dictionaries.</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Dictionary of pairs present and equal in all inputs.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>dict[str, <em>Any</em>]</p>
-</dd>
-</dl>
+<dd><p>Return the items that appear in all of the dictionaries.</p>
 <p class="rubric">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">common_dict</span><span class="p">({</span><span class="s1">'a'</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="p">{</span><span class="s1">'a'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'b'</span><span class="p">:</span> <span class="mi">2</span><span class="p">},</span> <span class="p">{</span><span class="s1">'a'</span><span class="p">:</span> <span class="mi">1</span><span class="p">})</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">common_dict</span><span class="p">({</span><span class="s1">'a'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'b'</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="p">{</span><span class="s1">'a'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'b'</span><span class="p">:</span> <span class="mi">2</span><span class="p">})</span>
 <span class="go">{'a': 1}</span>
 </pre></div>
 </div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>dicts</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict[str, <em>Any</em>]</p>
+</dd>
+</dl>
 </dd></dl>
 
 </section>
@@ -1582,11 +1700,12 @@ lazy/identity/classifier dict variants.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.dict_utils.invert_dict_of_sets"><code class="docutils literal notranslate"><span class="pre">invert_dict_of_sets()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.dict_utils.invert_nested_dict"><code class="docutils literal notranslate"><span class="pre">invert_nested_dict()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.dict_utils.LazyDict"><code class="docutils literal notranslate"><span class="pre">LazyDict</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.dict_utils.LazyDict.reload"><code class="docutils literal notranslate"><span class="pre">LazyDict.reload()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.dict_utils.LazyDict.keys"><code class="docutils literal notranslate"><span class="pre">LazyDict.keys()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.dict_utils.LazyDict.values"><code class="docutils literal notranslate"><span class="pre">LazyDict.values()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.dict_utils.LazyDict.items"><code class="docutils literal notranslate"><span class="pre">LazyDict.items()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.dict_utils.LazyDict.get"><code class="docutils literal notranslate"><span class="pre">LazyDict.get()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.dict_utils.LazyDict.reload"><code class="docutils literal notranslate"><span class="pre">LazyDict.reload()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.dict_utils.LazyDict.pop"><code class="docutils literal notranslate"><span class="pre">LazyDict.pop()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.dict_utils.IdentityDict"><code class="docutils literal notranslate"><span class="pre">IdentityDict</span></code></a></li>

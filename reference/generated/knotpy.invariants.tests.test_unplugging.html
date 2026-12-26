@@ -585,8 +585,7 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="knotpy.classes.html">classes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.classes.endpoint.html">endpoint</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.ensure_arc.html">ensure_arc</a></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.ensure_endpoint.html">ensure_endpoint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.Arc.html">Arc</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html">Endpoint</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.IngoingEndpoint.html">IngoingEndpoint</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.OutgoingEndpoint.html">OutgoingEndpoint</a></li>
@@ -594,7 +593,6 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.classes.freezing.html">freezing</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.freezing.freeze.html">freeze</a></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.freezing.frozen.html">frozen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.freezing.lock.html">lock</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.freezing.unfreeze.html">unfreeze</a></li>
 </ul>
@@ -623,7 +621,41 @@
 <li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_bugfixes.test_virtual_crossing_str_differs_from_vertex.html">test_virtual_crossing_str_differs_from_vertex</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.html">test_endpoint</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.html">test_classes_bugfixes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_add_node_errors.html">test_add_node_errors</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_arc_contains_endpoints_of_the_diagram.html">test_arc_contains_endpoints_of_the_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_compare_nodes_with_missing_endpoints.html">test_compare_nodes_with_missing_endpoints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_copies_of_an_unfrozen_diagram_are_independent.html">test_copies_of_an_unfrozen_diagram_are_independent</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_copy_oriented_to_unoriented_subclass.html">test_copy_oriented_to_unoriented_subclass</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_copy_unoriented_to_oriented.html">test_copy_unoriented_to_oriented</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_copy_with_missing_endpoints.html">test_copy_with_missing_endpoints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_endpoint_as_key.html">test_endpoint_as_key</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_equal_objects_have_equal_hash.html">test_equal_objects_have_equal_hash</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_equality_of_attributes_with_different_types.html">test_equality_of_attributes_with_different_types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_equality_with_other_types.html">test_equality_with_other_types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_filtered_view_contains_only_its_type.html">test_filtered_view_contains_only_its_type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_frozen_diagram_cannot_be_modified.html">test_frozen_diagram_cannot_be_modified</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_locked_diagram.html">test_locked_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_missing_keys.html">test_missing_keys</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_node_names_of_different_types.html">test_node_names_of_different_types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_number_of_faces.html">test_number_of_faces</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_permute_node_with_loops.html">test_permute_node_with_loops</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_relabel_nodes_with_the_same_name.html">test_relabel_nodes_with_the_same_name</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_remove_and_convert_all_nodes_of_a_view.html">test_remove_and_convert_all_nodes_of_a_view</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_remove_nodes_with_loops.html">test_remove_nodes_with_loops</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_remove_the_same_arc_twice.html">test_remove_the_same_arc_twice</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_repr_of_views.html">test_repr_of_views</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_sign_with_missing_endpoints.html">test_sign_with_missing_endpoints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_unknown_name.html">test_unknown_name</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_views_after_pickle_and_deepcopy.html">test_views_after_pickle_and_deepcopy</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.html">test_endpoint</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.test_endpoint_from_pair.html">test_endpoint_from_pair</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.test_iteration_and_attributes.html">test_iteration_and_attributes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.test_twin.html">test_twin</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.classes.tests.test_faces.html">test_faces</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_faces.test_faces.html">test_faces</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_faces.test_hopf.html">test_hopf</a></li>
@@ -865,6 +897,7 @@
 </details></li>
 <li class="toctree-l3 current active has-children"><a aria-current="page" class="current reference internal" href="#">test_unplugging</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.get_diagrams.html">get_diagrams</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.get_small_diagrams.html">get_small_diagrams</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.show_uncolored_unplugging.html">show_uncolored_unplugging</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_canonical_sequence_closed.html">test_canonical_sequence_closed</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_canonical_sequence_open.html">test_canonical_sequence_open</a></li>
@@ -899,7 +932,6 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.notation.dt.html">dt</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.notation.dt.flatten_nested_list.html">flatten_nested_list</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.notation.dt.from_dt_notation.html">from_dt_notation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.notation.dt.to_dt_notation.html">to_dt_notation</a></li>
 </ul>
@@ -929,10 +961,60 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.notation.tests.html">tests</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_dt.html">test_dt</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_does_not_change_the_diagram.html">test_does_not_change_the_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_empty_diagram.html">test_empty_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_formats.html">test_formats</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_invalid_notation.html">test_invalid_notation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_kinks.html">test_kinks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_knotinfo.html">test_knotinfo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_linkinfo.html">test_linkinfo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_notation_without_a_planar_diagram.html">test_notation_without_a_planar_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_oriented.html">test_oriented</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_other_nodes.html">test_other_nodes</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_dt_identify.html">test_dt_identify</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt_identify.test_identify.html">test_identify</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_notation.html">test_notation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation.test_native_notation_from.html">test_native_notation_from</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation.test_native_notation_to.html">test_native_notation_to</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation.test_native_notation_to_from.html">test_native_notation_to_from</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.html">test_notation_bugfixes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_condensed_em_separator.html">test_condensed_em_separator</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_condensed_pd_isolated_vertex.html">test_condensed_pd_isolated_vertex</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_dispatcher_condensed_pd.html">test_dispatcher_condensed_pd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_dt_of_links.html">test_dt_of_links</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_dt_of_split_link.html">test_dt_of_split_link</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_em.html">test_em</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_em_from_iterators.html">test_em_from_iterators</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_em_invalid.html">test_em_invalid</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_attribute_values.html">test_native_attribute_values</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_attributes_that_are_not_literals.html">test_native_attributes_that_are_not_literals</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_does_not_run_code.html">test_native_does_not_run_code</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_endpoint_that_is_not_set.html">test_native_endpoint_that_is_not_set</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_invalid.html">test_native_invalid</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_isolated_vertices_and_virtual_crossings.html">test_native_isolated_vertices_and_virtual_crossings</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_node_names.html">test_native_node_names</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_empty_and_virtual.html">test_pd_empty_and_virtual</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_formats.html">test_pd_formats</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_invalid.html">test_pd_invalid</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_many_nodes.html">test_pd_many_nodes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_notation_of_previous_versions.html">test_pd_notation_of_previous_versions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_of_trefoil.html">test_pd_of_trefoil</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_orientation_is_not_determined.html">test_pd_orientation_is_not_determined</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_standard_numbers.html">test_pd_standard_numbers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_symbols.html">test_pd_symbols</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_52_vertices.html">test_plantri_52_vertices</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_and_topoly_parallel_edges.html">test_plantri_and_topoly_parallel_edges</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_convention_of_parallel_edges.html">test_plantri_convention_of_parallel_edges</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_isolated_and_invalid.html">test_plantri_isolated_and_invalid</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_uses_cw_order_and_sorted_nodes.html">test_plantri_uses_cw_order_and_sorted_nodes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_topoly.html">test_topoly</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_plantri.html">test_plantri</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -1000,7 +1082,6 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.utils.disjoint_union_set.html">disjoint_union_set</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.utils.disjoint_union_set.what_sdsu.html">what_sdsu</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.disjoint_union_set.DisjointSetUnion.html">DisjointSetUnion</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.disjoint_union_set.SymmetryDSU.html">SymmetryDSU</a></li>
 </ul>
@@ -1025,7 +1106,6 @@
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.tangent_line.html">tangent_line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.translate.html">translate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.weighted_circle_center_mean.html">weighted_circle_center_mean</a></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.BoundingBox.html">BoundingBox</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.Circle.html">Circle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.CircularArc.html">CircularArc</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.Line.html">Line</a></li>
@@ -1087,7 +1167,6 @@
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_circlepack.test_normalization.html">test_normalization</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.utils.test.test_combinatorics.html">test_combinatorics</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.utils.test.test_dict.html">test_dict</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_dict.test_dict.html">test_dict</a></li>
 </ul>
@@ -1198,6 +1277,37 @@
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_set_utils.test_powerset_basic.html">test_powerset_basic</a></li>
 </ul>
 </details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.html">test_utils_bugfixes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_arc_contains_its_endpoints.html">test_arc_contains_its_endpoints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_arc_from_points_not_on_circle.html">test_arc_from_points_not_on_circle</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_bounding_box.html">test_bounding_box</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_compare_dicts_with_frozensets.html">test_compare_dicts_with_frozensets</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_identity_dict_copy.html">test_identity_dict_copy</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_invert_around_with_small_circles.html">test_invert_around_with_small_circles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_laurent_to_tuples_collects_terms.html">test_laurent_to_tuples_collects_terms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_lazy_dict_before_loading.html">test_lazy_dict_before_loading</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_lazy_dict_does_not_evaluate_assigned_values.html">test_lazy_dict_does_not_evaluate_assigned_values</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_leveled_set_add_after_removing_all_levels.html">test_leveled_set_add_after_removing_all_levels</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_line_intersection_with_unsupported_type.html">test_line_intersection_with_unsupported_type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_line_length.html">test_line_length</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_middle_and_bisect_of_long_arc.html">test_middle_and_bisect_of_long_arc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_module_nested_iteration.html">test_module_nested_iteration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_multi_replace.html">test_multi_replace</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_negative_segment_is_segment.html">test_negative_segment_is_segment</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_nested_and_concentric_circles_do_not_intersect.html">test_nested_and_concentric_circles_do_not_intersect</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_normalize_symmetric.html">test_normalize_symmetric</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_orient_arc_with_both_points.html">test_orient_arc_with_both_points</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_parse_arc_rejects_garbage.html">test_parse_arc_rejects_garbage</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_parse_spaced_rows_with_one_row.html">test_parse_spaced_rows_with_one_row</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_progress_bar_loop_with_shared_counter.html">test_progress_bar_loop_with_shared_counter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_progress_bar_tick.html">test_progress_bar_tick</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_sample_degenerate_polysegment.html">test_sample_degenerate_polysegment</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_shorten_segment_inplace.html">test_shorten_segment_inplace</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_symmetry_dsu.html">test_symmetry_dsu</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_tangent_circles_and_lines_intersect_in_one_point.html">test_tangent_circles_and_lines_intersect_in_one_point</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_zero_minus_module.html">test_zero_minus_module</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.utils.test.test_value_partitioner.html">test_value_partitioner</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_value_partitioner.mod2.html">mod2</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_value_partitioner.mod3.html">mod3</a></li>
@@ -1282,34 +1392,37 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.get_diagrams.html#knotpy.invariants.tests.test_unplugging.get_diagrams" title="knotpy.invariants.tests.test_unplugging.get_diagrams"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_diagrams</span></code></a>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.show_uncolored_unplugging.html#knotpy.invariants.tests.test_unplugging.show_uncolored_unplugging" title="knotpy.invariants.tests.test_unplugging.show_uncolored_unplugging"><code class="xref py py-obj docutils literal notranslate"><span class="pre">show_uncolored_unplugging</span></code></a>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.get_small_diagrams.html#knotpy.invariants.tests.test_unplugging.get_small_diagrams" title="knotpy.invariants.tests.test_unplugging.get_small_diagrams"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_small_diagrams</span></code></a>()</p></td>
+<td><p>Small examples for the (slow) invariance tests: the trefoil theta curve t3_1 (3 crossings).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.show_uncolored_unplugging.html#knotpy.invariants.tests.test_unplugging.show_uncolored_unplugging" title="knotpy.invariants.tests.test_unplugging.show_uncolored_unplugging"><code class="xref py py-obj docutils literal notranslate"><span class="pre">show_uncolored_unplugging</span></code></a>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_canonical_sequence_closed.html#knotpy.invariants.tests.test_unplugging.test_canonical_sequence_closed" title="knotpy.invariants.tests.test_unplugging.test_canonical_sequence_closed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_canonical_sequence_closed</span></code></a>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_canonical_sequence_closed.html#knotpy.invariants.tests.test_unplugging.test_canonical_sequence_closed" title="knotpy.invariants.tests.test_unplugging.test_canonical_sequence_closed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_canonical_sequence_closed</span></code></a>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_canonical_sequence_open.html#knotpy.invariants.tests.test_unplugging.test_canonical_sequence_open" title="knotpy.invariants.tests.test_unplugging.test_canonical_sequence_open"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_canonical_sequence_open</span></code></a>()</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_canonical_sequence_open.html#knotpy.invariants.tests.test_unplugging.test_canonical_sequence_open" title="knotpy.invariants.tests.test_unplugging.test_canonical_sequence_open"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_canonical_sequence_open</span></code></a>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_color_set.html#knotpy.invariants.tests.test_unplugging.test_color_set" title="knotpy.invariants.tests.test_unplugging.test_color_set"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_color_set</span></code></a>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_color_set.html#knotpy.invariants.tests.test_unplugging.test_color_set" title="knotpy.invariants.tests.test_unplugging.test_color_set"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_color_set</span></code></a>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_colored_unplugging_invariance.html#knotpy.invariants.tests.test_unplugging.test_colored_unplugging_invariance" title="knotpy.invariants.tests.test_unplugging.test_colored_unplugging_invariance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_colored_unplugging_invariance</span></code></a>(colors)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_colored_unplugging_invariance.html#knotpy.invariants.tests.test_unplugging.test_colored_unplugging_invariance" title="knotpy.invariants.tests.test_unplugging.test_colored_unplugging_invariance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_colored_unplugging_invariance</span></code></a>(colors)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_input_not_modified.html#knotpy.invariants.tests.test_unplugging.test_input_not_modified" title="knotpy.invariants.tests.test_unplugging.test_input_not_modified"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_input_not_modified</span></code></a>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_input_not_modified.html#knotpy.invariants.tests.test_unplugging.test_input_not_modified" title="knotpy.invariants.tests.test_unplugging.test_input_not_modified"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_input_not_modified</span></code></a>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_partly_colored.html#knotpy.invariants.tests.test_unplugging.test_partly_colored" title="knotpy.invariants.tests.test_unplugging.test_partly_colored"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_partly_colored</span></code></a>()</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_partly_colored.html#knotpy.invariants.tests.test_unplugging.test_partly_colored" title="knotpy.invariants.tests.test_unplugging.test_partly_colored"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_partly_colored</span></code></a>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_theta_curve_constituents.html#knotpy.invariants.tests.test_unplugging.test_theta_curve_constituents" title="knotpy.invariants.tests.test_unplugging.test_theta_curve_constituents"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_theta_curve_constituents</span></code></a>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_theta_curve_constituents.html#knotpy.invariants.tests.test_unplugging.test_theta_curve_constituents" title="knotpy.invariants.tests.test_unplugging.test_theta_curve_constituents"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_theta_curve_constituents</span></code></a>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_uncolored_unplugging_invariance.html#knotpy.invariants.tests.test_unplugging.test_uncolored_unplugging_invariance" title="knotpy.invariants.tests.test_unplugging.test_uncolored_unplugging_invariance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_uncolored_unplugging_invariance</span></code></a>()</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_uncolored_unplugging_invariance.html#knotpy.invariants.tests.test_unplugging.test_uncolored_unplugging_invariance" title="knotpy.invariants.tests.test_unplugging.test_uncolored_unplugging_invariance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_uncolored_unplugging_invariance</span></code></a>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_whitehead.html#knotpy.invariants.tests.test_unplugging.test_whitehead" title="knotpy.invariants.tests.test_unplugging.test_whitehead"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_whitehead</span></code></a>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_whitehead.html#knotpy.invariants.tests.test_unplugging.test_whitehead" title="knotpy.invariants.tests.test_unplugging.test_whitehead"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_whitehead</span></code></a>()</p></td>
 <td><p>&quot;Diagram a → V(b0), b → V(a0), c → X(d3 d2 e3 f0), d → X(f3 g0 c1 c0), e → X(g3 g2 f1 c2), f → X(c3 e2 g1 d0), g → X(d1 f2 e1 e0)&quot; &quot;Diagram a → V(b0), b → V(a0), c → X(g3 g2 e1 f2), d → X(e3 g0 f1 f0), e → X(f3 c2 g1 d0), f → X(d3 d2 c3 e0), g → X(d1 e2 c1 c0)&quot;</p></td>
 </tr>
 </tbody>
@@ -1319,6 +1432,12 @@
 <dt class="sig sig-object py" id="knotpy.invariants.tests.test_unplugging.get_diagrams">
 <span class="sig-name descname"><span class="pre">get_diagrams</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.invariants.tests.test_unplugging.get_diagrams" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="knotpy.invariants.tests.test_unplugging.get_small_diagrams">
+<span class="sig-name descname"><span class="pre">get_small_diagrams</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.invariants.tests.test_unplugging.get_small_diagrams" title="Link to this definition">#</a></dt>
+<dd><p>Small examples for the (slow) invariance tests: the trefoil theta curve t3_1 (3 crossings).</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="knotpy.invariants.tests.test_unplugging.show_uncolored_unplugging">
@@ -1399,6 +1518,7 @@
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.invariants.tests.test_unplugging.get_diagrams"><code class="docutils literal notranslate"><span class="pre">get_diagrams()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.invariants.tests.test_unplugging.get_small_diagrams"><code class="docutils literal notranslate"><span class="pre">get_small_diagrams()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.invariants.tests.test_unplugging.show_uncolored_unplugging"><code class="docutils literal notranslate"><span class="pre">show_uncolored_unplugging()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.invariants.tests.test_unplugging.test_color_set"><code class="docutils literal notranslate"><span class="pre">test_color_set()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.invariants.tests.test_unplugging.test_canonical_sequence_closed"><code class="docutils literal notranslate"><span class="pre">test_canonical_sequence_closed()</span></code></a></li>

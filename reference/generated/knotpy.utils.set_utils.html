@@ -585,8 +585,7 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="knotpy.classes.html">classes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.classes.endpoint.html">endpoint</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.ensure_arc.html">ensure_arc</a></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.ensure_endpoint.html">ensure_endpoint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.Arc.html">Arc</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html">Endpoint</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.IngoingEndpoint.html">IngoingEndpoint</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.OutgoingEndpoint.html">OutgoingEndpoint</a></li>
@@ -594,7 +593,6 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.classes.freezing.html">freezing</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.freezing.freeze.html">freeze</a></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.freezing.frozen.html">frozen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.freezing.lock.html">lock</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.freezing.unfreeze.html">unfreeze</a></li>
 </ul>
@@ -623,7 +621,41 @@
 <li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_bugfixes.test_virtual_crossing_str_differs_from_vertex.html">test_virtual_crossing_str_differs_from_vertex</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.html">test_endpoint</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.html">test_classes_bugfixes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_add_node_errors.html">test_add_node_errors</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_arc_contains_endpoints_of_the_diagram.html">test_arc_contains_endpoints_of_the_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_compare_nodes_with_missing_endpoints.html">test_compare_nodes_with_missing_endpoints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_copies_of_an_unfrozen_diagram_are_independent.html">test_copies_of_an_unfrozen_diagram_are_independent</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_copy_oriented_to_unoriented_subclass.html">test_copy_oriented_to_unoriented_subclass</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_copy_unoriented_to_oriented.html">test_copy_unoriented_to_oriented</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_copy_with_missing_endpoints.html">test_copy_with_missing_endpoints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_endpoint_as_key.html">test_endpoint_as_key</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_equal_objects_have_equal_hash.html">test_equal_objects_have_equal_hash</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_equality_of_attributes_with_different_types.html">test_equality_of_attributes_with_different_types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_equality_with_other_types.html">test_equality_with_other_types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_filtered_view_contains_only_its_type.html">test_filtered_view_contains_only_its_type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_frozen_diagram_cannot_be_modified.html">test_frozen_diagram_cannot_be_modified</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_locked_diagram.html">test_locked_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_missing_keys.html">test_missing_keys</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_node_names_of_different_types.html">test_node_names_of_different_types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_number_of_faces.html">test_number_of_faces</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_permute_node_with_loops.html">test_permute_node_with_loops</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_relabel_nodes_with_the_same_name.html">test_relabel_nodes_with_the_same_name</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_remove_and_convert_all_nodes_of_a_view.html">test_remove_and_convert_all_nodes_of_a_view</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_remove_nodes_with_loops.html">test_remove_nodes_with_loops</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_remove_the_same_arc_twice.html">test_remove_the_same_arc_twice</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_repr_of_views.html">test_repr_of_views</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_sign_with_missing_endpoints.html">test_sign_with_missing_endpoints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_unknown_name.html">test_unknown_name</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_views_after_pickle_and_deepcopy.html">test_views_after_pickle_and_deepcopy</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.html">test_endpoint</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.test_endpoint_from_pair.html">test_endpoint_from_pair</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.test_iteration_and_attributes.html">test_iteration_and_attributes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.test_twin.html">test_twin</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.classes.tests.test_faces.html">test_faces</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_faces.test_faces.html">test_faces</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_faces.test_hopf.html">test_hopf</a></li>
@@ -865,6 +897,7 @@
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.html">test_unplugging</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.get_diagrams.html">get_diagrams</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.get_small_diagrams.html">get_small_diagrams</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.show_uncolored_unplugging.html">show_uncolored_unplugging</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_canonical_sequence_closed.html">test_canonical_sequence_closed</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_canonical_sequence_open.html">test_canonical_sequence_open</a></li>
@@ -899,7 +932,6 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.notation.dt.html">dt</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.notation.dt.flatten_nested_list.html">flatten_nested_list</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.notation.dt.from_dt_notation.html">from_dt_notation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.notation.dt.to_dt_notation.html">to_dt_notation</a></li>
 </ul>
@@ -929,10 +961,60 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.notation.tests.html">tests</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_dt.html">test_dt</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_does_not_change_the_diagram.html">test_does_not_change_the_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_empty_diagram.html">test_empty_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_formats.html">test_formats</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_invalid_notation.html">test_invalid_notation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_kinks.html">test_kinks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_knotinfo.html">test_knotinfo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_linkinfo.html">test_linkinfo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_notation_without_a_planar_diagram.html">test_notation_without_a_planar_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_oriented.html">test_oriented</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_other_nodes.html">test_other_nodes</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_dt_identify.html">test_dt_identify</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt_identify.test_identify.html">test_identify</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_notation.html">test_notation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation.test_native_notation_from.html">test_native_notation_from</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation.test_native_notation_to.html">test_native_notation_to</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation.test_native_notation_to_from.html">test_native_notation_to_from</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.html">test_notation_bugfixes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_condensed_em_separator.html">test_condensed_em_separator</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_condensed_pd_isolated_vertex.html">test_condensed_pd_isolated_vertex</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_dispatcher_condensed_pd.html">test_dispatcher_condensed_pd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_dt_of_links.html">test_dt_of_links</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_dt_of_split_link.html">test_dt_of_split_link</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_em.html">test_em</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_em_from_iterators.html">test_em_from_iterators</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_em_invalid.html">test_em_invalid</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_attribute_values.html">test_native_attribute_values</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_attributes_that_are_not_literals.html">test_native_attributes_that_are_not_literals</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_does_not_run_code.html">test_native_does_not_run_code</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_endpoint_that_is_not_set.html">test_native_endpoint_that_is_not_set</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_invalid.html">test_native_invalid</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_isolated_vertices_and_virtual_crossings.html">test_native_isolated_vertices_and_virtual_crossings</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_node_names.html">test_native_node_names</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_empty_and_virtual.html">test_pd_empty_and_virtual</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_formats.html">test_pd_formats</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_invalid.html">test_pd_invalid</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_many_nodes.html">test_pd_many_nodes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_notation_of_previous_versions.html">test_pd_notation_of_previous_versions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_of_trefoil.html">test_pd_of_trefoil</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_orientation_is_not_determined.html">test_pd_orientation_is_not_determined</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_standard_numbers.html">test_pd_standard_numbers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_symbols.html">test_pd_symbols</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_52_vertices.html">test_plantri_52_vertices</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_and_topoly_parallel_edges.html">test_plantri_and_topoly_parallel_edges</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_convention_of_parallel_edges.html">test_plantri_convention_of_parallel_edges</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_isolated_and_invalid.html">test_plantri_isolated_and_invalid</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_uses_cw_order_and_sorted_nodes.html">test_plantri_uses_cw_order_and_sorted_nodes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_topoly.html">test_topoly</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_plantri.html">test_plantri</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -1000,7 +1082,6 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.utils.disjoint_union_set.html">disjoint_union_set</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.utils.disjoint_union_set.what_sdsu.html">what_sdsu</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.disjoint_union_set.DisjointSetUnion.html">DisjointSetUnion</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.disjoint_union_set.SymmetryDSU.html">SymmetryDSU</a></li>
 </ul>
@@ -1025,7 +1106,6 @@
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.tangent_line.html">tangent_line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.translate.html">translate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.weighted_circle_center_mean.html">weighted_circle_center_mean</a></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.BoundingBox.html">BoundingBox</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.Circle.html">Circle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.CircularArc.html">CircularArc</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.Line.html">Line</a></li>
@@ -1087,7 +1167,6 @@
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_circlepack.test_normalization.html">test_normalization</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.utils.test.test_combinatorics.html">test_combinatorics</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.utils.test.test_dict.html">test_dict</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_dict.test_dict.html">test_dict</a></li>
 </ul>
@@ -1198,6 +1277,37 @@
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_set_utils.test_powerset_basic.html">test_powerset_basic</a></li>
 </ul>
 </details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.html">test_utils_bugfixes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_arc_contains_its_endpoints.html">test_arc_contains_its_endpoints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_arc_from_points_not_on_circle.html">test_arc_from_points_not_on_circle</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_bounding_box.html">test_bounding_box</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_compare_dicts_with_frozensets.html">test_compare_dicts_with_frozensets</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_identity_dict_copy.html">test_identity_dict_copy</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_invert_around_with_small_circles.html">test_invert_around_with_small_circles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_laurent_to_tuples_collects_terms.html">test_laurent_to_tuples_collects_terms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_lazy_dict_before_loading.html">test_lazy_dict_before_loading</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_lazy_dict_does_not_evaluate_assigned_values.html">test_lazy_dict_does_not_evaluate_assigned_values</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_leveled_set_add_after_removing_all_levels.html">test_leveled_set_add_after_removing_all_levels</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_line_intersection_with_unsupported_type.html">test_line_intersection_with_unsupported_type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_line_length.html">test_line_length</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_middle_and_bisect_of_long_arc.html">test_middle_and_bisect_of_long_arc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_module_nested_iteration.html">test_module_nested_iteration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_multi_replace.html">test_multi_replace</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_negative_segment_is_segment.html">test_negative_segment_is_segment</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_nested_and_concentric_circles_do_not_intersect.html">test_nested_and_concentric_circles_do_not_intersect</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_normalize_symmetric.html">test_normalize_symmetric</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_orient_arc_with_both_points.html">test_orient_arc_with_both_points</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_parse_arc_rejects_garbage.html">test_parse_arc_rejects_garbage</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_parse_spaced_rows_with_one_row.html">test_parse_spaced_rows_with_one_row</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_progress_bar_loop_with_shared_counter.html">test_progress_bar_loop_with_shared_counter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_progress_bar_tick.html">test_progress_bar_tick</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_sample_degenerate_polysegment.html">test_sample_degenerate_polysegment</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_shorten_segment_inplace.html">test_shorten_segment_inplace</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_symmetry_dsu.html">test_symmetry_dsu</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_tangent_circles_and_lines_intersect_in_one_point.html">test_tangent_circles_and_lines_intersect_in_one_point</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_zero_minus_module.html">test_zero_minus_module</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.utils.test.test_value_partitioner.html">test_value_partitioner</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_value_partitioner.mod2.html">mod2</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_value_partitioner.mod3.html">mod3</a></li>
@@ -1273,18 +1383,12 @@
                   
   <section id="module-knotpy.utils.set_utils">
 <span id="set-utils"></span><h1>set_utils<a class="headerlink" href="#module-knotpy.utils.set_utils" title="Link to this heading">#</a></h1>
-<p>Utilities for working with sets and layered (leveled) collections.</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">powerset</span></code>: iterate over all subsets of an iterable.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">LeveledSet</span></code>: maintain items grouped by discovery “levels”, with optional
-compact internal storage via (to_string/from_string) conversions.</p></li>
-</ul>
-<p>This module is lightweight and has no heavy imports.</p>
+<p>Power sets and leveled sets.</p>
 <p class="rubric">Functions</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="knotpy.utils.set_utils.powerset.html#knotpy.utils.set_utils.powerset" title="knotpy.utils.set_utils.powerset"><code class="xref py py-obj docutils literal notranslate"><span class="pre">powerset</span></code></a>(iterable)</p></td>
-<td><p>Iterate over all subsets (the power set) of an iterable.</p></td>
+<td><p>Iterate over all subsets, as tuples ordered by size.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1293,7 +1397,7 @@ compact internal storage via (to_string/from_string) conversions.</p></li>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="knotpy.utils.set_utils.LeveledSet.html#knotpy.utils.set_utils.LeveledSet" title="knotpy.utils.set_utils.LeveledSet"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LeveledSet</span></code></a>([items, to_string, from_string])</p></td>
-<td><p>A leveled set structure with optional compact internal representation.</p></td>
+<td><p>Disjoint union of sets L₀, L₁, L₂, ..., called levels.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1301,67 +1405,51 @@ compact internal storage via (to_string/from_string) conversions.</p></li>
 <dl class="py function">
 <dt class="sig sig-object py" id="knotpy.utils.set_utils.powerset">
 <span class="sig-name descname"><span class="pre">powerset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">iterable</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.set_utils.powerset" title="Link to this definition">#</a></dt>
-<dd><p>Iterate over all subsets (the power set) of an iterable.</p>
-<p>Subsets are yielded as tuples in increasing size order.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>iterable</strong> (<em>Iterable</em><em>[</em><em>T</em><em>]</em>) – Any iterable of items.</p>
-</dd>
-<dt class="field-even">Yields<span class="colon">:</span></dt>
-<dd class="field-even"><p>Tuples representing each subset, starting with the empty tuple.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>Iterator</em>[tuple[<em>T</em>, …]]</p>
-</dd>
-</dl>
+<dd><p>Iterate over all subsets, as tuples ordered by size.</p>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">list</span><span class="p">(</span><span class="n">powerset</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]))</span>
 <span class="go">[(), (1,), (2,), (3,), (1, 2), (1, 3), (2, 3), (1, 2, 3)]</span>
 </pre></div>
 </div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>iterable</strong> (<em>Iterable</em><em>[</em><em>T</em><em>]</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Iterator</em>[tuple[<em>T</em>, …]]</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="knotpy.utils.set_utils.LeveledSet">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">LeveledSet</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">items</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">to_string</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">from_string</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.set_utils.LeveledSet" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Generic</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">T</span></code>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">I</span></code>]</p>
-<p>A leveled set structure with optional compact internal representation.</p>
-<p>Items can be stored internally as strings (or any type <code class="docutils literal notranslate"><span class="pre">I</span></code>) to reduce memory
-usage or enable hashing on otherwise unhashable public types. You can provide
-a pair of conversion functions:</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">to_string(item:</span> <span class="pre">T)</span> <span class="pre">-&gt;</span> <span class="pre">I</span></code> stores items internally (often as <code class="docutils literal notranslate"><span class="pre">str</span></code>).</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">from_string(stored:</span> <span class="pre">I)</span> <span class="pre">-&gt;</span> <span class="pre">T</span></code> reconstructs external/public items.</p></li>
-</ul>
-<p>If either function is omitted (<code class="docutils literal notranslate"><span class="pre">None</span></code>), items are stored directly.</p>
-<dl class="simple">
-<dt>Levels:</dt><dd><p>The structure maintains a list of <em>levels</em>. New items are added into the
-<em>current</em> level (the last one). Calling <a class="reference internal" href="knotpy.utils.set_utils.LeveledSet.html#knotpy.utils.set_utils.LeveledSet.new_level" title="knotpy.utils.set_utils.LeveledSet.new_level"><code class="xref py py-meth docutils literal notranslate"><span class="pre">new_level()</span></code></a> creates a new
-level <strong>only if</strong> the last level is non-empty (so you don’t accumulate
-trailing empties). All seen items are tracked in a global set to avoid
-duplicates across levels.</p>
-</dd>
-</dl>
-<p class="rubric">Notes</p>
-<ul class="simple">
-<li><p>All set operations (union, intersection, difference) act on the <em>global</em>
-content, not per-level content.</p></li>
-<li><p>Iteration yields public/external items (<code class="docutils literal notranslate"><span class="pre">T</span></code>), applying conversion back
-if needed.</p></li>
-</ul>
+<p>Disjoint union of sets L₀, L₁, L₂, …, called levels.</p>
+<p>New items are added to the last level, unless they already appear in any of the levels. This is
+useful for exploring a space step by step, e.g. L₀ is a set of diagrams and Lₙ₊₁ are the new diagrams
+obtained from Lₙ by one Reidemeister move.</p>
+<p>Items can be stored in a compact form (e.g. as strings) if both conversion functions are given.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>items</strong> (<em>Iterable</em><em>[</em><em>T</em><em>] </em><em>| </em><em>None</em>) – Optional initial items to insert at level 0.</p></li>
-<li><p><strong>to_string</strong> (<em>Callable</em><em>[</em><em>[</em><em>T</em><em>]</em><em>, </em><em>I</em><em>] </em><em>| </em><em>None</em>) – Function to convert an external item <code class="docutils literal notranslate"><span class="pre">T</span></code> to internal <code class="docutils literal notranslate"><span class="pre">I</span></code>.</p></li>
-<li><p><strong>from_string</strong> (<em>Callable</em><em>[</em><em>[</em><em>I</em><em>]</em><em>, </em><em>T</em><em>] </em><em>| </em><em>None</em>) – Function to convert an internal item <code class="docutils literal notranslate"><span class="pre">I</span></code> back to <code class="docutils literal notranslate"><span class="pre">T</span></code>.</p></li>
+<li><p><strong>items</strong> (<em>Iterable</em><em>[</em><em>T</em><em>] </em><em>| </em><em>T</em><em> | </em><em>None</em>) – Items of level 0, or a single (non-iterable) item.</p></li>
+<li><p><strong>to_string</strong> (<em>Callable</em><em>[</em><em>[</em><em>T</em><em>]</em><em>, </em><em>I</em><em>] </em><em>| </em><em>None</em>) – Function that converts an item to its stored form.</p></li>
+<li><p><strong>from_string</strong> (<em>Callable</em><em>[</em><em>[</em><em>I</em><em>]</em><em>, </em><em>T</em><em>] </em><em>| </em><em>None</em>) – Inverse of <code class="docutils literal notranslate"><span class="pre">to_string</span></code>.</p></li>
 </ul>
 </dd>
 </dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">ls</span> <span class="o">=</span> <span class="n">LeveledSet</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ls</span><span class="o">.</span><span class="n">new_level</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ls</span><span class="o">.</span><span class="n">level_sizes</span><span class="p">()</span>
+<span class="go">(2, 1)</span>
+</pre></div>
+</div>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.utils.set_utils.LeveledSet.number_of_levels">
 <span class="sig-name descname"><span class="pre">number_of_levels</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.set_utils.LeveledSet.number_of_levels" title="Link to this definition">#</a></dt>
-<dd><p>Return the number of levels currently stored.</p>
+<dd><p>Return the number of levels.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>int</p>
@@ -1372,7 +1460,7 @@ if needed.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.utils.set_utils.LeveledSet.level_sizes">
 <span class="sig-name descname"><span class="pre">level_sizes</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.set_utils.LeveledSet.level_sizes" title="Link to this definition">#</a></dt>
-<dd><p>Return a tuple with the size of each level.</p>
+<dd><p>Return the number of items in each level.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>tuple[int, …]</p>
@@ -1383,7 +1471,7 @@ if needed.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.utils.set_utils.LeveledSet.number_of_items">
 <span class="sig-name descname"><span class="pre">number_of_items</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.set_utils.LeveledSet.number_of_items" title="Link to this definition">#</a></dt>
-<dd><p>Return the total number of unique items across all levels.</p>
+<dd><p>Return the number of items in all levels.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>int</p>
@@ -1394,16 +1482,13 @@ if needed.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.utils.set_utils.LeveledSet.is_level_empty">
 <span class="sig-name descname"><span class="pre">is_level_empty</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.set_utils.LeveledSet.is_level_empty" title="Link to this definition">#</a></dt>
-<dd><p>Return whether a given level is empty.</p>
+<dd><p>Return True if the level is empty. The index can be negative, as in lists.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>level</strong> (<em>int</em>) – Level index (supports negative indexing like Python lists).</p>
+<dd class="field-odd"><p><strong>level</strong> (<em>int</em>)</p>
 </dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>IndexError</strong> – If level is out of range.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>bool</p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>bool</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1411,10 +1496,11 @@ if needed.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.utils.set_utils.LeveledSet.new_level">
 <span class="sig-name descname"><span class="pre">new_level</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">items</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.set_utils.LeveledSet.new_level" title="Link to this definition">#</a></dt>
-<dd><p>Create a new current level (only if last level is non-empty), then add optional items.</p>
+<dd><p>Start a new level and add the items to it.</p>
+<p>If the last level is empty, it is used instead of a new one.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>items</strong> (<em>Iterable</em><em>[</em><em>T</em><em>] </em><em>| </em><em>T</em><em> | </em><em>None</em>) – Optional single item or iterable of items to add to the new current level.</p>
+<dd class="field-odd"><p><strong>items</strong> (<em>Iterable</em><em>[</em><em>T</em><em>] </em><em>| </em><em>T</em><em> | </em><em>None</em>) – Iterable of items, or a single item. A string is a single item.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>None</p>
@@ -1425,7 +1511,7 @@ if needed.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.utils.set_utils.LeveledSet.remove_empty_levels">
 <span class="sig-name descname"><span class="pre">remove_empty_levels</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.set_utils.LeveledSet.remove_empty_levels" title="Link to this definition">#</a></dt>
-<dd><p>Remove trailing empty levels.</p>
+<dd><p>Remove empty levels at the end.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>None</p>
@@ -1434,9 +1520,24 @@ if needed.</p></li>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="knotpy.utils.set_utils.LeveledSet.iter_level">
+<span class="sig-name descname"><span class="pre">iter_level</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.set_utils.LeveledSet.iter_level" title="Link to this definition">#</a></dt>
+<dd><p>Iterate over the items of a level. The index can be negative, as in lists.</p>
+<p>The items are fixed at the time of the call, so new items can be added during the iteration.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>level</strong> (<em>int</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Iterator</em>[<em>T</em>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="knotpy.utils.set_utils.LeveledSet.add">
 <span class="sig-name descname"><span class="pre">add</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">item</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.set_utils.LeveledSet.add" title="Link to this definition">#</a></dt>
-<dd><p>Add a single item to the current level if not seen before.</p>
+<dd><p>Add an item to the last level, if it does not appear in any level.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>item</strong> (<em>T</em>)</p>
@@ -1450,7 +1551,7 @@ if needed.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.utils.set_utils.LeveledSet.extend">
 <span class="sig-name descname"><span class="pre">extend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">items</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.set_utils.LeveledSet.extend" title="Link to this definition">#</a></dt>
-<dd><p>Add multiple items to the current level.</p>
+<dd><p>Add multiple items to the last level.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>items</strong> (<em>Iterable</em><em>[</em><em>T</em><em>]</em>)</p>
@@ -1478,7 +1579,7 @@ if needed.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.utils.set_utils.LeveledSet.union">
 <span class="sig-name descname"><span class="pre">union</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">other</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.set_utils.LeveledSet.union" title="Link to this definition">#</a></dt>
-<dd><p>Return the union of contents (as external items) with another LeveledSet.</p>
+<dd><p>Return the union as a set.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>other</strong> (<a class="reference internal" href="knotpy.utils.set_utils.LeveledSet.html#knotpy.utils.set_utils.LeveledSet" title="knotpy.utils.set_utils.LeveledSet"><em>LeveledSet</em></a><em>[</em><em>T</em><em>, </em><em>I</em><em>]</em>)</p>
@@ -1492,13 +1593,16 @@ if needed.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.utils.set_utils.LeveledSet.intersection">
 <span class="sig-name descname"><span class="pre">intersection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">other</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">evaluate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.set_utils.LeveledSet.intersection" title="Link to this definition">#</a></dt>
-<dd><p>Return the intersection of contents (as external items) with another LeveledSet.</p>
+<dd><p>Return the intersection as a set. If <code class="docutils literal notranslate"><span class="pre">evaluate</span></code> is False, the items are left in the stored form.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>other</strong> (<a class="reference internal" href="knotpy.utils.set_utils.LeveledSet.html#knotpy.utils.set_utils.LeveledSet" title="knotpy.utils.set_utils.LeveledSet"><em>LeveledSet</em></a><em>[</em><em>T</em><em>, </em><em>I</em><em>]</em>)</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>other</strong> (<a class="reference internal" href="knotpy.utils.set_utils.LeveledSet.html#knotpy.utils.set_utils.LeveledSet" title="knotpy.utils.set_utils.LeveledSet"><em>LeveledSet</em></a><em>[</em><em>T</em><em>, </em><em>I</em><em>]</em>)</p></li>
+<li><p><strong>evaluate</strong> (<em>bool</em>)</p></li>
+</ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>set[<em>T</em>]</p>
+<dd class="field-even"><p>set[<em>T</em> | <em>I</em>]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1506,7 +1610,7 @@ if needed.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.utils.set_utils.LeveledSet.difference">
 <span class="sig-name descname"><span class="pre">difference</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">other</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.set_utils.LeveledSet.difference" title="Link to this definition">#</a></dt>
-<dd><p>Return the difference of contents (as external items) with another LeveledSet.</p>
+<dd><p>Return the difference as a set.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>other</strong> (<a class="reference internal" href="knotpy.utils.set_utils.LeveledSet.html#knotpy.utils.set_utils.LeveledSet" title="knotpy.utils.set_utils.LeveledSet"><em>LeveledSet</em></a><em>[</em><em>T</em><em>, </em><em>I</em><em>]</em>)</p>
@@ -1520,33 +1624,13 @@ if needed.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.utils.set_utils.LeveledSet.isdisjoint">
 <span class="sig-name descname"><span class="pre">isdisjoint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">other</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.set_utils.LeveledSet.isdisjoint" title="Link to this definition">#</a></dt>
-<dd><p>Return True if the two LeveledSets share no common items.</p>
+<dd><p>Return True if the intersection is empty.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>other</strong> (<a class="reference internal" href="knotpy.utils.set_utils.LeveledSet.html#knotpy.utils.set_utils.LeveledSet" title="knotpy.utils.set_utils.LeveledSet"><em>LeveledSet</em></a><em>[</em><em>T</em><em>, </em><em>I</em><em>]</em>)</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>bool</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="knotpy.utils.set_utils.LeveledSet.iter_level">
-<span class="sig-name descname"><span class="pre">iter_level</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.set_utils.LeveledSet.iter_level" title="Link to this definition">#</a></dt>
-<dd><p>Iterate items of a specific level (converted to external items).</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>level</strong> (<em>int</em>) – Level index (supports negative indexing).</p>
-</dd>
-<dt class="field-even">Yields<span class="colon">:</span></dt>
-<dd class="field-even"><p>Items at the requested level.</p>
-</dd>
-<dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>IndexError</strong> – If level is out of range.</p>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>Iterator</em>[<em>T</em>]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1586,6 +1670,7 @@ if needed.</p></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.set_utils.LeveledSet.is_level_empty"><code class="docutils literal notranslate"><span class="pre">LeveledSet.is_level_empty()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.set_utils.LeveledSet.new_level"><code class="docutils literal notranslate"><span class="pre">LeveledSet.new_level()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.set_utils.LeveledSet.remove_empty_levels"><code class="docutils literal notranslate"><span class="pre">LeveledSet.remove_empty_levels()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.set_utils.LeveledSet.iter_level"><code class="docutils literal notranslate"><span class="pre">LeveledSet.iter_level()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.set_utils.LeveledSet.add"><code class="docutils literal notranslate"><span class="pre">LeveledSet.add()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.set_utils.LeveledSet.extend"><code class="docutils literal notranslate"><span class="pre">LeveledSet.extend()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.set_utils.LeveledSet.contains"><code class="docutils literal notranslate"><span class="pre">LeveledSet.contains()</span></code></a></li>
@@ -1593,7 +1678,6 @@ if needed.</p></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.set_utils.LeveledSet.intersection"><code class="docutils literal notranslate"><span class="pre">LeveledSet.intersection()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.set_utils.LeveledSet.difference"><code class="docutils literal notranslate"><span class="pre">LeveledSet.difference()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.set_utils.LeveledSet.isdisjoint"><code class="docutils literal notranslate"><span class="pre">LeveledSet.isdisjoint()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.set_utils.LeveledSet.iter_level"><code class="docutils literal notranslate"><span class="pre">LeveledSet.iter_level()</span></code></a></li>
 </ul>
 </li>
 </ul>

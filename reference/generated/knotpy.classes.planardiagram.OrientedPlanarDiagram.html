@@ -585,8 +585,7 @@
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="knotpy.classes.html">classes</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.classes.endpoint.html">endpoint</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.ensure_arc.html">ensure_arc</a></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.ensure_endpoint.html">ensure_endpoint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.Arc.html">Arc</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html">Endpoint</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.IngoingEndpoint.html">IngoingEndpoint</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.endpoint.OutgoingEndpoint.html">OutgoingEndpoint</a></li>
@@ -594,7 +593,6 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.classes.freezing.html">freezing</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.freezing.freeze.html">freeze</a></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.freezing.frozen.html">frozen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.freezing.lock.html">lock</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.freezing.unfreeze.html">unfreeze</a></li>
 </ul>
@@ -623,7 +621,41 @@
 <li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_bugfixes.test_virtual_crossing_str_differs_from_vertex.html">test_virtual_crossing_str_differs_from_vertex</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.html">test_endpoint</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.html">test_classes_bugfixes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_add_node_errors.html">test_add_node_errors</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_arc_contains_endpoints_of_the_diagram.html">test_arc_contains_endpoints_of_the_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_compare_nodes_with_missing_endpoints.html">test_compare_nodes_with_missing_endpoints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_copies_of_an_unfrozen_diagram_are_independent.html">test_copies_of_an_unfrozen_diagram_are_independent</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_copy_oriented_to_unoriented_subclass.html">test_copy_oriented_to_unoriented_subclass</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_copy_unoriented_to_oriented.html">test_copy_unoriented_to_oriented</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_copy_with_missing_endpoints.html">test_copy_with_missing_endpoints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_endpoint_as_key.html">test_endpoint_as_key</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_equal_objects_have_equal_hash.html">test_equal_objects_have_equal_hash</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_equality_of_attributes_with_different_types.html">test_equality_of_attributes_with_different_types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_equality_with_other_types.html">test_equality_with_other_types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_filtered_view_contains_only_its_type.html">test_filtered_view_contains_only_its_type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_frozen_diagram_cannot_be_modified.html">test_frozen_diagram_cannot_be_modified</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_locked_diagram.html">test_locked_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_missing_keys.html">test_missing_keys</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_node_names_of_different_types.html">test_node_names_of_different_types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_number_of_faces.html">test_number_of_faces</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_permute_node_with_loops.html">test_permute_node_with_loops</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_relabel_nodes_with_the_same_name.html">test_relabel_nodes_with_the_same_name</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_remove_and_convert_all_nodes_of_a_view.html">test_remove_and_convert_all_nodes_of_a_view</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_remove_nodes_with_loops.html">test_remove_nodes_with_loops</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_remove_the_same_arc_twice.html">test_remove_the_same_arc_twice</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_repr_of_views.html">test_repr_of_views</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_sign_with_missing_endpoints.html">test_sign_with_missing_endpoints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_unknown_name.html">test_unknown_name</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_classes_bugfixes.test_views_after_pickle_and_deepcopy.html">test_views_after_pickle_and_deepcopy</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.html">test_endpoint</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.test_endpoint_from_pair.html">test_endpoint_from_pair</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.test_iteration_and_attributes.html">test_iteration_and_attributes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.test_twin.html">test_twin</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.classes.tests.test_faces.html">test_faces</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_faces.test_faces.html">test_faces</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_faces.test_hopf.html">test_hopf</a></li>
@@ -865,6 +897,7 @@
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.html">test_unplugging</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.get_diagrams.html">get_diagrams</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.get_small_diagrams.html">get_small_diagrams</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.show_uncolored_unplugging.html">show_uncolored_unplugging</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_canonical_sequence_closed.html">test_canonical_sequence_closed</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_canonical_sequence_open.html">test_canonical_sequence_open</a></li>
@@ -899,7 +932,6 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.notation.dt.html">dt</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.notation.dt.flatten_nested_list.html">flatten_nested_list</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.notation.dt.from_dt_notation.html">from_dt_notation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.notation.dt.to_dt_notation.html">to_dt_notation</a></li>
 </ul>
@@ -929,10 +961,60 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.notation.tests.html">tests</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_dt.html">test_dt</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_does_not_change_the_diagram.html">test_does_not_change_the_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_empty_diagram.html">test_empty_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_formats.html">test_formats</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_invalid_notation.html">test_invalid_notation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_kinks.html">test_kinks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_knotinfo.html">test_knotinfo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_linkinfo.html">test_linkinfo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_notation_without_a_planar_diagram.html">test_notation_without_a_planar_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_oriented.html">test_oriented</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt.test_other_nodes.html">test_other_nodes</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_dt_identify.html">test_dt_identify</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_dt_identify.test_identify.html">test_identify</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_notation.html">test_notation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation.test_native_notation_from.html">test_native_notation_from</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation.test_native_notation_to.html">test_native_notation_to</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation.test_native_notation_to_from.html">test_native_notation_to_from</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.html">test_notation_bugfixes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_condensed_em_separator.html">test_condensed_em_separator</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_condensed_pd_isolated_vertex.html">test_condensed_pd_isolated_vertex</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_dispatcher_condensed_pd.html">test_dispatcher_condensed_pd</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_dt_of_links.html">test_dt_of_links</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_dt_of_split_link.html">test_dt_of_split_link</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_em.html">test_em</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_em_from_iterators.html">test_em_from_iterators</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_em_invalid.html">test_em_invalid</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_attribute_values.html">test_native_attribute_values</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_attributes_that_are_not_literals.html">test_native_attributes_that_are_not_literals</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_does_not_run_code.html">test_native_does_not_run_code</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_endpoint_that_is_not_set.html">test_native_endpoint_that_is_not_set</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_invalid.html">test_native_invalid</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_isolated_vertices_and_virtual_crossings.html">test_native_isolated_vertices_and_virtual_crossings</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_native_node_names.html">test_native_node_names</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_empty_and_virtual.html">test_pd_empty_and_virtual</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_formats.html">test_pd_formats</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_invalid.html">test_pd_invalid</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_many_nodes.html">test_pd_many_nodes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_notation_of_previous_versions.html">test_pd_notation_of_previous_versions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_of_trefoil.html">test_pd_of_trefoil</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_orientation_is_not_determined.html">test_pd_orientation_is_not_determined</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_standard_numbers.html">test_pd_standard_numbers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_pd_symbols.html">test_pd_symbols</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_52_vertices.html">test_plantri_52_vertices</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_and_topoly_parallel_edges.html">test_plantri_and_topoly_parallel_edges</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_convention_of_parallel_edges.html">test_plantri_convention_of_parallel_edges</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_isolated_and_invalid.html">test_plantri_isolated_and_invalid</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_plantri_uses_cw_order_and_sorted_nodes.html">test_plantri_uses_cw_order_and_sorted_nodes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_notation_bugfixes.test_topoly.html">test_topoly</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.notation.tests.test_plantri.html">test_plantri</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -1000,7 +1082,6 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.utils.disjoint_union_set.html">disjoint_union_set</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.utils.disjoint_union_set.what_sdsu.html">what_sdsu</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.disjoint_union_set.DisjointSetUnion.html">DisjointSetUnion</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.disjoint_union_set.SymmetryDSU.html">SymmetryDSU</a></li>
 </ul>
@@ -1025,7 +1106,6 @@
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.tangent_line.html">tangent_line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.translate.html">translate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.weighted_circle_center_mean.html">weighted_circle_center_mean</a></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.BoundingBox.html">BoundingBox</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.Circle.html">Circle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.CircularArc.html">CircularArc</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.geometry.Line.html">Line</a></li>
@@ -1087,7 +1167,6 @@
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_circlepack.test_normalization.html">test_normalization</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.utils.test.test_combinatorics.html">test_combinatorics</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.utils.test.test_dict.html">test_dict</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_dict.test_dict.html">test_dict</a></li>
 </ul>
@@ -1198,6 +1277,37 @@
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_set_utils.test_powerset_basic.html">test_powerset_basic</a></li>
 </ul>
 </details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.html">test_utils_bugfixes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_arc_contains_its_endpoints.html">test_arc_contains_its_endpoints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_arc_from_points_not_on_circle.html">test_arc_from_points_not_on_circle</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_bounding_box.html">test_bounding_box</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_compare_dicts_with_frozensets.html">test_compare_dicts_with_frozensets</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_identity_dict_copy.html">test_identity_dict_copy</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_invert_around_with_small_circles.html">test_invert_around_with_small_circles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_laurent_to_tuples_collects_terms.html">test_laurent_to_tuples_collects_terms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_lazy_dict_before_loading.html">test_lazy_dict_before_loading</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_lazy_dict_does_not_evaluate_assigned_values.html">test_lazy_dict_does_not_evaluate_assigned_values</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_leveled_set_add_after_removing_all_levels.html">test_leveled_set_add_after_removing_all_levels</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_line_intersection_with_unsupported_type.html">test_line_intersection_with_unsupported_type</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_line_length.html">test_line_length</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_middle_and_bisect_of_long_arc.html">test_middle_and_bisect_of_long_arc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_module_nested_iteration.html">test_module_nested_iteration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_multi_replace.html">test_multi_replace</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_negative_segment_is_segment.html">test_negative_segment_is_segment</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_nested_and_concentric_circles_do_not_intersect.html">test_nested_and_concentric_circles_do_not_intersect</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_normalize_symmetric.html">test_normalize_symmetric</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_orient_arc_with_both_points.html">test_orient_arc_with_both_points</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_parse_arc_rejects_garbage.html">test_parse_arc_rejects_garbage</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_parse_spaced_rows_with_one_row.html">test_parse_spaced_rows_with_one_row</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_progress_bar_loop_with_shared_counter.html">test_progress_bar_loop_with_shared_counter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_progress_bar_tick.html">test_progress_bar_tick</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_sample_degenerate_polysegment.html">test_sample_degenerate_polysegment</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_shorten_segment_inplace.html">test_shorten_segment_inplace</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_symmetry_dsu.html">test_symmetry_dsu</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_tangent_circles_and_lines_intersect_in_one_point.html">test_tangent_circles_and_lines_intersect_in_one_point</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_utils_bugfixes.test_zero_minus_module.html">test_zero_minus_module</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.utils.test.test_value_partitioner.html">test_value_partitioner</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_value_partitioner.mod2.html">mod2</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.utils.test.test_value_partitioner.mod3.html">mod3</a></li>
@@ -1280,26 +1390,25 @@
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">OrientedPlanarDiagram</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">incoming_diagram_data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">attr</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="knotpy.classes.planardiagram.PlanarDiagram.html#knotpy.classes.planardiagram.PlanarDiagram" title="knotpy.classes.planardiagram.PlanarDiagram"><code class="xref py py-class docutils literal notranslate"><span class="pre">PlanarDiagram</span></code></a></p>
-<p>Planar diagram with orientation enabled.</p>
+<p>Oriented planar diagram.</p>
+<p>Each arc consists of an <code class="xref py py-class docutils literal notranslate"><span class="pre">OutgoingEndpoint</span></code> (where the arc starts) and
+an <code class="xref py py-class docutils literal notranslate"><span class="pre">IngoingEndpoint</span></code> (where the arc ends).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>incoming_diagram_data</strong> (<em>Any</em><em> | </em><em>None</em>)</p></li>
-<li><p><strong>attr</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>)</p></li>
+<li><p><strong>attr</strong> (<em>Any</em>)</p></li>
 </ul>
 </dd>
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">incoming_diagram_data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">attr</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.__init__" title="Link to this definition">#</a></dt>
-<dd><p>Initialize a planar diagram.</p>
-<p>If no data is provided, an empty diagram is created. Otherwise, the diagram
-is populated from the provided input.</p>
-<dl class="field-list simple">
+<dd><dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>incoming_diagram_data</strong> (<em>Any</em><em> | </em><em>None</em>) – Data used to construct/populate the diagram, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
-<li><p><strong>**attr</strong> (<em>Any</em>) – Diagram attributes to set (e.g., <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">framing</span></code>).</p></li>
+<li><p><strong>incoming_diagram_data</strong> (<em>Any</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>attr</strong> (<em>Any</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1312,100 +1421,100 @@ is populated from the provided input.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.__init__" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.__init__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__init__</span></code></a>([incoming_diagram_data])</p></td>
-<td><p>Initialize a planar diagram.</p></td>
+<td><p></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.add_crossing" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.add_crossing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_crossing</span></code></a>(crossing_for_adding, **attr)</p></td>
 <td><p>Add or update a classical crossing.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.add_crossings_from" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.add_crossings_from"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_crossings_from</span></code></a>(crossings_for_adding, **attr)</p></td>
-<td><p>Add or update multiple classical crossings.</p></td>
+<td><p>Add or update multiple classical crossings with common attributes.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.add_node" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.add_node"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_node</span></code></a>(node_for_adding, create_using[, degree])</p></td>
-<td><p>Add or update a single node.</p></td>
+<td><p>Add a node or update the attributes of an existing node.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.add_nodes_from" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.add_nodes_from"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_nodes_from</span></code></a>(nodes_for_adding[, create_using])</p></td>
-<td><p>Add or update multiple nodes.</p></td>
+<td><p>Add or update multiple nodes with common attributes.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.add_vertex" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.add_vertex"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_vertex</span></code></a>(vertex_for_adding[, degree])</p></td>
 <td><p>Add or update a vertex.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.add_vertices_from" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.add_vertices_from"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_vertices_from</span></code></a>(vertices_for_adding, **attr)</p></td>
-<td><p>Add or update multiple vertices.</p></td>
+<td><p>Add or update multiple vertices with common attributes.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.add_virtual_crossing" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.add_virtual_crossing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_virtual_crossing</span></code></a>(crossing_for_adding, **attr)</p></td>
 <td><p>Add or update a virtual crossing.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.add_virtual_crossings_from" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.add_virtual_crossings_from"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_virtual_crossings_from</span></code></a>(...)</p></td>
-<td><p>Add or update multiple virtual crossings.</p></td>
+<td><p>Add or update multiple virtual crossings with common attributes.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.clear" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.clear"><code class="xref py py-obj docutils literal notranslate"><span class="pre">clear</span></code></a>()</p></td>
 <td><p>Remove all nodes and attributes from the diagram.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.convert_node" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.convert_node"><code class="xref py py-obj docutils literal notranslate"><span class="pre">convert_node</span></code></a>(node_for_converting, node_type)</p></td>
-<td><p>Convert a node's concrete type (e.g., vertex → crossing).</p></td>
+<td><p>Change the type of a node (e.g., from vertex to crossing).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.convert_nodes" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.convert_nodes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">convert_nodes</span></code></a>(nodes_for_converting, node_type)</p></td>
-<td><p>Convert multiple nodes to a given concrete type.</p></td>
+<td><p>Change the type of multiple nodes, see <a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.convert_node" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.convert_node"><code class="xref py py-meth docutils literal notranslate"><span class="pre">convert_node()</span></code></a>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.copy" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.copy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">copy</span></code></a>([copy_using])</p></td>
-<td><p>Return a shallow copy of the diagram.</p></td>
+<td><p>Return a copy of the diagram.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.degree" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.degree"><code class="xref py py-obj docutils literal notranslate"><span class="pre">degree</span></code></a>(node)</p></td>
-<td><p>Return a node's degree.</p></td>
+<td><p>Return the degree of a node.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.endpoint_from_pair" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.endpoint_from_pair"><code class="xref py py-obj docutils literal notranslate"><span class="pre">endpoint_from_pair</span></code></a>(endpoint_pair)</p></td>
-<td><p>Return the endpoint instance given a pair description.</p></td>
+<td><p>Return the endpoint of the diagram given by a pair (node, position).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.is_framed" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.is_framed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_framed</span></code></a>()</p></td>
-<td><p>Return whether the diagram is framed.</p></td>
+<td><p>Return True if the diagram has a framing.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.is_frozen" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.is_frozen"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_frozen</span></code></a>()</p></td>
-<td><p>Return whether the diagram is frozen.</p></td>
+<td><p>Return True if the diagram is frozen or locked, see <code class="xref py py-func docutils literal notranslate"><span class="pre">freeze()</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.is_locked" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.is_locked"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_locked</span></code></a>()</p></td>
-<td><p>Return whether the diagram is frozen.</p></td>
+<td><p>Return True if the diagram is locked, see <code class="xref py py-func docutils literal notranslate"><span class="pre">lock()</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.is_oriented" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.is_oriented"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_oriented</span></code></a>()</p></td>
-<td><p>Return whether the diagram is oriented.</p></td>
+<td><p>Return True if the diagram is oriented.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.permute_node" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.permute_node"><code class="xref py py-obj docutils literal notranslate"><span class="pre">permute_node</span></code></a>(node, permutation)</p></td>
-<td><p>Permute positions of a node's endpoints.</p></td>
+<td><p>Permute the endpoints of a node.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.relabel_nodes" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.relabel_nodes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">relabel_nodes</span></code></a>(mapping)</p></td>
-<td><p>Relabel nodes using a (possibly partial) mapping.</p></td>
+<td><p>Relabel nodes.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_arc" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_arc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">remove_arc</span></code></a>(arc_for_removing)</p></td>
-<td><p>Remove an arc by removing its two endpoints.</p></td>
+<td><p>Remove an arc, given by its two endpoints.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_arcs_from" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_arcs_from"><code class="xref py py-obj docutils literal notranslate"><span class="pre">remove_arcs_from</span></code></a>(arcs_for_removing)</p></td>
-<td><p>Remove multiple arcs.</p></td>
+<td><p>Remove multiple arcs, see <a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_arc" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_arc"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remove_arc()</span></code></a>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_endpoint" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_endpoint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">remove_endpoint</span></code></a>(endpoint_for_removal)</p></td>
-<td><p>Remove a single endpoint and adjust neighbor positions.</p></td>
+<td><p>Remove an endpoint.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_endpoints_from" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_endpoints_from"><code class="xref py py-obj docutils literal notranslate"><span class="pre">remove_endpoints_from</span></code></a>(endpoints_for_removal)</p></td>
-<td><p>Remove multiple endpoints safely (order-aware).</p></td>
+<td><p>Remove multiple endpoints.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_node" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_node"><code class="xref py py-obj docutils literal notranslate"><span class="pre">remove_node</span></code></a>(node_for_removing[, ...])</p></td>
-<td><p>Remove a node (optionally removing incident endpoints).</p></td>
+<td><p>Remove a node and the arcs that emanate from it.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_nodes_from" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_nodes_from"><code class="xref py py-obj docutils literal notranslate"><span class="pre">remove_nodes_from</span></code></a>(nodes_for_removal[, ...])</p></td>
-<td><p>Remove multiple nodes.</p></td>
+<td><p>Remove multiple nodes, see <a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_node" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_node"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remove_node()</span></code></a>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.set_arc" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.set_arc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_arc</span></code></a>(arc_for_setting, **attr)</p></td>
-<td><p>Set an arc (pair of endpoints), setting each endpoint to the other.</p></td>
+<td><p>Set an arc, i.e. set two endpoints as twins of each other.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.set_arcs_from" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.set_arcs_from"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_arcs_from</span></code></a>(arcs_for_adding, **attr)</p></td>
-<td><p>Set multiple arcs, optionally parsing from a simple string syntax.</p></td>
+<td><p>Set multiple arcs with common attributes.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.set_endpoint" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.set_endpoint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_endpoint</span></code></a>(endpoint_for_setting, ...[, ...])</p></td>
-<td><p>Set an endpoint to the specified adjacent endpoint, updating attributes.</p></td>
+<td><p>Set the twin of an endpoint.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.sign" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.sign"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sign</span></code></a>(crossing)</p></td>
-<td><p>Return the sign of a crossing.</p></td>
+<td><p>Return the sign (+1 or -1) of a crossing.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.twin" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.twin"><code class="xref py py-obj docutils literal notranslate"><span class="pre">twin</span></code></a>(endpoint)</p></td>
-<td><p>Return the opposite endpoint (twin) of an endpoint.</p></td>
+<td><p>Return the twin of an endpoint, i.e. the endpoint at the other end of the arc.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1414,49 +1523,52 @@ is populated from the provided input.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.arcs" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.arcs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">arcs</span></code></a></p></td>
-<td><p>Return a view of arcs (pairs of endpoints).</p></td>
+<td><p>View of the arcs (pairs of endpoints), see <code class="xref py py-class docutils literal notranslate"><span class="pre">ArcView</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.crossings" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.crossings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">crossings</span></code></a></p></td>
-<td><p>Return a view of all classical crossings.</p></td>
+<td><p>View of the classical crossings.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.endpoints" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.endpoints"><code class="xref py py-obj docutils literal notranslate"><span class="pre">endpoints</span></code></a></p></td>
-<td><p>Return a view of endpoints.</p></td>
+<td><p>View of the endpoints, see <code class="xref py py-class docutils literal notranslate"><span class="pre">EndpointView</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.faces" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.faces"><code class="xref py py-obj docutils literal notranslate"><span class="pre">faces</span></code></a></p></td>
-<td><p>Return a view of faces (regions enclosed by arcs).</p></td>
+<td><p>View of the faces (regions enclosed by arcs), see <code class="xref py py-class docutils literal notranslate"><span class="pre">FaceView</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.framing" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.framing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">framing</span></code></a></p></td>
-<td><p>Return the blackboard framing.</p></td>
+<td><p>Blackboard framing, None if the diagram is unframed.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.name" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.name"><code class="xref py py-obj docutils literal notranslate"><span class="pre">name</span></code></a></p></td>
-<td><p>Return the diagram name identifier.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.frozen" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.frozen"><code class="xref py py-obj docutils literal notranslate"><span class="pre">frozen</span></code></a></p></td>
+<td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.nodes" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.nodes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">nodes</span></code></a></p></td>
-<td><p>Return a view of the diagram's nodes, providing adjacency information.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.name" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.name"><code class="xref py py-obj docutils literal notranslate"><span class="pre">name</span></code></a></p></td>
+<td><p>Name of the diagram (empty if not set).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_arcs" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_arcs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">number_of_arcs</span></code></a></p></td>
-<td><p>Return the number of arcs.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.nodes" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.nodes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">nodes</span></code></a></p></td>
+<td><p>View of the nodes, see <code class="xref py py-class docutils literal notranslate"><span class="pre">NodeView</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_crossings" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_crossings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">number_of_crossings</span></code></a></p></td>
-<td><p>Return the number of classical crossings.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_arcs" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_arcs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">number_of_arcs</span></code></a></p></td>
+<td><p>Number of arcs.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_endpoints" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_endpoints"><code class="xref py py-obj docutils literal notranslate"><span class="pre">number_of_endpoints</span></code></a></p></td>
-<td><p>Return the number of endpoints.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_crossings" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_crossings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">number_of_crossings</span></code></a></p></td>
+<td><p>Number of classical crossings.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_nodes" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_nodes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">number_of_nodes</span></code></a></p></td>
-<td><p>Return the number of nodes.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_endpoints" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_endpoints"><code class="xref py py-obj docutils literal notranslate"><span class="pre">number_of_endpoints</span></code></a></p></td>
+<td><p>Number of endpoints.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_vertices" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_vertices"><code class="xref py py-obj docutils literal notranslate"><span class="pre">number_of_vertices</span></code></a></p></td>
-<td><p>Return the number of vertices.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_nodes" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_nodes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">number_of_nodes</span></code></a></p></td>
+<td><p>Number of nodes.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_virtual_crossings" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_virtual_crossings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">number_of_virtual_crossings</span></code></a></p></td>
-<td><p>Return the number of virtual crossings.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_vertices" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_vertices"><code class="xref py py-obj docutils literal notranslate"><span class="pre">number_of_vertices</span></code></a></p></td>
+<td><p>Number of vertices.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.vertices" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.vertices"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vertices</span></code></a></p></td>
-<td><p>Return a view of all vertices.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_virtual_crossings" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_virtual_crossings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">number_of_virtual_crossings</span></code></a></p></td>
+<td><p>Number of virtual crossings.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.virtual_crossings" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.virtual_crossings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">virtual_crossings</span></code></a></p></td>
-<td><p>Return a view of all virtual crossings.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.vertices" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.vertices"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vertices</span></code></a></p></td>
+<td><p>View of the vertices.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.virtual_crossings" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.virtual_crossings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">virtual_crossings</span></code></a></p></td>
+<td><p>View of the virtual crossings.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1464,13 +1576,10 @@ is populated from the provided input.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.is_oriented">
 <span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">is_oriented</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.is_oriented" title="Link to this definition">#</a></dt>
-<dd><p>Return whether the diagram is oriented.</p>
+<dd><p>Return True if the diagram is oriented.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>bool</em> – Always <code class="docutils literal notranslate"><span class="pre">True</span></code> for <code class="docutils literal notranslate"><span class="pre">OrientedPlanarDiagram</span></code>.</p>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>bool</p>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1482,8 +1591,8 @@ is populated from the provided input.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>crossing_for_adding</strong> (<em>Hashable</em>) – Crossing identifier (hashable).</p></li>
-<li><p><strong>**attr</strong> (<em>object</em>) – Additional attributes (e.g., color, weight).</p></li>
+<li><p><strong>crossing_for_adding</strong> (<em>Hashable</em>) – Crossing identifier.</p></li>
+<li><p><strong>**attr</strong> (<em>Any</em>) – Crossing attributes (e.g., color).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1495,12 +1604,12 @@ is populated from the provided input.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.add_crossings_from">
 <span class="sig-name descname"><span class="pre">add_crossings_from</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">crossings_for_adding</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">attr</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.add_crossings_from" title="Link to this definition">#</a></dt>
-<dd><p>Add or update multiple classical crossings.</p>
+<dd><p>Add or update multiple classical crossings with common attributes.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>crossings_for_adding</strong> (<em>Iterable</em><em>[</em><em>Hashable</em><em>]</em>) – Iterable of crossing identifiers.</p></li>
-<li><p><strong>**attr</strong> (<em>Any</em>) – Additional attributes for crossings.</p></li>
+<li><p><strong>crossings_for_adding</strong> (<em>Iterable</em><em>[</em><em>Hashable</em><em>]</em>)</p></li>
+<li><p><strong>attr</strong> (<em>Any</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1512,21 +1621,21 @@ is populated from the provided input.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.add_node">
 <span class="sig-name descname"><span class="pre">add_node</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node_for_adding</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">create_using</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">degree</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">attr</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.add_node" title="Link to this definition">#</a></dt>
-<dd><p>Add or update a single node.</p>
+<dd><p>Add a node or update the attributes of an existing node.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>node_for_adding</strong> (<em>Hashable</em>) – Node identifier (hashable).</p></li>
-<li><p><strong>create_using</strong> (<em>type</em>) – Node class to construct (e.g., <code class="docutils literal notranslate"><span class="pre">Vertex</span></code> or <code class="docutils literal notranslate"><span class="pre">Crossing</span></code>).</p></li>
-<li><p><strong>degree</strong> (<em>int</em><em> | </em><em>None</em>) – Degree of the node (optional).</p></li>
-<li><p><strong>**attr</strong> (<em>Any</em>) – Additional attributes to store on the node.</p></li>
+<li><p><strong>node_for_adding</strong> (<em>Hashable</em>) – Node identifier.</p></li>
+<li><p><strong>create_using</strong> (<em>type</em><em>[</em><a class="reference internal" href="knotpy.classes.node.Node.html#knotpy.classes.node.Node" title="knotpy.classes.node.node.Node"><em>Node</em></a><em>]</em>) – Node type (e.g., <code class="docutils literal notranslate"><span class="pre">Vertex</span></code> or <code class="docutils literal notranslate"><span class="pre">Crossing</span></code>).</p></li>
+<li><p><strong>degree</strong> (<em>int</em><em> | </em><em>None</em>) – Degree of a new node.</p></li>
+<li><p><strong>**attr</strong> (<em>Any</em>) – Node attributes (e.g., color).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
 <li><p><strong>TypeError</strong> – If <code class="docutils literal notranslate"><span class="pre">create_using</span></code> is not a type.</p></li>
-<li><p><strong>ValueError</strong> – If <code class="docutils literal notranslate"><span class="pre">node_for_adding</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
-<li><p><strong>NotImplementedError</strong> – If attempting to change an existing node’s concrete type.</p></li>
+<li><p><strong>ValueError</strong> – If <code class="docutils literal notranslate"><span class="pre">node_for_adding</span></code> is None.</p></li>
+<li><p><strong>NotImplementedError</strong> – If a node of a different type exists, use <a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.convert_node" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.convert_node"><code class="xref py py-meth docutils literal notranslate"><span class="pre">convert_node()</span></code></a> instead.</p></li>
 </ul>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -1538,13 +1647,14 @@ is populated from the provided input.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.add_nodes_from">
 <span class="sig-name descname"><span class="pre">add_nodes_from</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nodes_for_adding</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">create_using</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">attr</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.add_nodes_from" title="Link to this definition">#</a></dt>
-<dd><p>Add or update multiple nodes.</p>
+<dd><p>Add or update multiple nodes with common attributes.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>nodes_for_adding</strong> (<em>Iterable</em><em>[</em><em>Hashable</em><em>] </em><em>| </em><em>dict</em><em>[</em><em>Hashable</em><em>, </em><a class="reference internal" href="knotpy.classes.node.Node.html#knotpy.classes.node.Node" title="knotpy.classes.node.node.Node"><em>Node</em></a><em>]</em>) – Iterable of node identifiers or mapping to existing node instances.</p></li>
-<li><p><strong>create_using</strong> (<em>type</em><em> | </em><em>None</em>) – Node class used when creating from identifiers.</p></li>
-<li><p><strong>**attr</strong> (<em>Any</em>) – Additional attributes applied to created/updated nodes.</p></li>
+<li><p><strong>nodes_for_adding</strong> (<em>Iterable</em><em>[</em><em>Hashable</em><em>] </em><em>| </em><em>dict</em><em>[</em><em>Hashable</em><em>, </em><a class="reference internal" href="knotpy.classes.node.Node.html#knotpy.classes.node.Node" title="knotpy.classes.node.node.Node"><em>Node</em></a><em>]</em>) – Node identifiers. If a dictionary {identifier: node} is given, the types, degrees, and
+attributes of the nodes are used, but the arcs are not copied.</p></li>
+<li><p><strong>create_using</strong> (<em>type</em><em>[</em><a class="reference internal" href="knotpy.classes.node.Node.html#knotpy.classes.node.Node" title="knotpy.classes.node.node.Node"><em>Node</em></a><em>] </em><em>| </em><em>None</em>) – Node type, not needed for a dictionary.</p></li>
+<li><p><strong>**attr</strong> (<em>Any</em>) – Node attributes, can include <code class="docutils literal notranslate"><span class="pre">degree</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1561,8 +1671,8 @@ is populated from the provided input.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>vertex_for_adding</strong> (<em>Hashable</em>) – Vertex identifier.</p></li>
-<li><p><strong>degree</strong> (<em>int</em><em> | </em><em>None</em>) – Optional vertex degree.</p></li>
-<li><p><strong>**attr</strong> (<em>Any</em>) – Additional attributes.</p></li>
+<li><p><strong>degree</strong> (<em>int</em><em> | </em><em>None</em>) – Degree of a new vertex, 0 by default. The degree grows when arcs are added.</p></li>
+<li><p><strong>**attr</strong> (<em>Any</em>) – Vertex attributes (e.g., color).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1574,12 +1684,12 @@ is populated from the provided input.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.add_vertices_from">
 <span class="sig-name descname"><span class="pre">add_vertices_from</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vertices_for_adding</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">attr</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.add_vertices_from" title="Link to this definition">#</a></dt>
-<dd><p>Add or update multiple vertices.</p>
+<dd><p>Add or update multiple vertices with common attributes.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>vertices_for_adding</strong> (<em>Iterable</em><em>[</em><em>Hashable</em><em>]</em>) – Iterable of vertex identifiers.</p></li>
-<li><p><strong>**attr</strong> (<em>object</em>) – Additional attributes applied to each vertex.</p></li>
+<li><p><strong>vertices_for_adding</strong> (<em>Iterable</em><em>[</em><em>Hashable</em><em>]</em>)</p></li>
+<li><p><strong>attr</strong> (<em>Any</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1595,8 +1705,8 @@ is populated from the provided input.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>crossing_for_adding</strong> (<em>Hashable</em>) – Crossing identifier (hashable).</p></li>
-<li><p><strong>**attr</strong> (<em>object</em>) – Additional attributes.</p></li>
+<li><p><strong>crossing_for_adding</strong> (<em>Hashable</em>) – Crossing identifier.</p></li>
+<li><p><strong>**attr</strong> (<em>Any</em>) – Crossing attributes (e.g., color).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1608,12 +1718,12 @@ is populated from the provided input.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.add_virtual_crossings_from">
 <span class="sig-name descname"><span class="pre">add_virtual_crossings_from</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">crossings_for_adding</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">attr</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.add_virtual_crossings_from" title="Link to this definition">#</a></dt>
-<dd><p>Add or update multiple virtual crossings.</p>
+<dd><p>Add or update multiple virtual crossings with common attributes.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>crossings_for_adding</strong> (<em>Iterable</em><em>[</em><em>Hashable</em><em>]</em>) – Iterable of crossing identifiers.</p></li>
-<li><p><strong>**attr</strong> (<em>object</em>) – Additional attributes applied to each virtual crossing.</p></li>
+<li><p><strong>crossings_for_adding</strong> (<em>Iterable</em><em>[</em><em>Hashable</em><em>]</em>)</p></li>
+<li><p><strong>attr</strong> (<em>Any</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1625,12 +1735,7 @@ is populated from the provided input.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.arcs">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">arcs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="knotpy.classes.views.ArcView.html#knotpy.classes.views.ArcView" title="knotpy.classes.views.ArcView"><span class="pre">ArcView</span></a></span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.arcs" title="Link to this definition">#</a></dt>
-<dd><p>Return a view of arcs (pairs of endpoints).</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>ArcView</em> – View of diagram arcs.</p>
-</dd>
-</dl>
+<dd><p>View of the arcs (pairs of endpoints), see <code class="xref py py-class docutils literal notranslate"><span class="pre">ArcView</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1647,12 +1752,12 @@ is populated from the provided input.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.convert_node">
 <span class="sig-name descname"><span class="pre">convert_node</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node_for_converting</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">node_type</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.convert_node" title="Link to this definition">#</a></dt>
-<dd><p>Convert a node’s concrete type (e.g., vertex → crossing).</p>
+<dd><p>Change the type of a node (e.g., from vertex to crossing).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>node_for_converting</strong> (<em>Hashable</em>) – Node identifier.</p></li>
-<li><p><strong>node_type</strong> (<em>type</em>) – Target node class (e.g., <code class="docutils literal notranslate"><span class="pre">Crossing</span></code>).</p></li>
+<li><p><strong>node_type</strong> (<em>type</em><em>[</em><a class="reference internal" href="knotpy.classes.node.Node.html#knotpy.classes.node.Node" title="knotpy.classes.node.node.Node"><em>Node</em></a><em>]</em>) – New node type (e.g., <code class="docutils literal notranslate"><span class="pre">Crossing</span></code>).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1664,12 +1769,12 @@ is populated from the provided input.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.convert_nodes">
 <span class="sig-name descname"><span class="pre">convert_nodes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nodes_for_converting</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">node_type</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.convert_nodes" title="Link to this definition">#</a></dt>
-<dd><p>Convert multiple nodes to a given concrete type.</p>
+<dd><p>Change the type of multiple nodes, see <a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.convert_node" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.convert_node"><code class="xref py py-meth docutils literal notranslate"><span class="pre">convert_node()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>nodes_for_converting</strong> (<em>Iterable</em><em>[</em><em>Hashable</em><em>]</em>) – Iterable of node identifiers.</p></li>
-<li><p><strong>node_type</strong> (<em>type</em>) – Target node class (e.g., <code class="docutils literal notranslate"><span class="pre">Crossing</span></code>).</p></li>
+<li><p><strong>nodes_for_converting</strong> (<em>Iterable</em><em>[</em><em>Hashable</em><em>]</em>)</p></li>
+<li><p><strong>node_type</strong> (<em>type</em><em>[</em><a class="reference internal" href="knotpy.classes.node.Node.html#knotpy.classes.node.Node" title="knotpy.classes.node.node.Node"><em>Node</em></a><em>]</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1681,18 +1786,17 @@ is populated from the provided input.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.copy">
 <span class="sig-name descname"><span class="pre">copy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">copy_using</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">attr</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.copy" title="Link to this definition">#</a></dt>
-<dd><p>Return a shallow copy of the diagram.</p>
-<p>Serves for converting, e.g., oriented to unoriented diagrams.</p>
+<dd><p>Return a copy of the diagram. The copy of a frozen diagram is not frozen.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>copy_using</strong> (<em>Optional</em><em>[</em><em>type</em><em>[</em><a class="reference internal" href="knotpy.classes.planardiagram.PlanarDiagram.html#knotpy.classes.planardiagram.PlanarDiagram" title="knotpy.classes.planardiagram.PlanarDiagram"><em>PlanarDiagram</em></a><em>]</em><em>]</em>) – Concrete diagram type to create;
-defaults to <code class="docutils literal notranslate"><span class="pre">type(self)</span></code>.</p></li>
-<li><p><strong>attr</strong> (<em>Any</em>)</p></li>
+<li><p><strong>copy_using</strong> (<em>type</em><em>[</em><a class="reference internal" href="knotpy.classes.planardiagram.PlanarDiagram.html#knotpy.classes.planardiagram.PlanarDiagram" title="knotpy.classes.planardiagram.PlanarDiagram"><em>PlanarDiagram</em></a><em>] </em><em>| </em><em>None</em>) – Type of the new diagram, by default the same type. If it is unoriented, the
+orientation is forgotten.</p></li>
+<li><p><strong>**attr</strong> (<em>Any</em>) – Diagram attributes to add or change.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>PlanarDiagram</em> – New diagram instance with duplicated structure and attributes.</p>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If the diagram is unoriented and <code class="docutils literal notranslate"><span class="pre">copy_using</span></code> is oriented, use <code class="xref py py-func docutils literal notranslate"><span class="pre">orient()</span></code> instead.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="knotpy.classes.planardiagram.PlanarDiagram.html#knotpy.classes.planardiagram.PlanarDiagram" title="knotpy.classes.planardiagram.PlanarDiagram"><em>PlanarDiagram</em></a></p>
@@ -1703,27 +1807,19 @@ defaults to <code class="docutils literal notranslate"><span class="pre">type(se
 <dl class="py property">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.crossings">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">crossings</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="knotpy.classes.views.FilteredNodeView.html#knotpy.classes.views.FilteredNodeView" title="knotpy.classes.views.FilteredNodeView"><span class="pre">FilteredNodeView</span></a></span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.crossings" title="Link to this definition">#</a></dt>
-<dd><p>Return a view of all classical crossings.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>FilteredNodeView</em> – Filtered node view containing only classical crossings.</p>
-</dd>
-</dl>
+<dd><p>View of the classical crossings.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.degree">
 <span class="sig-name descname"><span class="pre">degree</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.degree" title="Link to this definition">#</a></dt>
-<dd><p>Return a node’s degree.</p>
+<dd><p>Return the degree of a node.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>node</strong> (<em>Hashable</em>) – Node identifier.</p>
+<dd class="field-odd"><p><strong>node</strong> (<em>Hashable</em>)</p>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>int</em> – Degree of the node.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>int</p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>int</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1731,21 +1827,19 @@ defaults to <code class="docutils literal notranslate"><span class="pre">type(se
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.endpoint_from_pair">
 <span class="sig-name descname"><span class="pre">endpoint_from_pair</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endpoint_pair</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.endpoint_from_pair" title="Link to this definition">#</a></dt>
-<dd><p>Return the endpoint instance given a pair description.</p>
-<p>If the second component is a descriptive string for a crossing endpoint
-(e.g., <code class="docutils literal notranslate"><span class="pre">&quot;over</span> <span class="pre">ingoing&quot;</span></code>), this resolves to the appropriate endpoint.</p>
+<dd><p>Return the endpoint of the diagram given by a pair (node, position).</p>
+<p>In an oriented diagram, the position at a crossing can also be described by <code class="docutils literal notranslate"><span class="pre">&quot;over</span> <span class="pre">ingoing&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;over</span> <span class="pre">outgoing&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;under</span> <span class="pre">ingoing&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;under</span> <span class="pre">outgoing&quot;</span></code>, or by the initials, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;oi&quot;</span></code>. The order
+of the words is not important.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>endpoint_pair</strong> (<a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em> | </em><em>str</em><em>]</em>) – Endpoint instance or pair <code class="docutils literal notranslate"><span class="pre">(node,</span> <span class="pre">position_or_description)</span></code>.</p>
+<dd class="field-odd"><p><strong>endpoint_pair</strong> (<a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em> | </em><em>str</em><em>]</em>) – Pair (node, position) or (node, description). An endpoint is returned unchanged.</p>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>Endpoint</em> – Resolved endpoint instance.</p>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If the description is not valid, or if the node is not an oriented crossing.</p>
 </dd>
-<dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ValueError</strong> – If description is invalid or node is not a crossing.</p>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a></p>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1753,46 +1847,33 @@ defaults to <code class="docutils literal notranslate"><span class="pre">type(se
 <dl class="py property">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.endpoints">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">endpoints</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="knotpy.classes.views.EndpointView.html#knotpy.classes.views.EndpointView" title="knotpy.classes.views.EndpointView"><span class="pre">EndpointView</span></a></span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.endpoints" title="Link to this definition">#</a></dt>
-<dd><p>Return a view of endpoints.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>EndpointView</em> – View of all endpoints in the diagram.</p>
-</dd>
-</dl>
+<dd><p>View of the endpoints, see <code class="xref py py-class docutils literal notranslate"><span class="pre">EndpointView</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.faces">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">faces</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="knotpy.classes.views.FaceView.html#knotpy.classes.views.FaceView" title="knotpy.classes.views.FaceView"><span class="pre">FaceView</span></a></span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.faces" title="Link to this definition">#</a></dt>
-<dd><p>Return a view of faces (regions enclosed by arcs).</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>FaceView</em> – View of diagram faces.</p>
-</dd>
-</dl>
+<dd><p>View of the faces (regions enclosed by arcs), see <code class="xref py py-class docutils literal notranslate"><span class="pre">FaceView</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.framing">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">framing</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.framing" title="Link to this definition">#</a></dt>
-<dd><p>Return the blackboard framing.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>Optional[int]</em> – Framing number or <code class="docutils literal notranslate"><span class="pre">None</span></code> if unframed.</p>
-</dd>
-</dl>
+<dd><p>Blackboard framing, None if the diagram is unframed.</p>
 </dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.frozen">
+<span class="sig-name descname"><span class="pre">frozen</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.frozen" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.is_framed">
 <span class="sig-name descname"><span class="pre">is_framed</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.is_framed" title="Link to this definition">#</a></dt>
-<dd><p>Return whether the diagram is framed.</p>
+<dd><p>Return True if the diagram has a framing.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>bool</em> – <code class="docutils literal notranslate"><span class="pre">True</span></code> if framed, otherwise <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>bool</p>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1800,13 +1881,10 @@ defaults to <code class="docutils literal notranslate"><span class="pre">type(se
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.is_frozen">
 <span class="sig-name descname"><span class="pre">is_frozen</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.is_frozen" title="Link to this definition">#</a></dt>
-<dd><p>Return whether the diagram is frozen.</p>
+<dd><p>Return True if the diagram is frozen or locked, see <code class="xref py py-func docutils literal notranslate"><span class="pre">freeze()</span></code>.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>bool</em> – <code class="docutils literal notranslate"><span class="pre">True</span></code> if frozen; otherwise <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>bool</p>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1814,13 +1892,10 @@ defaults to <code class="docutils literal notranslate"><span class="pre">type(se
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.is_locked">
 <span class="sig-name descname"><span class="pre">is_locked</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.is_locked" title="Link to this definition">#</a></dt>
-<dd><p>Return whether the diagram is frozen.</p>
+<dd><p>Return True if the diagram is locked, see <code class="xref py py-func docutils literal notranslate"><span class="pre">lock()</span></code>.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>bool</em> – <code class="docutils literal notranslate"><span class="pre">True</span></code> if frozen; otherwise <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>bool</p>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1828,101 +1903,61 @@ defaults to <code class="docutils literal notranslate"><span class="pre">type(se
 <dl class="py property">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.name">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.name" title="Link to this definition">#</a></dt>
-<dd><p>Return the diagram name identifier.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>str</em> – Diagram name (empty if not set).</p>
-</dd>
-</dl>
+<dd><p>Name of the diagram (empty if not set).</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.nodes">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">nodes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="knotpy.classes.views.NodeView.html#knotpy.classes.views.NodeView" title="knotpy.classes.views.NodeView"><span class="pre">NodeView</span></a></span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.nodes" title="Link to this definition">#</a></dt>
-<dd><p>Return a view of the diagram’s nodes, providing adjacency information.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>NodeView</em> – View of nodes backed by the internal mapping.</p>
-</dd>
-</dl>
+<dd><p>View of the nodes, see <code class="xref py py-class docutils literal notranslate"><span class="pre">NodeView</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_arcs">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">number_of_arcs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_arcs" title="Link to this definition">#</a></dt>
-<dd><p>Return the number of arcs.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>int</em> – Number of arcs (half the number of endpoints).</p>
-</dd>
-</dl>
+<dd><p>Number of arcs.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_crossings">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">number_of_crossings</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_crossings" title="Link to this definition">#</a></dt>
-<dd><p>Return the number of classical crossings.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>int</em> – Number of crossings.</p>
-</dd>
-</dl>
+<dd><p>Number of classical crossings.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_endpoints">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">number_of_endpoints</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_endpoints" title="Link to this definition">#</a></dt>
-<dd><p>Return the number of endpoints.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>int</em> – Number of endpoints over all nodes.</p>
-</dd>
-</dl>
+<dd><p>Number of endpoints.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_nodes">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">number_of_nodes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_nodes" title="Link to this definition">#</a></dt>
-<dd><p>Return the number of nodes.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>int</em> – Number of nodes in the diagram.</p>
-</dd>
-</dl>
+<dd><p>Number of nodes.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_vertices">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">number_of_vertices</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_vertices" title="Link to this definition">#</a></dt>
-<dd><p>Return the number of vertices.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>int</em> – Number of vertices.</p>
-</dd>
-</dl>
+<dd><p>Number of vertices.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_virtual_crossings">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">number_of_virtual_crossings</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.number_of_virtual_crossings" title="Link to this definition">#</a></dt>
-<dd><p>Return the number of virtual crossings.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>int</em> – Number of virtual crossings.</p>
-</dd>
-</dl>
+<dd><p>Number of virtual crossings.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.permute_node">
 <span class="sig-name descname"><span class="pre">permute_node</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">permutation</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.permute_node" title="Link to this definition">#</a></dt>
-<dd><p>Permute positions of a node’s endpoints.</p>
-<p>If <code class="docutils literal notranslate"><span class="pre">permutation</span> <span class="pre">=</span> <span class="pre">{0:</span> <span class="pre">0,</span> <span class="pre">1:</span> <span class="pre">2,</span> <span class="pre">2:</span> <span class="pre">3,</span> <span class="pre">3:</span> <span class="pre">1}</span></code> (or a list/tuple with these images),
-and the CCW endpoints are <code class="docutils literal notranslate"><span class="pre">[a,</span> <span class="pre">b,</span> <span class="pre">c,</span> <span class="pre">d]</span></code>, the new endpoints become <code class="docutils literal notranslate"><span class="pre">[a,</span> <span class="pre">d,</span> <span class="pre">b,</span> <span class="pre">c]</span></code>.</p>
+<dd><p>Permute the endpoints of a node.</p>
+<p>The endpoint at position i moves to the position <code class="docutils literal notranslate"><span class="pre">permutation[i]</span></code>. If <code class="docutils literal notranslate"><span class="pre">permutation</span></code> is
+<code class="docutils literal notranslate"><span class="pre">{0:</span> <span class="pre">0,</span> <span class="pre">1:</span> <span class="pre">2,</span> <span class="pre">2:</span> <span class="pre">3,</span> <span class="pre">3:</span> <span class="pre">1}</span></code> (or <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">2,</span> <span class="pre">3,</span> <span class="pre">1]</span></code>), the endpoints [a, b, c, d] become [a, d, b, c].</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>node</strong> (<em>Hashable</em>) – Node whose endpoints should be permuted.</p></li>
+<li><p><strong>node</strong> (<em>Hashable</em>) – Node identifier.</p></li>
 <li><p><strong>permutation</strong> (<em>dict</em><em>[</em><em>int</em><em>, </em><em>int</em><em>] </em><em>| </em><em>Sequence</em><em>[</em><em>int</em><em>]</em>) – Mapping or sequence describing the new positions.</p></li>
 </ul>
 </dd>
@@ -1930,20 +1965,21 @@ and the CCW endpoints are <code class="docutils literal notranslate"><span class
 <dd class="field-even"><p>None</p>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>Endpoint attributes are preserved via <code class="docutils literal notranslate"><span class="pre">set_endpoint</span></code>. Loops may require special care.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.relabel_nodes">
 <span class="sig-name descname"><span class="pre">relabel_nodes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mapping</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.relabel_nodes" title="Link to this definition">#</a></dt>
-<dd><p>Relabel nodes using a (possibly partial) mapping.</p>
+<dd><p>Relabel nodes.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>mapping</strong> (<em>dict</em><em>[</em><em>Hashable</em><em>, </em><em>Hashable</em><em>]</em>) – Node-identifier mapping. Unmapped nodes keep original identifiers.</p>
+<dd class="field-odd"><p><strong>mapping</strong> (<em>dict</em><em>[</em><em>Hashable</em><em>, </em><em>Hashable</em><em>]</em>) – Mapping from old to new identifiers. Other nodes keep their identifiers.</p>
 </dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>None</p>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If two nodes would get the same identifier.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1951,10 +1987,10 @@ and the CCW endpoints are <code class="docutils literal notranslate"><span class
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_arc">
 <span class="sig-name descname"><span class="pre">remove_arc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">arc_for_removing</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_arc" title="Link to this definition">#</a></dt>
-<dd><p>Remove an arc by removing its two endpoints.</p>
+<dd><p>Remove an arc, given by its two endpoints. The degrees of the nodes decrease.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>arc_for_removing</strong> (<em>tuple</em><em>[</em><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em><em>, </em><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em><em>]</em>) – Tuple <code class="docutils literal notranslate"><span class="pre">(v_endpoint,</span> <span class="pre">u_endpoint)</span></code>.</p>
+<dd class="field-odd"><p><strong>arc_for_removing</strong> (<em>tuple</em><em>[</em><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em><em>, </em><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em><em>]</em>)</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>None</p>
@@ -1965,10 +2001,10 @@ and the CCW endpoints are <code class="docutils literal notranslate"><span class
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_arcs_from">
 <span class="sig-name descname"><span class="pre">remove_arcs_from</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">arcs_for_removing</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_arcs_from" title="Link to this definition">#</a></dt>
-<dd><p>Remove multiple arcs.</p>
+<dd><p>Remove multiple arcs, see <a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_arc" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_arc"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remove_arc()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>arcs_for_removing</strong> (<em>Iterable</em><em>[</em><em>tuple</em><em>[</em><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em><em>, </em><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em><em>]</em><em>]</em>) – Iterable of endpoint pairs to remove.</p>
+<dd class="field-odd"><p><strong>arcs_for_removing</strong> (<em>Iterable</em><em>[</em><em>tuple</em><em>[</em><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em><em>, </em><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em><em>]</em><em>]</em>)</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>None</p>
@@ -1979,10 +2015,11 @@ and the CCW endpoints are <code class="docutils literal notranslate"><span class
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_endpoint">
 <span class="sig-name descname"><span class="pre">remove_endpoint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endpoint_for_removal</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_endpoint" title="Link to this definition">#</a></dt>
-<dd><p>Remove a single endpoint and adjust neighbor positions.</p>
+<dd><p>Remove an endpoint. The positions of the endpoints that follow at the node are decreased by one.</p>
+<p>The twin is not removed, so the diagram is not valid until the twin is also removed, see <a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_arc" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_arc"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remove_arc()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>endpoint_for_removal</strong> (<a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em>) – Endpoint instance or pair <code class="docutils literal notranslate"><span class="pre">(node,</span> <span class="pre">position)</span></code>.</p>
+<dd class="field-odd"><p><strong>endpoint_for_removal</strong> (<a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em>) – Endpoint or pair (node, position).</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>None</p>
@@ -1993,10 +2030,10 @@ and the CCW endpoints are <code class="docutils literal notranslate"><span class
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_endpoints_from">
 <span class="sig-name descname"><span class="pre">remove_endpoints_from</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endpoints_for_removal</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_endpoints_from" title="Link to this definition">#</a></dt>
-<dd><p>Remove multiple endpoints safely (order-aware).</p>
+<dd><p>Remove multiple endpoints. The given positions are the positions before the removal.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>endpoints_for_removal</strong> (<em>Iterable</em><em>[</em><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em><em>]</em>) – Iterable of endpoint instances or pairs.</p>
+<dd class="field-odd"><p><strong>endpoints_for_removal</strong> (<em>Iterable</em><em>[</em><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em><em>]</em>) – Endpoints or pairs (node, position).</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>None</p>
@@ -2007,16 +2044,17 @@ and the CCW endpoints are <code class="docutils literal notranslate"><span class
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_node">
 <span class="sig-name descname"><span class="pre">remove_node</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node_for_removing</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">remove_incident_endpoints</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_node" title="Link to this definition">#</a></dt>
-<dd><p>Remove a node (optionally removing incident endpoints).</p>
+<dd><p>Remove a node and the arcs that emanate from it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>node_for_removing</strong> (<em>Hashable</em>) – Node identifier to remove.</p></li>
-<li><p><strong>remove_incident_endpoints</strong> (<em>bool</em>) – If <code class="docutils literal notranslate"><span class="pre">False</span></code>, leaves dangling endpoints (breaks planarity).</p></li>
+<li><p><strong>node_for_removing</strong> (<em>Hashable</em>) – Node identifier.</p></li>
+<li><p><strong>remove_incident_endpoints</strong> (<em>bool</em>) – If False, the endpoints at the other ends of the arcs are not removed. They
+must be set again by <a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.set_endpoint" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.set_endpoint"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_endpoint()</span></code></a>, otherwise the diagram is not valid.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>PlanarDiagram</em> – The diagram (mutated).</p>
+<dd class="field-even"><p><em>PlanarDiagram</em> – The same (modified) diagram.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="knotpy.classes.planardiagram.PlanarDiagram.html#knotpy.classes.planardiagram.PlanarDiagram" title="knotpy.classes.planardiagram.PlanarDiagram"><em>PlanarDiagram</em></a></p>
@@ -2027,12 +2065,12 @@ and the CCW endpoints are <code class="docutils literal notranslate"><span class
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_nodes_from">
 <span class="sig-name descname"><span class="pre">remove_nodes_from</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nodes_for_removal</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">remove_incident_endpoints</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_nodes_from" title="Link to this definition">#</a></dt>
-<dd><p>Remove multiple nodes.</p>
+<dd><p>Remove multiple nodes, see <a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_node" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.remove_node"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remove_node()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>nodes_for_removal</strong> (<em>Iterable</em><em>[</em><em>Hashable</em><em>]</em>) – Iterable of node identifiers.</p></li>
-<li><p><strong>remove_incident_endpoints</strong> (<em>bool</em>) – If <code class="docutils literal notranslate"><span class="pre">False</span></code>, leaves dangling endpoints.</p></li>
+<li><p><strong>nodes_for_removal</strong> (<em>Iterable</em><em>[</em><em>Hashable</em><em>]</em>)</p></li>
+<li><p><strong>remove_incident_endpoints</strong> (<em>bool</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -2044,30 +2082,37 @@ and the CCW endpoints are <code class="docutils literal notranslate"><span class
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.set_arc">
 <span class="sig-name descname"><span class="pre">set_arc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">arc_for_setting</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">attr</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.set_arc" title="Link to this definition">#</a></dt>
-<dd><p>Set an arc (pair of endpoints), setting each endpoint to the other.</p>
+<dd><p>Set an arc, i.e. set two endpoints as twins of each other.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>arc_for_setting</strong> (<em>tuple</em><em>[</em><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em><em>, </em><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em><em>]</em>) – Tuple <code class="docutils literal notranslate"><span class="pre">(v_endpoint,</span> <span class="pre">u_endpoint)</span></code> each as Endpoint or pair.</p></li>
-<li><p><strong>**attr</strong> (<em>Any</em>) – Additional attributes to apply to the endpoints.</p></li>
+<li><p><strong>arc_for_setting</strong> (<em>tuple</em><em>[</em><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em><em>, </em><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em><em>]</em>) – Pair of endpoints, each is an endpoint or a pair (node, position). In an oriented
+diagram, the endpoints must be oriented.</p></li>
+<li><p><strong>**attr</strong> (<em>Any</em>) – Attributes of both endpoints (e.g., color).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>None</p>
 </dd>
 </dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">k</span> <span class="o">=</span> <span class="n">PlanarDiagram</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">k</span><span class="o">.</span><span class="n">add_vertices_from</span><span class="p">(</span><span class="s2">"ab"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">k</span><span class="o">.</span><span class="n">set_arc</span><span class="p">(((</span><span class="s2">"a"</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="s2">"b"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"red"</span><span class="p">)</span>
+</pre></div>
+</div>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.set_arcs_from">
 <span class="sig-name descname"><span class="pre">set_arcs_from</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">arcs_for_adding</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">attr</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.set_arcs_from" title="Link to this definition">#</a></dt>
-<dd><p>Set multiple arcs, optionally parsing from a simple string syntax.</p>
-<p>Example string: <code class="docutils literal notranslate"><span class="pre">&quot;a1b4,c2d3&quot;</span></code>—also creates missing vertices when needed.</p>
+<dd><p>Set multiple arcs with common attributes.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>arcs_for_adding</strong> (<em>Iterable</em><em>[</em><em>tuple</em><em>[</em><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em><em>, </em><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em><em>]</em><em>] </em><em>| </em><em>str</em>) – Iterable of endpoint pairs or a string in the simple syntax.</p></li>
-<li><p><strong>**attr</strong> (<em>Any</em>) – Additional attributes to apply.</p></li>
+<li><p><strong>arcs_for_adding</strong> (<em>Iterable</em><em>[</em><em>tuple</em><em>[</em><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em><em>, </em><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em><em>]</em><em>] </em><em>| </em><em>str</em>) – Pairs of endpoints or a string, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;a1b4,c2d3&quot;</span></code>. If a string is
+given, the missing nodes are added as vertices.</p></li>
+<li><p><strong>**attr</strong> (<em>Any</em>) – Attributes of the endpoints.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -2079,21 +2124,23 @@ and the CCW endpoints are <code class="docutils literal notranslate"><span class
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.set_endpoint">
 <span class="sig-name descname"><span class="pre">set_endpoint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endpoint_for_setting</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">adjacent_endpoint</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">create_using</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;class</span> <span class="pre">'knotpy.classes.endpoint.Endpoint'&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**attr</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.set_endpoint" title="Link to this definition">#</a></dt>
-<dd><p>Set an endpoint to the specified adjacent endpoint, updating attributes.</p>
+<dd><p>Set the twin of an endpoint.</p>
+<p>This sets only one direction. To get a valid diagram, the twin of <code class="docutils literal notranslate"><span class="pre">adjacent_endpoint</span></code> must also be set
+to <code class="docutils literal notranslate"><span class="pre">endpoint_for_setting</span></code>, see <a class="reference internal" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.set_arc" title="knotpy.classes.planardiagram.OrientedPlanarDiagram.set_arc"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_arc()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>endpoint_for_setting</strong> (<a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em>) – Endpoint instance or pair <code class="docutils literal notranslate"><span class="pre">(node,</span> <span class="pre">position)</span></code> to modify.</p></li>
-<li><p><strong>adjacent_endpoint</strong> (<a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em>) – Endpoint instance or pair <code class="docutils literal notranslate"><span class="pre">(node,</span> <span class="pre">position)</span></code> to set as the twin.</p></li>
-<li><p><strong>create_using</strong> (<em>type</em>) – Endpoint class to construct if tuples are provided. If an instance is given,
-its concrete type is used and attributes copied.</p></li>
-<li><p><strong>**attr</strong> (<em>Any</em>) – Additional attributes for the adjacent endpoint.</p></li>
+<li><p><strong>endpoint_for_setting</strong> (<a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em>) – Endpoint or pair (node, position). If the node has a smaller degree, the
+missing positions are added.</p></li>
+<li><p><strong>adjacent_endpoint</strong> (<a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em>) – Endpoint or pair (node, position), the new twin.</p></li>
+<li><p><strong>create_using</strong> (<em>type</em><em>[</em><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em>]</em>) – Type of the twin. If omitted, the type of <code class="docutils literal notranslate"><span class="pre">adjacent_endpoint</span></code> is used.</p></li>
+<li><p><strong>**attr</strong> (<em>Any</em>) – Attributes of the twin, added to the attributes of <code class="docutils literal notranslate"><span class="pre">adjacent_endpoint</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
 <li><p><strong>TypeError</strong> – If <code class="docutils literal notranslate"><span class="pre">create_using</span></code> is not a type.</p></li>
-<li><p><strong>ValueError</strong> – If orientation constraints are violated.</p></li>
+<li><p><strong>ValueError</strong> – If the twin is oriented and the diagram is not, or vice versa.</p></li>
 </ul>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2105,13 +2152,13 @@ its concrete type is used and attributes copied.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.sign">
 <span class="sig-name descname"><span class="pre">sign</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">crossing</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.sign" title="Link to this definition">#</a></dt>
-<dd><p>Return the sign of a crossing.</p>
+<dd><p>Return the sign (+1 or -1) of a crossing.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>crossing</strong> (<em>Hashable</em>) – Crossing identifier.</p>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>TypeError</strong> – If the diagram is not oriented.</p>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>int</em> – Crossing sign (usually <code class="docutils literal notranslate"><span class="pre">+1</span></code> or <code class="docutils literal notranslate"><span class="pre">-1</span></code>).</p>
+<dt class="field-even">Parameters<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>crossing</strong> (<em>Hashable</em>)</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>int</p>
@@ -2122,16 +2169,13 @@ its concrete type is used and attributes copied.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.twin">
 <span class="sig-name descname"><span class="pre">twin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endpoint</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.twin" title="Link to this definition">#</a></dt>
-<dd><p>Return the opposite endpoint (twin) of an endpoint.</p>
+<dd><p>Return the twin of an endpoint, i.e. the endpoint at the other end of the arc.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>endpoint</strong> (<a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em>) – Endpoint instance or pair <code class="docutils literal notranslate"><span class="pre">(node,</span> <span class="pre">position)</span></code>.</p>
+<dd class="field-odd"><p><strong>endpoint</strong> (<a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a><em> | </em><em>tuple</em><em>[</em><em>Hashable</em><em>, </em><em>int</em><em>]</em>) – Endpoint or pair (node, position).</p>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>Endpoint</em> – The twin endpoint instance.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a></p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="knotpy.classes.endpoint.Endpoint.html#knotpy.classes.endpoint.Endpoint" title="knotpy.classes.endpoint.Endpoint"><em>Endpoint</em></a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -2139,29 +2183,14 @@ its concrete type is used and attributes copied.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.vertices">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">vertices</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="knotpy.classes.views.FilteredNodeView.html#knotpy.classes.views.FilteredNodeView" title="knotpy.classes.views.FilteredNodeView"><span class="pre">FilteredNodeView</span></a></span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.vertices" title="Link to this definition">#</a></dt>
-<dd><p>Return a view of all vertices.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>FilteredNodeView</em> – Filtered node view containing only vertices.</p>
-</dd>
-</dl>
+<dd><p>View of the vertices.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.virtual_crossings">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">virtual_crossings</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="knotpy.classes.views.FilteredNodeView.html#knotpy.classes.views.FilteredNodeView" title="knotpy.classes.views.FilteredNodeView"><span class="pre">FilteredNodeView</span></a></span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.virtual_crossings" title="Link to this definition">#</a></dt>
-<dd><p>Return a view of all virtual crossings.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>FilteredNodeView</em> – Filtered node view containing only virtual crossings.</p>
-</dd>
-</dl>
+<dd><p>View of the virtual crossings.</p>
 </dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="knotpy.classes.planardiagram.OrientedPlanarDiagram.attr">
-<span class="sig-name descname"><span class="pre">attr</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.attr" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
 
 </dd></dl>
 
@@ -2212,6 +2241,7 @@ its concrete type is used and attributes copied.</p></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.endpoints"><code class="docutils literal notranslate"><span class="pre">OrientedPlanarDiagram.endpoints</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.faces"><code class="docutils literal notranslate"><span class="pre">OrientedPlanarDiagram.faces</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.framing"><code class="docutils literal notranslate"><span class="pre">OrientedPlanarDiagram.framing</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.frozen"><code class="docutils literal notranslate"><span class="pre">OrientedPlanarDiagram.frozen</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.is_framed"><code class="docutils literal notranslate"><span class="pre">OrientedPlanarDiagram.is_framed()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.is_frozen"><code class="docutils literal notranslate"><span class="pre">OrientedPlanarDiagram.is_frozen()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.is_locked"><code class="docutils literal notranslate"><span class="pre">OrientedPlanarDiagram.is_locked()</span></code></a></li>
@@ -2238,7 +2268,6 @@ its concrete type is used and attributes copied.</p></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.twin"><code class="docutils literal notranslate"><span class="pre">OrientedPlanarDiagram.twin()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.vertices"><code class="docutils literal notranslate"><span class="pre">OrientedPlanarDiagram.vertices</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.virtual_crossings"><code class="docutils literal notranslate"><span class="pre">OrientedPlanarDiagram.virtual_crossings</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.classes.planardiagram.OrientedPlanarDiagram.attr"><code class="docutils literal notranslate"><span class="pre">OrientedPlanarDiagram.attr</span></code></a></li>
 </ul>
 </li>
 </ul>
