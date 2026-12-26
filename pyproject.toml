@@ -43,6 +43,9 @@ dev = [
 [tool.setuptools]
 include-package-data = true
 
+[tool.setuptools.packages.find]
+include = ["knotpy*"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py310"
