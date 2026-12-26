@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 
 
@@ -27,43 +26,51 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
   
   <!-- So that users can add custom icons -->
-  <script src="../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../../_static/documentation_options.js?v=7f41d439"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'reference/generated/knotpy.invariants.tests.test_knotoids';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="test_affine_index_polynomial" href="knotpy.invariants.tests.test_knotoids.test_affine_index_polynomial.html" />
     <link rel="prev" title="test_jones_vs_homflypt" href="knotpy.invariants.tests.test_jones.test_jones_vs_homflypt.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
   </head>
-  
-  
-  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
-
+  <body data-default-mode="">
   
   
   <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
   
   <div id="pst-scroll-pixel-helper"></div>
   
   <button type="button" class="btn rounded-pill" id="pst-back-to-top">
     <i class="fa-solid fa-arrow-up"></i>Back to top</button>
-
+  
+  
+  
   
   <dialog id="pst-search-dialog">
     
@@ -89,9 +96,9 @@
 </div>
 
   
-    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -169,7 +176,7 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -179,11 +186,18 @@
       
         <div class="navbar-item">
 
-<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
-  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
-  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
-  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
-</button></div>
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
       
         <div class="navbar-item"><ul class="navbar-icon-links"
     aria-label="Icon Links">
@@ -196,8 +210,7 @@
           
           
           
-          <a href="https://github.com/bgabrovsek/knotpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fab fa-github fa-lg" aria-hidden="true"></i>
-            <span class="sr-only">GitHub</span></a>
+          <a href="https://github.com/bgabrovsek/knotpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fab fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
         </li>
 </ul></div>
       
@@ -208,7 +221,7 @@
   
     <div class="navbar-persistent--mobile">
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -217,7 +230,7 @@
   
 
   
-    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
       <span class="fa-solid fa-outdent"></span>
     </button>
   
@@ -231,7 +244,7 @@
       
       
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
@@ -286,11 +299,18 @@
         
           <div class="navbar-item">
 
-<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
-  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
-  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
-  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
-</button></div>
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
         
           <div class="navbar-item"><ul class="navbar-icon-links"
     aria-label="Icon Links">
@@ -303,8 +323,7 @@
           
           
           
-          <a href="https://github.com/bgabrovsek/knotpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fab fa-github fa-lg" aria-hidden="true"></i>
-            <span class="sr-only">GitHub</span></a>
+          <a href="https://github.com/bgabrovsek/knotpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fab fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
         </li>
 </ul></div>
         
@@ -314,6 +333,7 @@
   
     <div class="sidebar-primary-items__start sidebar-primary__section">
         <div class="sidebar-primary-item">
+
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
@@ -335,6 +355,15 @@
 <li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.attributes.clear_temporary_node_attributes.html">clear_temporary_node_attributes</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.algorithms.bonds.html">bonds</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.bonds.bond_colorings.html">bond_colorings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.bonds.is_colored_bonded_knot.html">is_colored_bonded_knot</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.algorithms.cable.html">cable</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.cable.cable.html">cable</a></li>
+</ul>
+</details></li>
 <li class="toctree-l2"><a class="reference internal" href="knotpy.algorithms.canonical.html">canonical</a></li>
 <li class="toctree-l2"><a class="reference internal" href="knotpy.algorithms.closure.html">closure</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.algorithms.components_link.html">components_link</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -352,6 +381,7 @@
 <li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.cut_set.arc_cut_sets.html">arc_cut_sets</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.cut_set.cut_decomposition.html">cut_decomposition</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.cut_set.cut_nodes.html">cut_nodes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.cut_set.cut_nodes_components.html">cut_nodes_components</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.cut_set.find_arc_cut_set.html">find_arc_cut_set</a></li>
 </ul>
 </details></li>
@@ -442,6 +472,7 @@
 <li class="toctree-l4"><a class="reference internal" href="knotpy.algorithms.tests.test_canonical.test_canonical.html">test_canonical</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.algorithms.tests.test_canonical.test_canonical_degenerate.html">test_canonical_degenerate</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.algorithms.tests.test_canonical.test_canonical_degenerate_oriented.html">test_canonical_degenerate_oriented</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.algorithms.tests.test_canonical.test_canonical_disjoint_components_ignore_node_insertion_order.html">test_canonical_disjoint_components_ignore_node_insertion_order</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.algorithms.tests.test_canonical.test_canonical_knots.html">test_canonical_knots</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.algorithms.tests.test_canonical.test_canonical_knots_oriented.html">test_canonical_knots_oriented</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.algorithms.tests.test_canonical.test_canonical_oriented.html">test_canonical_oriented</a></li>
@@ -519,11 +550,14 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.algorithms.topology.html">topology</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.topology.adjacent_leafs.html">adjacent_leafs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.topology.bridges.html">bridges</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.topology.edges.html">edges</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.topology.is_adjacent.html">is_adjacent</a></li>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.topology.is_bonded_knot.html">is_bonded_knot</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.topology.is_bridge.html">is_bridge</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.topology.is_empty_diagram.html">is_empty_diagram</a></li>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.topology.is_handcuff.html">is_handcuff</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.topology.is_incident.html">is_incident</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.topology.is_kink.html">is_kink</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.topology.is_knot.html">is_knot</a></li>
@@ -534,6 +568,7 @@
 <li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.topology.is_linkoid.html">is_linkoid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.topology.is_loop.html">is_loop</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.topology.is_planar_graph.html">is_planar_graph</a></li>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.topology.is_theta_curve.html">is_theta_curve</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.topology.is_unknot.html">is_unknot</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.topology.is_unlink.html">is_unlink</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.algorithms.topology.kink_region_iterator.html">kink_region_iterator</a></li>
@@ -577,6 +612,17 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.classes.tests.html">tests</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.classes.tests.test_bugfixes.html">test_bugfixes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_bugfixes.test_convert_node_keeps_endpoints_and_attributes.html">test_convert_node_keeps_endpoints_and_attributes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_bugfixes.test_endpoint_from_pair_descriptions.html">test_endpoint_from_pair_descriptions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_bugfixes.test_faces_nested_iteration.html">test_faces_nested_iteration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_bugfixes.test_remove_arc_keeps_orientation.html">test_remove_arc_keeps_orientation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_bugfixes.test_remove_loop_arc.html">test_remove_loop_arc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_bugfixes.test_set_endpoint_pads_with_none.html">test_set_endpoint_pads_with_none</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_bugfixes.test_str_says_oriented.html">test_str_says_oriented</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_bugfixes.test_virtual_crossing_str_differs_from_vertex.html">test_virtual_crossing_str_differs_from_vertex</a></li>
+</ul>
+</details></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.classes.tests.test_endpoint.html">test_endpoint</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.classes.tests.test_faces.html">test_faces</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.classes.tests.test_faces.test_faces.html">test_faces</a></li>
@@ -792,7 +838,7 @@
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_jones.test_jones_vs_homflypt.html">test_jones_vs_homflypt</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3 current active has-children"><a class="current reference internal" href="#">test_knotoids</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3 current active has-children"><a aria-current="page" class="current reference internal" href="#">test_knotoids</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_knotoids.test_affine_index_polynomial.html">test_affine_index_polynomial</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_knotoids.test_arrow_polynomial.html">test_arrow_polynomial</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_knotoids.test_kauffman_polynomial.html">test_kauffman_polynomial</a></li>
@@ -815,6 +861,20 @@
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_tutte.test_deletion_contraction_cycle.html">test_deletion_contraction_cycle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_tutte.test_deletion_contraction_parallel_edges.html">test_deletion_contraction_parallel_edges</a></li>
 <li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_tutte.test_deletion_contraction_square_with_diagonal.html">test_deletion_contraction_square_with_diagonal</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.html">test_unplugging</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.get_diagrams.html">get_diagrams</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.show_uncolored_unplugging.html">show_uncolored_unplugging</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_canonical_sequence_closed.html">test_canonical_sequence_closed</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_canonical_sequence_open.html">test_canonical_sequence_open</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_color_set.html">test_color_set</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_colored_unplugging_invariance.html">test_colored_unplugging_invariance</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_input_not_modified.html">test_input_not_modified</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_partly_colored.html">test_partly_colored</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_theta_curve_constituents.html">test_theta_curve_constituents</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_uncolored_unplugging_invariance.html">test_uncolored_unplugging_invariance</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.invariants.tests.test_unplugging.test_whitehead.html">test_whitehead</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.invariants.tests.test_yamada.html">test_yamada</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -879,6 +939,10 @@
 <li class="toctree-l4"><a class="reference internal" href="knotpy.notation.tests.test_plantri.test_from_plantri.html">test_from_plantri</a></li>
 </ul>
 </details></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.notation.topoly.html">topoly</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.notation.topoly.from_topoly_em_notation.html">from_topoly_em_notation</a></li>
 </ul>
 </details></li>
 </ul>
@@ -1181,7 +1245,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     
@@ -1271,7 +1335,7 @@
             
             
               
-                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
@@ -1281,8 +1345,8 @@
     class="page-toc tocsection onthispage">
     <i class="fa-solid fa-list"></i> On this page
   </div>
-  <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
-    <ul class="visible nav section-nav flex-column">
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.invariants.tests.test_knotoids.test_affine_index_polynomial"><code class="docutils literal notranslate"><span class="pre">test_affine_index_polynomial()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.invariants.tests.test_knotoids.test_arrow_polynomial"><code class="docutils literal notranslate"><span class="pre">test_arrow_polynomial()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.invariants.tests.test_knotoids.test_mock_polynomial"><code class="docutils literal notranslate"><span class="pre">test_mock_polynomial()</span></code></a></li>
@@ -1304,8 +1368,8 @@
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1325,8 +1389,7 @@
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
-    <br/>
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
   </p>
 </div>
       
@@ -1339,7 +1402,7 @@
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.16.1.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

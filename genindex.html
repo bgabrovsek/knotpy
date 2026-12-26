@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 
 
@@ -26,41 +25,49 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
-<link href="_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
   
   <!-- So that users can add custom icons -->
-  <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
-<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="_static/documentation_options.js?v=7f41d439"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'genindex';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="#" />
     <link rel="search" title="Search" href="search.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
   </head>
-  
-  
-  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
-
+  <body data-default-mode="">
   
   
   <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
   
   <div id="pst-scroll-pixel-helper"></div>
   
   <button type="button" class="btn rounded-pill" id="pst-back-to-top">
     <i class="fa-solid fa-arrow-up"></i>Back to top</button>
-
+  
+  
+  
   
   <dialog id="pst-search-dialog">
     
@@ -86,9 +93,9 @@
 </div>
 
   
-    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -166,7 +173,7 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -176,11 +183,18 @@
       
         <div class="navbar-item">
 
-<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
-  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
-  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
-  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
-</button></div>
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
       
         <div class="navbar-item"><ul class="navbar-icon-links"
     aria-label="Icon Links">
@@ -193,8 +207,7 @@
           
           
           
-          <a href="https://github.com/bgabrovsek/knotpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fab fa-github fa-lg" aria-hidden="true"></i>
-            <span class="sr-only">GitHub</span></a>
+          <a href="https://github.com/bgabrovsek/knotpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fab fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
         </li>
 </ul></div>
       
@@ -205,7 +218,7 @@
   
     <div class="navbar-persistent--mobile">
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -226,7 +239,7 @@
       
         
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
         
 
@@ -281,11 +294,18 @@
         
           <div class="navbar-item">
 
-<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
-  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
-  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
-  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
-</button></div>
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
         
           <div class="navbar-item"><ul class="navbar-icon-links"
     aria-label="Icon Links">
@@ -298,8 +318,7 @@
           
           
           
-          <a href="https://github.com/bgabrovsek/knotpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fab fa-github fa-lg" aria-hidden="true"></i>
-            <span class="sr-only">GitHub</span></a>
+          <a href="https://github.com/bgabrovsek/knotpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fab fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
         </li>
 </ul></div>
         
@@ -537,6 +556,8 @@
         <li><a href="reference/generated/knotpy.classes.planardiagram.PlanarDiagram.html#knotpy.classes.planardiagram.PlanarDiagram.add_virtual_crossings_from">(PlanarDiagram method)</a>
 </li>
       </ul></li>
+      <li><a href="reference/generated/knotpy.algorithms.topology.adjacent_leafs.html#knotpy.algorithms.topology.adjacent_leafs">adjacent_leafs() (in module knotpy.algorithms.topology)</a>, <a href="reference/generated/knotpy.algorithms.topology.html#knotpy.algorithms.topology.adjacent_leafs">[1]</a>
+</li>
       <li><a href="reference/generated/knotpy.invariants.affine_index.affine_index_polynomial.html#knotpy.invariants.affine_index.affine_index_polynomial">affine_index_polynomial() (in module knotpy.invariants.affine_index)</a>, <a href="reference/generated/knotpy.invariants.affine_index.html#knotpy.invariants.affine_index.affine_index_polynomial">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.invariants.alexander.html#knotpy.invariants.alexander.alexander">alexander() (in module knotpy.invariants.alexander)</a>
@@ -645,6 +666,8 @@
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/generated/knotpy.algorithms.bonds.bond_colorings.html#knotpy.algorithms.bonds.bond_colorings">bond_colorings() (in module knotpy.algorithms.bonds)</a>, <a href="reference/generated/knotpy.algorithms.bonds.html#knotpy.algorithms.bonds.bond_colorings">[1]</a>
+</li>
       <li><a href="reference/generated/knotpy.utils.geometry.bounding_box.html#knotpy.utils.geometry.bounding_box">bounding_box() (in module knotpy.utils.geometry)</a>
 
       <ul>
@@ -665,6 +688,8 @@
 <h2 id="C">C</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/generated/knotpy.algorithms.cable.cable.html#knotpy.algorithms.cable.cable">cable() (in module knotpy.algorithms.cable)</a>, <a href="reference/generated/knotpy.algorithms.cable.html#knotpy.algorithms.cable.cable">[1]</a>
+</li>
       <li><a href="reference/generated/knotpy.invariants.cache.Cache.html#knotpy.invariants.cache.Cache">Cache (class in knotpy.invariants.cache)</a>, <a href="reference/generated/knotpy.invariants.cache.html#knotpy.invariants.cache.Cache">[1]</a>
 
       <ul>
@@ -806,6 +831,8 @@
       <li><a href="reference/generated/knotpy.algorithms.cut_set.cut_decomposition.html#knotpy.algorithms.cut_set.cut_decomposition">cut_decomposition() (in module knotpy.algorithms.cut_set)</a>, <a href="reference/generated/knotpy.algorithms.cut_set.html#knotpy.algorithms.cut_set.cut_decomposition">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.algorithms.cut_set.cut_nodes.html#knotpy.algorithms.cut_set.cut_nodes">cut_nodes() (in module knotpy.algorithms.cut_set)</a>, <a href="reference/generated/knotpy.algorithms.cut_set.html#knotpy.algorithms.cut_set.cut_nodes">[1]</a>
+</li>
+      <li><a href="reference/generated/knotpy.algorithms.cut_set.cut_nodes_components.html#knotpy.algorithms.cut_set.cut_nodes_components">cut_nodes_components() (in module knotpy.algorithms.cut_set)</a>, <a href="reference/generated/knotpy.algorithms.cut_set.html#knotpy.algorithms.cut_set.cut_nodes_components">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.utils.progressbar.ProgressBar.html#knotpy.utils.progressbar.ProgressBar.CYAN">CYAN (ProgressBar attribute)</a>, <a href="reference/generated/knotpy.utils.progressbar.html#knotpy.utils.progressbar.ProgressBar.CYAN">[1]</a>
 </li>
@@ -987,6 +1014,8 @@
 </li>
       <li><a href="reference/generated/knotpy.notation.plantri.from_plantri_notation.html#knotpy.notation.plantri.from_plantri_notation">from_plantri_notation() (in module knotpy.notation.plantri)</a>, <a href="reference/generated/knotpy.notation.plantri.html#knotpy.notation.plantri.from_plantri_notation">[1]</a>
 </li>
+      <li><a href="reference/generated/knotpy.notation.topoly.from_topoly_em_notation.html#knotpy.notation.topoly.from_topoly_em_notation">from_topoly_em_notation() (in module knotpy.notation.topoly)</a>, <a href="reference/generated/knotpy.notation.topoly.html#knotpy.notation.topoly.from_topoly_em_notation">[1]</a>
+</li>
       <li><a href="reference/generated/knotpy.utils.module.Module.html#knotpy.utils.module.Module.from_tuples">from_tuples() (Module static method)</a>, <a href="reference/generated/knotpy.utils.module.html#knotpy.utils.module.Module.from_tuples">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.utils.cache.Cache.html#knotpy.utils.cache.Cache.fromkeys">fromkeys() (Cache class method)</a>
@@ -1039,6 +1068,8 @@
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/generated/knotpy.invariants.tests.test_unplugging.get_diagrams.html#knotpy.invariants.tests.test_unplugging.get_diagrams">get_diagrams() (in module knotpy.invariants.tests.test_unplugging)</a>, <a href="reference/generated/knotpy.invariants.tests.test_unplugging.html#knotpy.invariants.tests.test_unplugging.get_diagrams">[1]</a>
+</li>
       <li><a href="reference/generated/knotpy.utils.progressbar.ProgressBar.html#knotpy.utils.progressbar.ProgressBar.GRAY">GRAY (ProgressBar attribute)</a>, <a href="reference/generated/knotpy.utils.progressbar.html#knotpy.utils.progressbar.ProgressBar.GRAY">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.invariants.classifier.group_by_invariants.html#knotpy.invariants.classifier.group_by_invariants">group_by_invariants() (in module knotpy.invariants.classifier)</a>, <a href="reference/generated/knotpy.invariants.classifier.html#knotpy.invariants.classifier.group_by_invariants">[1]</a>
@@ -1105,7 +1136,11 @@
 </li>
       <li><a href="reference/generated/knotpy.utils.geometry.html#knotpy.utils.geometry.is_angle_between">is_angle_between() (in module knotpy.utils.geometry)</a>, <a href="reference/generated/knotpy.utils.geometry.is_angle_between.html#knotpy.utils.geometry.is_angle_between">[1]</a>
 </li>
+      <li><a href="reference/generated/knotpy.algorithms.topology.html#knotpy.algorithms.topology.is_bonded_knot">is_bonded_knot() (in module knotpy.algorithms.topology)</a>, <a href="reference/generated/knotpy.algorithms.topology.is_bonded_knot.html#knotpy.algorithms.topology.is_bonded_knot">[1]</a>
+</li>
       <li><a href="reference/generated/knotpy.algorithms.topology.html#knotpy.algorithms.topology.is_bridge">is_bridge() (in module knotpy.algorithms.topology)</a>, <a href="reference/generated/knotpy.algorithms.topology.is_bridge.html#knotpy.algorithms.topology.is_bridge">[1]</a>
+</li>
+      <li><a href="reference/generated/knotpy.algorithms.bonds.html#knotpy.algorithms.bonds.is_colored_bonded_knot">is_colored_bonded_knot() (in module knotpy.algorithms.bonds)</a>, <a href="reference/generated/knotpy.algorithms.bonds.is_colored_bonded_knot.html#knotpy.algorithms.bonds.is_colored_bonded_knot">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.algorithms.connected_sum.html#knotpy.algorithms.connected_sum.is_connected_sum">is_connected_sum() (in module knotpy.algorithms.connected_sum)</a>
 </li>
@@ -1129,14 +1164,16 @@
         <li><a href="reference/generated/knotpy.classes.planardiagram.PlanarDiagram.html#knotpy.classes.planardiagram.PlanarDiagram.is_frozen">(PlanarDiagram method)</a>
 </li>
       </ul></li>
+      <li><a href="reference/generated/knotpy.algorithms.topology.html#knotpy.algorithms.topology.is_handcuff">is_handcuff() (in module knotpy.algorithms.topology)</a>, <a href="reference/generated/knotpy.algorithms.topology.is_handcuff.html#knotpy.algorithms.topology.is_handcuff">[1]</a>
+</li>
       <li><a href="reference/generated/knotpy.algorithms.topology.html#knotpy.algorithms.topology.is_incident">is_incident() (in module knotpy.algorithms.topology)</a>, <a href="reference/generated/knotpy.algorithms.topology.is_incident.html#knotpy.algorithms.topology.is_incident">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.algorithms.tangle.html#knotpy.algorithms.tangle.is_integer_tangle">is_integer_tangle() (in module knotpy.algorithms.tangle)</a>, <a href="reference/generated/knotpy.algorithms.tangle.is_integer_tangle.html#knotpy.algorithms.tangle.is_integer_tangle">[1]</a>
 </li>
-      <li><a href="reference/generated/knotpy.algorithms.topology.html#knotpy.algorithms.topology.is_kink">is_kink() (in module knotpy.algorithms.topology)</a>, <a href="reference/generated/knotpy.algorithms.topology.is_kink.html#knotpy.algorithms.topology.is_kink">[1]</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/generated/knotpy.algorithms.topology.html#knotpy.algorithms.topology.is_kink">is_kink() (in module knotpy.algorithms.topology)</a>, <a href="reference/generated/knotpy.algorithms.topology.is_kink.html#knotpy.algorithms.topology.is_kink">[1]</a>
+</li>
       <li><a href="reference/generated/knotpy.algorithms.topology.html#knotpy.algorithms.topology.is_knot">is_knot() (in module knotpy.algorithms.topology)</a>, <a href="reference/generated/knotpy.algorithms.topology.is_knot.html#knotpy.algorithms.topology.is_knot">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.algorithms.topology.is_knot_like_knotoid.html#knotpy.algorithms.topology.is_knot_like_knotoid">is_knot_like_knotoid() (in module knotpy.algorithms.topology)</a>
@@ -1172,6 +1209,8 @@
 </li>
       </ul></li>
       <li><a href="reference/generated/knotpy.algorithms.topology.html#knotpy.algorithms.topology.is_planar_graph">is_planar_graph() (in module knotpy.algorithms.topology)</a>, <a href="reference/generated/knotpy.algorithms.topology.is_planar_graph.html#knotpy.algorithms.topology.is_planar_graph">[1]</a>
+</li>
+      <li><a href="reference/generated/knotpy.algorithms.topology.html#knotpy.algorithms.topology.is_theta_curve">is_theta_curve() (in module knotpy.algorithms.topology)</a>, <a href="reference/generated/knotpy.algorithms.topology.is_theta_curve.html#knotpy.algorithms.topology.is_theta_curve">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.algorithms.topology.html#knotpy.algorithms.topology.is_unknot">is_unknot() (in module knotpy.algorithms.topology)</a>, <a href="reference/generated/knotpy.algorithms.topology.is_unknot.html#knotpy.algorithms.topology.is_unknot">[1]</a>
 </li>
@@ -1285,6 +1324,20 @@
 
       <ul>
         <li><a href="reference/generated/knotpy.algorithms.attributes.html#module-knotpy.algorithms.attributes">module</a>
+</li>
+      </ul></li>
+      <li>
+    knotpy.algorithms.bonds
+
+      <ul>
+        <li><a href="reference/generated/knotpy.algorithms.bonds.html#module-knotpy.algorithms.bonds">module</a>
+</li>
+      </ul></li>
+      <li>
+    knotpy.algorithms.cable
+
+      <ul>
+        <li><a href="reference/generated/knotpy.algorithms.cable.html#module-knotpy.algorithms.cable">module</a>
 </li>
       </ul></li>
       <li>
@@ -1642,6 +1695,13 @@
 
       <ul>
         <li><a href="reference/generated/knotpy.classes.tests.html#module-knotpy.classes.tests">module</a>
+</li>
+      </ul></li>
+      <li>
+    knotpy.classes.tests.test_bugfixes
+
+      <ul>
+        <li><a href="reference/generated/knotpy.classes.tests.test_bugfixes.html#module-knotpy.classes.tests.test_bugfixes">module</a>
 </li>
       </ul></li>
       <li>
@@ -2011,6 +2071,13 @@
 </li>
       </ul></li>
       <li>
+    knotpy.invariants.tests.test_unplugging
+
+      <ul>
+        <li><a href="reference/generated/knotpy.invariants.tests.test_unplugging.html#module-knotpy.invariants.tests.test_unplugging">module</a>
+</li>
+      </ul></li>
+      <li>
     knotpy.invariants.tests.test_yamada
 
       <ul>
@@ -2113,6 +2180,13 @@
 
       <ul>
         <li><a href="reference/generated/knotpy.notation.tests.test_plantri.html#module-knotpy.notation.tests.test_plantri">module</a>
+</li>
+      </ul></li>
+      <li>
+    knotpy.notation.topoly
+
+      <ul>
+        <li><a href="reference/generated/knotpy.notation.topoly.html#module-knotpy.notation.topoly">module</a>
 </li>
       </ul></li>
       <li>
@@ -2408,6 +2482,10 @@
 </li>
         <li><a href="reference/generated/knotpy.algorithms.attributes.html#module-knotpy.algorithms.attributes">knotpy.algorithms.attributes</a>
 </li>
+        <li><a href="reference/generated/knotpy.algorithms.bonds.html#module-knotpy.algorithms.bonds">knotpy.algorithms.bonds</a>
+</li>
+        <li><a href="reference/generated/knotpy.algorithms.cable.html#module-knotpy.algorithms.cable">knotpy.algorithms.cable</a>
+</li>
         <li><a href="reference/generated/knotpy.algorithms.canonical.html#module-knotpy.algorithms.canonical">knotpy.algorithms.canonical</a>
 </li>
         <li><a href="reference/generated/knotpy.algorithms.closure.html#module-knotpy.algorithms.closure">knotpy.algorithms.closure</a>
@@ -2509,6 +2587,8 @@
         <li><a href="reference/generated/knotpy.classes.planardiagram.html#module-knotpy.classes.planardiagram">knotpy.classes.planardiagram</a>
 </li>
         <li><a href="reference/generated/knotpy.classes.tests.html#module-knotpy.classes.tests">knotpy.classes.tests</a>
+</li>
+        <li><a href="reference/generated/knotpy.classes.tests.test_bugfixes.html#module-knotpy.classes.tests.test_bugfixes">knotpy.classes.tests.test_bugfixes</a>
 </li>
         <li><a href="reference/generated/knotpy.classes.tests.test_endpoint.html#module-knotpy.classes.tests.test_endpoint">knotpy.classes.tests.test_endpoint</a>
 </li>
@@ -2614,6 +2694,8 @@
 </li>
         <li><a href="reference/generated/knotpy.invariants.tests.test_tutte.html#module-knotpy.invariants.tests.test_tutte">knotpy.invariants.tests.test_tutte</a>
 </li>
+        <li><a href="reference/generated/knotpy.invariants.tests.test_unplugging.html#module-knotpy.invariants.tests.test_unplugging">knotpy.invariants.tests.test_unplugging</a>
+</li>
         <li><a href="reference/generated/knotpy.invariants.tests.test_yamada.html#module-knotpy.invariants.tests.test_yamada">knotpy.invariants.tests.test_yamada</a>
 </li>
         <li><a href="reference/generated/knotpy.invariants.tutte.html#module-knotpy.invariants.tutte">knotpy.invariants.tutte</a>
@@ -2643,6 +2725,8 @@
         <li><a href="reference/generated/knotpy.notation.tests.test_notation.html#module-knotpy.notation.tests.test_notation">knotpy.notation.tests.test_notation</a>
 </li>
         <li><a href="reference/generated/knotpy.notation.tests.test_plantri.html#module-knotpy.notation.tests.test_plantri">knotpy.notation.tests.test_plantri</a>
+</li>
+        <li><a href="reference/generated/knotpy.notation.topoly.html#module-knotpy.notation.topoly">knotpy.notation.topoly</a>
 </li>
         <li><a href="reference/generated/knotpy.reidemeister.html#module-knotpy.reidemeister">knotpy.reidemeister</a>
 </li>
@@ -3131,6 +3215,8 @@
         <li><a href="reference/generated/knotpy.utils.geometry.Segment.html#knotpy.utils.geometry.Segment.shorten">(Segment method)</a>, <a href="reference/generated/knotpy.utils.geometry.html#knotpy.utils.geometry.Segment.shorten">[1]</a>
 </li>
       </ul></li>
+      <li><a href="reference/generated/knotpy.invariants.tests.test_unplugging.html#knotpy.invariants.tests.test_unplugging.show_uncolored_unplugging">show_uncolored_unplugging() (in module knotpy.invariants.tests.test_unplugging)</a>, <a href="reference/generated/knotpy.invariants.tests.test_unplugging.show_uncolored_unplugging.html#knotpy.invariants.tests.test_unplugging.show_uncolored_unplugging">[1]</a>
+</li>
       <li><a href="reference/generated/knotpy.classes.planardiagram.OrientedPlanarDiagram.html#knotpy.classes.planardiagram.OrientedPlanarDiagram.sign">sign() (OrientedPlanarDiagram method)</a>
 
       <ul>
@@ -3247,11 +3333,17 @@
 </li>
       <li><a href="reference/generated/knotpy.algorithms.tests.test_canonical.html#knotpy.algorithms.tests.test_canonical.test_canonical_degenerate_oriented">test_canonical_degenerate_oriented() (in module knotpy.algorithms.tests.test_canonical)</a>, <a href="reference/generated/knotpy.algorithms.tests.test_canonical.test_canonical_degenerate_oriented.html#knotpy.algorithms.tests.test_canonical.test_canonical_degenerate_oriented">[1]</a>
 </li>
+      <li><a href="reference/generated/knotpy.algorithms.tests.test_canonical.html#knotpy.algorithms.tests.test_canonical.test_canonical_disjoint_components_ignore_node_insertion_order">test_canonical_disjoint_components_ignore_node_insertion_order() (in module knotpy.algorithms.tests.test_canonical)</a>, <a href="reference/generated/knotpy.algorithms.tests.test_canonical.test_canonical_disjoint_components_ignore_node_insertion_order.html#knotpy.algorithms.tests.test_canonical.test_canonical_disjoint_components_ignore_node_insertion_order">[1]</a>
+</li>
       <li><a href="reference/generated/knotpy.algorithms.tests.test_canonical.html#knotpy.algorithms.tests.test_canonical.test_canonical_knots">test_canonical_knots() (in module knotpy.algorithms.tests.test_canonical)</a>, <a href="reference/generated/knotpy.algorithms.tests.test_canonical.test_canonical_knots.html#knotpy.algorithms.tests.test_canonical.test_canonical_knots">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.algorithms.tests.test_canonical.html#knotpy.algorithms.tests.test_canonical.test_canonical_knots_oriented">test_canonical_knots_oriented() (in module knotpy.algorithms.tests.test_canonical)</a>, <a href="reference/generated/knotpy.algorithms.tests.test_canonical.test_canonical_knots_oriented.html#knotpy.algorithms.tests.test_canonical.test_canonical_knots_oriented">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.algorithms.tests.test_canonical.html#knotpy.algorithms.tests.test_canonical.test_canonical_oriented">test_canonical_oriented() (in module knotpy.algorithms.tests.test_canonical)</a>, <a href="reference/generated/knotpy.algorithms.tests.test_canonical.test_canonical_oriented.html#knotpy.algorithms.tests.test_canonical.test_canonical_oriented">[1]</a>
+</li>
+      <li><a href="reference/generated/knotpy.invariants.tests.test_unplugging.html#knotpy.invariants.tests.test_unplugging.test_canonical_sequence_closed">test_canonical_sequence_closed() (in module knotpy.invariants.tests.test_unplugging)</a>, <a href="reference/generated/knotpy.invariants.tests.test_unplugging.test_canonical_sequence_closed.html#knotpy.invariants.tests.test_unplugging.test_canonical_sequence_closed">[1]</a>
+</li>
+      <li><a href="reference/generated/knotpy.invariants.tests.test_unplugging.html#knotpy.invariants.tests.test_unplugging.test_canonical_sequence_open">test_canonical_sequence_open() (in module knotpy.invariants.tests.test_unplugging)</a>, <a href="reference/generated/knotpy.invariants.tests.test_unplugging.test_canonical_sequence_open.html#knotpy.invariants.tests.test_unplugging.test_canonical_sequence_open">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.utils.test.test_laurent.html#knotpy.utils.test.test_laurent.test_canonicalize_under_permutation_with_sign_change">test_canonicalize_under_permutation_with_sign_change() (in module knotpy.utils.test.test_laurent)</a>, <a href="reference/generated/knotpy.utils.test.test_laurent.test_canonicalize_under_permutation_with_sign_change.html#knotpy.utils.test.test_laurent.test_canonicalize_under_permutation_with_sign_change">[1]</a>
 </li>
@@ -3270,6 +3362,10 @@
       <li><a href="reference/generated/knotpy.utils.test.test_dict_utils.html#knotpy.utils.test.test_dict_utils.test_classifier_dict_groups_by_functions">test_classifier_dict_groups_by_functions() (in module knotpy.utils.test.test_dict_utils)</a>, <a href="reference/generated/knotpy.utils.test.test_dict_utils.test_classifier_dict_groups_by_functions.html#knotpy.utils.test.test_dict_utils.test_classifier_dict_groups_by_functions">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.algorithms.tests.test_closure.html#knotpy.algorithms.tests.test_closure.test_closure">test_closure() (in module knotpy.algorithms.tests.test_closure)</a>, <a href="reference/generated/knotpy.algorithms.tests.test_closure.test_closure.html#knotpy.algorithms.tests.test_closure.test_closure">[1]</a>
+</li>
+      <li><a href="reference/generated/knotpy.invariants.tests.test_unplugging.html#knotpy.invariants.tests.test_unplugging.test_color_set">test_color_set() (in module knotpy.invariants.tests.test_unplugging)</a>, <a href="reference/generated/knotpy.invariants.tests.test_unplugging.test_color_set.html#knotpy.invariants.tests.test_unplugging.test_color_set">[1]</a>
+</li>
+      <li><a href="reference/generated/knotpy.invariants.tests.test_unplugging.html#knotpy.invariants.tests.test_unplugging.test_colored_unplugging_invariance">test_colored_unplugging_invariance() (in module knotpy.invariants.tests.test_unplugging)</a>, <a href="reference/generated/knotpy.invariants.tests.test_unplugging.test_colored_unplugging_invariance.html#knotpy.invariants.tests.test_unplugging.test_colored_unplugging_invariance">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.utils.test.test_dict_utils.html#knotpy.utils.test.test_dict_utils.test_common_dict_empty_input">test_common_dict_empty_input() (in module knotpy.utils.test.test_dict_utils)</a>, <a href="reference/generated/knotpy.utils.test.test_dict_utils.test_common_dict_empty_input.html#knotpy.utils.test.test_dict_utils.test_common_dict_empty_input">[1]</a>
 </li>
@@ -3298,6 +3394,8 @@
       <li><a href="reference/generated/knotpy.algorithms.tests.test_contract_.html#knotpy.algorithms.tests.test_contract_.test_contract_edge">test_contract_edge() (in module knotpy.algorithms.tests.test_contract_)</a>, <a href="reference/generated/knotpy.algorithms.tests.test_contract_.test_contract_edge.html#knotpy.algorithms.tests.test_contract_.test_contract_edge">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.algorithms.tests.test_contract_.html#knotpy.algorithms.tests.test_contract_.test_contract_edge_attributes">test_contract_edge_attributes() (in module knotpy.algorithms.tests.test_contract_)</a>, <a href="reference/generated/knotpy.algorithms.tests.test_contract_.test_contract_edge_attributes.html#knotpy.algorithms.tests.test_contract_.test_contract_edge_attributes">[1]</a>
+</li>
+      <li><a href="reference/generated/knotpy.classes.tests.test_bugfixes.html#knotpy.classes.tests.test_bugfixes.test_convert_node_keeps_endpoints_and_attributes">test_convert_node_keeps_endpoints_and_attributes() (in module knotpy.classes.tests.test_bugfixes)</a>, <a href="reference/generated/knotpy.classes.tests.test_bugfixes.test_convert_node_keeps_endpoints_and_attributes.html#knotpy.classes.tests.test_bugfixes.test_convert_node_keeps_endpoints_and_attributes">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.classes.tests.test_planardiagram.html#knotpy.classes.tests.test_planardiagram.test_copy_shallow_and_attr_independence">test_copy_shallow_and_attr_independence() (in module knotpy.classes.tests.test_planardiagram)</a>, <a href="reference/generated/knotpy.classes.tests.test_planardiagram.test_copy_shallow_and_attr_independence.html#knotpy.classes.tests.test_planardiagram.test_copy_shallow_and_attr_independence">[1]</a>
 </li>
@@ -3335,6 +3433,8 @@
 </li>
       <li><a href="reference/generated/knotpy.utils.test.test_dsu.html#knotpy.utils.test.test_dsu.test_dsu">test_dsu() (in module knotpy.utils.test.test_dsu)</a>, <a href="reference/generated/knotpy.utils.test.test_dsu.test_dsu.html#knotpy.utils.test.test_dsu.test_dsu">[1]</a>
 </li>
+      <li><a href="reference/generated/knotpy.classes.tests.test_bugfixes.html#knotpy.classes.tests.test_bugfixes.test_endpoint_from_pair_descriptions">test_endpoint_from_pair_descriptions() (in module knotpy.classes.tests.test_bugfixes)</a>, <a href="reference/generated/knotpy.classes.tests.test_bugfixes.test_endpoint_from_pair_descriptions.html#knotpy.classes.tests.test_bugfixes.test_endpoint_from_pair_descriptions">[1]</a>
+</li>
       <li><a href="reference/generated/knotpy.utils.test.test_cache.html#knotpy.utils.test.test_cache.test_eviction_prefers_longest_key">test_eviction_prefers_longest_key() (in module knotpy.utils.test.test_cache)</a>, <a href="reference/generated/knotpy.utils.test.test_cache.test_eviction_prefers_longest_key.html#knotpy.utils.test.test_cache.test_eviction_prefers_longest_key">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.drawing.tests.test_export.html#knotpy.drawing.tests.test_export.test_export">test_export() (in module knotpy.drawing.tests.test_export)</a>, <a href="reference/generated/knotpy.drawing.tests.test_export.test_export.html#knotpy.drawing.tests.test_export.test_export">[1]</a>
@@ -3344,6 +3444,8 @@
       <li><a href="reference/generated/knotpy.algorithms.tests.test_alternating.html#knotpy.algorithms.tests.test_alternating.test_face_alternating">test_face_alternating() (in module knotpy.algorithms.tests.test_alternating)</a>, <a href="reference/generated/knotpy.algorithms.tests.test_alternating.test_face_alternating.html#knotpy.algorithms.tests.test_alternating.test_face_alternating">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.classes.tests.test_faces.html#knotpy.classes.tests.test_faces.test_faces">test_faces() (in module knotpy.classes.tests.test_faces)</a>, <a href="reference/generated/knotpy.classes.tests.test_faces.test_faces.html#knotpy.classes.tests.test_faces.test_faces">[1]</a>
+</li>
+      <li><a href="reference/generated/knotpy.classes.tests.test_bugfixes.html#knotpy.classes.tests.test_bugfixes.test_faces_nested_iteration">test_faces_nested_iteration() (in module knotpy.classes.tests.test_bugfixes)</a>, <a href="reference/generated/knotpy.classes.tests.test_bugfixes.test_faces_nested_iteration.html#knotpy.classes.tests.test_bugfixes.test_faces_nested_iteration">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.utils.test.test_module.html#knotpy.utils.test.test_module.test_filter_and_sort_and_equality">test_filter_and_sort_and_equality() (in module knotpy.utils.test.test_module)</a>, <a href="reference/generated/knotpy.utils.test.test_module.test_filter_and_sort_and_equality.html#knotpy.utils.test.test_module.test_filter_and_sort_and_equality">[1]</a>
 </li>
@@ -3370,6 +3472,8 @@
       <li><a href="reference/generated/knotpy.utils.test.test_dict_utils.html#knotpy.utils.test.test_dict_utils.test_identity_dict_missing_returns_key">test_identity_dict_missing_returns_key() (in module knotpy.utils.test.test_dict_utils)</a>, <a href="reference/generated/knotpy.utils.test.test_dict_utils.test_identity_dict_missing_returns_key.html#knotpy.utils.test.test_dict_utils.test_identity_dict_missing_returns_key">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.utils.test.test_dsu.html#knotpy.utils.test.test_dsu.test_init_and_add">test_init_and_add() (in module knotpy.utils.test.test_dsu)</a>, <a href="reference/generated/knotpy.utils.test.test_dsu.test_init_and_add.html#knotpy.utils.test.test_dsu.test_init_and_add">[1]</a>
+</li>
+      <li><a href="reference/generated/knotpy.invariants.tests.test_unplugging.html#knotpy.invariants.tests.test_unplugging.test_input_not_modified">test_input_not_modified() (in module knotpy.invariants.tests.test_unplugging)</a>, <a href="reference/generated/knotpy.invariants.tests.test_unplugging.test_input_not_modified.html#knotpy.invariants.tests.test_unplugging.test_input_not_modified">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.algorithms.tests.test_insert_.html#knotpy.algorithms.tests.test_insert_.test_insert_attr">test_insert_attr() (in module knotpy.algorithms.tests.test_insert_)</a>, <a href="reference/generated/knotpy.algorithms.tests.test_insert_.test_insert_attr.html#knotpy.algorithms.tests.test_insert_.test_insert_attr">[1]</a>
 </li>
@@ -3481,6 +3585,8 @@
 </li>
       <li><a href="reference/generated/knotpy.utils.test.test_geometry.html#knotpy.utils.test.test_geometry.test_oriented_circular_arc_shorten">test_oriented_circular_arc_shorten() (in module knotpy.utils.test.test_geometry)</a>, <a href="reference/generated/knotpy.utils.test.test_geometry.test_oriented_circular_arc_shorten.html#knotpy.utils.test.test_geometry.test_oriented_circular_arc_shorten">[1]</a>
 </li>
+      <li><a href="reference/generated/knotpy.invariants.tests.test_unplugging.html#knotpy.invariants.tests.test_unplugging.test_partly_colored">test_partly_colored() (in module knotpy.invariants.tests.test_unplugging)</a>, <a href="reference/generated/knotpy.invariants.tests.test_unplugging.test_partly_colored.html#knotpy.invariants.tests.test_unplugging.test_partly_colored">[1]</a>
+</li>
       <li><a href="reference/generated/knotpy.utils.test.test_dsu.html#knotpy.utils.test.test_dsu.test_path_compression_idempotence">test_path_compression_idempotence() (in module knotpy.utils.test.test_dsu)</a>, <a href="reference/generated/knotpy.utils.test.test_dsu.test_path_compression_idempotence.html#knotpy.utils.test.test_dsu.test_path_compression_idempotence">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.utils.test.test_geometry.html#knotpy.utils.test.test_geometry.test_perpendicular_arc_through_point_and_perpendicular_arc">test_perpendicular_arc_through_point_and_perpendicular_arc() (in module knotpy.utils.test.test_geometry)</a>, <a href="reference/generated/knotpy.utils.test.test_geometry.test_perpendicular_arc_through_point_and_perpendicular_arc.html#knotpy.utils.test.test_geometry.test_perpendicular_arc_through_point_and_perpendicular_arc">[1]</a>
@@ -3509,9 +3615,13 @@
 </li>
       <li><a href="reference/generated/knotpy.classes.tests.test_planardiagram.html#knotpy.classes.tests.test_planardiagram.test_remove_arc_and_endpoints">test_remove_arc_and_endpoints() (in module knotpy.classes.tests.test_planardiagram)</a>, <a href="reference/generated/knotpy.classes.tests.test_planardiagram.test_remove_arc_and_endpoints.html#knotpy.classes.tests.test_planardiagram.test_remove_arc_and_endpoints">[1]</a>
 </li>
+      <li><a href="reference/generated/knotpy.classes.tests.test_bugfixes.html#knotpy.classes.tests.test_bugfixes.test_remove_arc_keeps_orientation">test_remove_arc_keeps_orientation() (in module knotpy.classes.tests.test_bugfixes)</a>, <a href="reference/generated/knotpy.classes.tests.test_bugfixes.test_remove_arc_keeps_orientation.html#knotpy.classes.tests.test_bugfixes.test_remove_arc_keeps_orientation">[1]</a>
+</li>
       <li><a href="reference/generated/knotpy.classes.tests.test_nodes.html#knotpy.classes.tests.test_nodes.test_remove_bivalent_vertex">test_remove_bivalent_vertex() (in module knotpy.classes.tests.test_nodes)</a>, <a href="reference/generated/knotpy.classes.tests.test_nodes.test_remove_bivalent_vertex.html#knotpy.classes.tests.test_nodes.test_remove_bivalent_vertex">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.algorithms.tests.test_remove_.html#knotpy.algorithms.tests.test_remove_.test_remove_edge">test_remove_edge() (in module knotpy.algorithms.tests.test_remove_)</a>, <a href="reference/generated/knotpy.algorithms.tests.test_remove_.test_remove_edge.html#knotpy.algorithms.tests.test_remove_.test_remove_edge">[1]</a>
+</li>
+      <li><a href="reference/generated/knotpy.classes.tests.test_bugfixes.html#knotpy.classes.tests.test_bugfixes.test_remove_loop_arc">test_remove_loop_arc() (in module knotpy.classes.tests.test_bugfixes)</a>, <a href="reference/generated/knotpy.classes.tests.test_bugfixes.test_remove_loop_arc.html#knotpy.classes.tests.test_bugfixes.test_remove_loop_arc">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.utils.test.test_dsu.html#knotpy.utils.test.test_dsu.test_representatives_and_classes">test_representatives_and_classes() (in module knotpy.utils.test.test_dsu)</a>, <a href="reference/generated/knotpy.utils.test.test_dsu.test_representatives_and_classes.html#knotpy.utils.test.test_dsu.test_representatives_and_classes">[1]</a>
 </li>
@@ -3527,13 +3637,19 @@
 </li>
       <li><a href="reference/generated/knotpy.utils.test.test_geometry.html#knotpy.utils.test.test_geometry.test_segment_contains_and_length">test_segment_contains_and_length() (in module knotpy.utils.test.test_geometry)</a>, <a href="reference/generated/knotpy.utils.test.test_geometry.test_segment_contains_and_length.html#knotpy.utils.test.test_geometry.test_segment_contains_and_length">[1]</a>
 </li>
+      <li><a href="reference/generated/knotpy.classes.tests.test_bugfixes.html#knotpy.classes.tests.test_bugfixes.test_set_endpoint_pads_with_none">test_set_endpoint_pads_with_none() (in module knotpy.classes.tests.test_bugfixes)</a>, <a href="reference/generated/knotpy.classes.tests.test_bugfixes.test_set_endpoint_pads_with_none.html#knotpy.classes.tests.test_bugfixes.test_set_endpoint_pads_with_none">[1]</a>
+</li>
       <li><a href="reference/generated/knotpy.utils.test.test_module.html#knotpy.utils.test.test_module.test_setitem_substitution">test_setitem_substitution() (in module knotpy.utils.test.test_module)</a>, <a href="reference/generated/knotpy.utils.test.test_module.test_setitem_substitution.html#knotpy.utils.test.test_module.test_setitem_substitution">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.utils.test.test_geometry.html#knotpy.utils.test.test_geometry.test_split_and_bisect_segment_and_arc">test_split_and_bisect_segment_and_arc() (in module knotpy.utils.test.test_geometry)</a>, <a href="reference/generated/knotpy.utils.test.test_geometry.test_split_and_bisect_segment_and_arc.html#knotpy.utils.test.test_geometry.test_split_and_bisect_segment_and_arc">[1]</a>
 </li>
+      <li><a href="reference/generated/knotpy.classes.tests.test_bugfixes.html#knotpy.classes.tests.test_bugfixes.test_str_says_oriented">test_str_says_oriented() (in module knotpy.classes.tests.test_bugfixes)</a>, <a href="reference/generated/knotpy.classes.tests.test_bugfixes.test_str_says_oriented.html#knotpy.classes.tests.test_bugfixes.test_str_says_oriented">[1]</a>
+</li>
       <li><a href="reference/generated/knotpy.utils.test.test_module.html#knotpy.utils.test.test_module.test_sympy_coefficients">test_sympy_coefficients() (in module knotpy.utils.test.test_module)</a>, <a href="reference/generated/knotpy.utils.test.test_module.test_sympy_coefficients.html#knotpy.utils.test.test_module.test_sympy_coefficients">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.algorithms.tests.test_tangle_.html#knotpy.algorithms.tests.test_tangle_.test_tangle_63">test_tangle_63() (in module knotpy.algorithms.tests.test_tangle_)</a>, <a href="reference/generated/knotpy.algorithms.tests.test_tangle_.test_tangle_63.html#knotpy.algorithms.tests.test_tangle_.test_tangle_63">[1]</a>
+</li>
+      <li><a href="reference/generated/knotpy.invariants.tests.test_unplugging.html#knotpy.invariants.tests.test_unplugging.test_theta_curve_constituents">test_theta_curve_constituents() (in module knotpy.invariants.tests.test_unplugging)</a>, <a href="reference/generated/knotpy.invariants.tests.test_unplugging.test_theta_curve_constituents.html#knotpy.invariants.tests.test_unplugging.test_theta_curve_constituents">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.invariants.tests.test_yamada.html#knotpy.invariants.tests.test_yamada.test_thetas_recursive">test_thetas_recursive() (in module knotpy.invariants.tests.test_yamada)</a>, <a href="reference/generated/knotpy.invariants.tests.test_yamada.test_thetas_recursive.html#knotpy.invariants.tests.test_yamada.test_thetas_recursive">[1]</a>
 </li>
@@ -3549,6 +3665,8 @@
 </li>
       <li><a href="reference/generated/knotpy.drawing.tests.test_draw_cases.html#knotpy.drawing.tests.test_draw_cases.test_trivial_oriented">test_trivial_oriented() (in module knotpy.drawing.tests.test_draw_cases)</a>, <a href="reference/generated/knotpy.drawing.tests.test_draw_cases.test_trivial_oriented.html#knotpy.drawing.tests.test_draw_cases.test_trivial_oriented">[1]</a>
 </li>
+      <li><a href="reference/generated/knotpy.invariants.tests.test_unplugging.html#knotpy.invariants.tests.test_unplugging.test_uncolored_unplugging_invariance">test_uncolored_unplugging_invariance() (in module knotpy.invariants.tests.test_unplugging)</a>, <a href="reference/generated/knotpy.invariants.tests.test_unplugging.test_uncolored_unplugging_invariance.html#knotpy.invariants.tests.test_unplugging.test_uncolored_unplugging_invariance">[1]</a>
+</li>
       <li><a href="reference/generated/knotpy.utils.test.test_dsu.html#knotpy.utils.test.test_dsu.test_union_and_connectivity">test_union_and_connectivity() (in module knotpy.utils.test.test_dsu)</a>, <a href="reference/generated/knotpy.utils.test.test_dsu.test_union_and_connectivity.html#knotpy.utils.test.test_dsu.test_union_and_connectivity">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.utils.test.test_parser.html#knotpy.utils.test.test_parser.test_universal_list_of_lists_parser">test_universal_list_of_lists_parser() (in module knotpy.utils.test.test_parser)</a>, <a href="reference/generated/knotpy.utils.test.test_parser.test_universal_list_of_lists_parser.html#knotpy.utils.test.test_parser.test_universal_list_of_lists_parser">[1]</a>
@@ -3557,7 +3675,11 @@
 </li>
       <li><a href="reference/generated/knotpy.utils.test.test_value_partitioner.html#knotpy.utils.test.test_value_partitioner.test_value_partitioner">test_value_partitioner() (in module knotpy.utils.test.test_value_partitioner)</a>, <a href="reference/generated/knotpy.utils.test.test_value_partitioner.test_value_partitioner.html#knotpy.utils.test.test_value_partitioner.test_value_partitioner">[1]</a>
 </li>
+      <li><a href="reference/generated/knotpy.classes.tests.test_bugfixes.html#knotpy.classes.tests.test_bugfixes.test_virtual_crossing_str_differs_from_vertex">test_virtual_crossing_str_differs_from_vertex() (in module knotpy.classes.tests.test_bugfixes)</a>, <a href="reference/generated/knotpy.classes.tests.test_bugfixes.test_virtual_crossing_str_differs_from_vertex.html#knotpy.classes.tests.test_bugfixes.test_virtual_crossing_str_differs_from_vertex">[1]</a>
+</li>
       <li><a href="reference/generated/knotpy.utils.test.test_geometry.html#knotpy.utils.test.test_geometry.test_weighted_center_and_orient_arc">test_weighted_center_and_orient_arc() (in module knotpy.utils.test.test_geometry)</a>, <a href="reference/generated/knotpy.utils.test.test_geometry.test_weighted_center_and_orient_arc.html#knotpy.utils.test.test_geometry.test_weighted_center_and_orient_arc">[1]</a>
+</li>
+      <li><a href="reference/generated/knotpy.invariants.tests.test_unplugging.html#knotpy.invariants.tests.test_unplugging.test_whitehead">test_whitehead() (in module knotpy.invariants.tests.test_unplugging)</a>, <a href="reference/generated/knotpy.invariants.tests.test_unplugging.test_whitehead.html#knotpy.invariants.tests.test_unplugging.test_whitehead">[1]</a>
 </li>
       <li><a href="reference/generated/knotpy.invariants.tests.test_yamada.html#knotpy.invariants.tests.test_yamada.test_yamada_examples_from_paper">test_yamada_examples_from_paper() (in module knotpy.invariants.tests.test_yamada)</a>, <a href="reference/generated/knotpy.invariants.tests.test_yamada.test_yamada_examples_from_paper.html#knotpy.invariants.tests.test_yamada.test_yamada_examples_from_paper">[1]</a>
 </li>
@@ -3757,8 +3879,8 @@
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
-<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -3778,8 +3900,7 @@
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
-    <br/>
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
   </p>
 </div>
       
@@ -3792,7 +3913,7 @@
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.16.1.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

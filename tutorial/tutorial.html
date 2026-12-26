@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 
 
@@ -27,44 +26,52 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
   
   <!-- So that users can add custom icons -->
-  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../_static/documentation_options.js?v=7f41d439"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'tutorial/tutorial';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Reference" href="../reference/index.html" />
     <link rel="prev" title="Tutorial" href="index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
   </head>
-  
-  
-  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
-
+  <body data-default-mode="">
   
   
   <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
   
   <div id="pst-scroll-pixel-helper"></div>
   
   <button type="button" class="btn rounded-pill" id="pst-back-to-top">
     <i class="fa-solid fa-arrow-up"></i>Back to top</button>
-
+  
+  
+  
   
   <dialog id="pst-search-dialog">
     
@@ -90,9 +97,9 @@
 </div>
 
   
-    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -170,7 +177,7 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -180,11 +187,18 @@
       
         <div class="navbar-item">
 
-<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
-  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
-  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
-  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
-</button></div>
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
       
         <div class="navbar-item"><ul class="navbar-icon-links"
     aria-label="Icon Links">
@@ -197,8 +211,7 @@
           
           
           
-          <a href="https://github.com/bgabrovsek/knotpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fab fa-github fa-lg" aria-hidden="true"></i>
-            <span class="sr-only">GitHub</span></a>
+          <a href="https://github.com/bgabrovsek/knotpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fab fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
         </li>
 </ul></div>
       
@@ -209,7 +222,7 @@
   
     <div class="navbar-persistent--mobile">
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -218,7 +231,7 @@
   
 
   
-    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
       <span class="fa-solid fa-outdent"></span>
     </button>
   
@@ -232,7 +245,7 @@
       
       
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
@@ -287,11 +300,18 @@
         
           <div class="navbar-item">
 
-<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
-  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
-  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
-  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
-</button></div>
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
         
           <div class="navbar-item"><ul class="navbar-icon-links"
     aria-label="Icon Links">
@@ -304,8 +324,7 @@
           
           
           
-          <a href="https://github.com/bgabrovsek/knotpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fab fa-github fa-lg" aria-hidden="true"></i>
-            <span class="sr-only">GitHub</span></a>
+          <a href="https://github.com/bgabrovsek/knotpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fab fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
         </li>
 </ul></div>
         
@@ -315,11 +334,12 @@
   
     <div class="sidebar-primary-items__start sidebar-primary__section">
         <div class="sidebar-primary-item">
+
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
-<li class="toctree-l1 current active"><a class="current reference internal" href="#">Tutorial (test)</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Tutorial (test)</a></li>
 </ul>
 </div>
 </nav></div>
@@ -357,7 +377,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     
@@ -389,7 +409,7 @@
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>import knotpy as kp
-k = kp.knot(&quot;3_1&quot;)
+k = kp.knot("3_1")
 kp.draw(k)
 </pre></div>
 </div>
@@ -405,7 +425,7 @@ kp.draw(k)
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&#39;3_1&#39;
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'3_1'
 </pre></div>
 </div>
 </div>
@@ -417,7 +437,7 @@ kp.draw(k)
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&#39;3_1&#39;
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'3_1'
 </pre></div>
 </div>
 </div>
@@ -435,26 +455,26 @@ kp.draw(k)
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot(&quot;trefoil&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("trefoil")
 kp.identify(k)
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&#39;3_1&#39;
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'3_1'
 </pre></div>
 </div>
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot(&quot;+3_1&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("+3_1")
 kp.identify(k)
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&#39;+3_1&#39;
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'+3_1'
 </pre></div>
 </div>
 </div>
@@ -466,26 +486,26 @@ kp.identify(k)
 <h3>PD code<a class="headerlink" href="#pd-code" title="Link to this heading">#</a></h3>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation(&quot;X(4,2,5,1),X(8,6,1,5),X(6,3,7,4),X(2,7,3,8)&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation("X(4,2,5,1),X(8,6,1,5),X(6,3,7,4),X(2,7,3,8)")
 kp.identify(k)
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&#39;4_1&#39;
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'4_1'
 </pre></div>
 </div>
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation(&quot;PD[X[4, 2, 5, 1], X[8, 6, 1, 5], X[6, 3, 7, 4], X[2, 7, 3, 8]]&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation("PD[X[4, 2, 5, 1], X[8, 6, 1, 5], X[6, 3, 7, 4], X[2, 7, 3, 8]]")
 kp.identify(k)
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&#39;4_1&#39;
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'4_1'
 </pre></div>
 </div>
 </div>
@@ -498,7 +518,7 @@ kp.identify(k)
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&#39;4_1&#39;
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'4_1'
 </pre></div>
 </div>
 </div>
@@ -510,14 +530,14 @@ kp.identify(k)
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&#39;X[0,1,2,3],X[4,5,3,2],X[5,6,7,0],X[1,7,6,4]&#39;
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'X[0,1,2,3],X[4,5,3,2],X[5,6,7,0],X[1,7,6,4]'
 </pre></div>
 </div>
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation(&quot;V[1,2,3],V[1,4,5],X[2,6,7,8],X[8,9,4,3],X[9,7,6,5]&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation("V[1,2,3],V[1,4,5],X[2,6,7,8],X[8,9,4,3],X[9,7,6,5]")
 kp.draw(k)
 </pre></div>
 </div>
@@ -528,7 +548,7 @@ kp.draw(k)
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation(&quot;V[1,2,3],V[1,4,5],X[2,6,7,8],X[8,9,4,3],X[9,7,6,5]&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation("V[1,2,3],V[1,4,5],X[2,6,7,8],X[8,9,4,3],X[9,7,6,5]")
 kp.draw(k)
 </pre></div>
 </div>
@@ -539,7 +559,7 @@ kp.draw(k)
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation(&quot;V[1],X[1,5,2,4],X[3,7,4,6],X[5,3,6,2],V[7]&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation("V[1],X[1,5,2,4],X[3,7,4,6],X[5,3,6,2],V[7]")
 kp.draw(k)
 </pre></div>
 </div>
@@ -554,7 +574,7 @@ kp.draw(k)
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation(&quot;X[4,1,3,2],X[1,4,2,3]&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation("X[4,1,3,2],X[1,4,2,3]")
 kp.draw(k)
 </pre></div>
 </div>
@@ -565,7 +585,7 @@ kp.draw(k)
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation(&quot;X[4,1,3,2],X[1,4,2,3]&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation("X[4,1,3,2],X[1,4,2,3]")
 kp.sanity_check(k)
 </pre></div>
 </div>
@@ -578,7 +598,7 @@ kp.sanity_check(k)
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation(&quot;X[4,1,3,2],X[1,3,2,4]&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation("X[4,1,3,2],X[1,3,2,4]")
 kp.sanity_check(k)
 </pre></div>
 </div>
@@ -621,8 +641,8 @@ kp.sanity_check(k)
 <h3>Connected sum<a class="headerlink" href="#connected-sum" title="Link to this heading">#</a></h3>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k31 = kp.knot(&quot;3_1&quot;)
-k41 = kp.knot(&quot;4_1&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k31 = kp.knot("3_1")
+k41 = kp.knot("4_1")
 k_sum = kp.connected_sum(k31, k41)
 kp.is_connected_sum(k_sum)
 </pre></div>
@@ -642,7 +662,7 @@ kp.identify(a), kp.identify(b)
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(&#39;3_1&#39;, &#39;4_1&#39;)
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>('3_1', '4_1')
 </pre></div>
 </div>
 </div>
@@ -671,7 +691,7 @@ kp.identify(a), kp.identify(b)
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(&#39;3_1&#39;, &#39;4_1&#39;)
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>('3_1', '4_1')
 </pre></div>
 </div>
 </div>
@@ -682,37 +702,37 @@ kp.identify(a), kp.identify(b)
 <h2>Symmetry<a class="headerlink" href="#symmetry" title="Link to this heading">#</a></h2>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot(&quot;3_1&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("3_1")
 kp.symmetry_type(k)
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&#39;reversible&#39;
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'reversible'
 </pre></div>
 </div>
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>kp.symmetry_type(&quot;9_32&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>kp.symmetry_type("9_32")
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&#39;chiral&#39;
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'chiral'
 </pre></div>
 </div>
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>[k.name for k in kp.knots(range(10)) if kp.symmetry_type(k) == &quot;chiral&quot;]
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>[k.name for k in kp.knots(range(10)) if kp.symmetry_type(k) == "chiral"]
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>[&#39;9_32&#39;, &#39;9_33&#39;]
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>['9_32', '9_33']
 </pre></div>
 </div>
 </div>
@@ -720,7 +740,7 @@ kp.symmetry_type(k)
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>for n in range(9, 12):
-    print(&quot;There are&quot;, len([k for k in kp.knots(n) if kp.symmetry_type(k) == &quot;chiral&quot;]), &quot;chiral knots with&quot;, n, &quot;crossings.&quot;)
+    print("There are", len([k for k in kp.knots(n) if kp.symmetry_type(k) == "chiral"]), "chiral knots with", n, "crossings.")
 </pre></div>
 </div>
 </div>
@@ -737,28 +757,28 @@ There are 187 chiral knots with 11 crossings.
 <h2>Mirror<a class="headerlink" href="#mirror" title="Link to this heading">#</a></h2>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot(&quot;3_1&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("3_1")
 k_mirror = kp.mirror(k)
 kp.identify(k_mirror)
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&#39;3_1*&#39;
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'3_1*'
 </pre></div>
 </div>
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot(&quot;4_1&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("4_1")
 k_mirror = kp.mirror(k)
 kp.identify(k_mirror)
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&#39;4_1&#39;
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'4_1'
 </pre></div>
 </div>
 </div>
@@ -767,14 +787,14 @@ kp.identify(k_mirror)
 <h3>Orientation<a class="headerlink" href="#orientation" title="Link to this heading">#</a></h3>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot(&quot;3_1&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("3_1")
 k_oriented = kp.orient(k)
 kp.identify(k_oriented)
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&#39;+3_1&#39;
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'+3_1'
 </pre></div>
 </div>
 </div>
@@ -787,42 +807,42 @@ kp.identify(k_unoriented)
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&#39;3_1&#39;
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'3_1'
 </pre></div>
 </div>
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot(&quot;+3_1&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("+3_1")
 k_reversed = kp.reverse(k)
 kp.identify(k_reversed)
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&#39;+3_1&#39;
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'+3_1'
 </pre></div>
 </div>
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot(&quot;+8_17&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("+8_17")
 k_reversed = kp.reverse(k)
 kp.identify(k_reversed)
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&#39;-8_17&#39;
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'-8_17'
 </pre></div>
 </div>
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot(&quot;L6a5&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("L6a5")
 kp.draw(k)
 </pre></div>
 </div>
@@ -833,7 +853,7 @@ kp.draw(k)
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot(&quot;L6a5+--&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("L6a5+--")
 kp.draw(k)
 </pre></div>
 </div>
@@ -844,7 +864,7 @@ kp.draw(k)
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot(&quot;L6a5&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("L6a5")
 kp.number_of_link_components(k)
 </pre></div>
 </div>
@@ -873,7 +893,7 @@ len(k_orientations)
 <h3>Flip<a class="headerlink" href="#flip" title="Link to this heading">#</a></h3>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation(&quot;V[1],X[1,5,2,4],X[3,7,4,6],X[5,3,6,2],V[7]&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation("V[1],X[1,5,2,4],X[3,7,4,6],X[5,3,6,2],V[7]")
 k_flipped = kp.flip(k)
 kp.canonical(k) == kp.canonical(k_flipped)
 </pre></div>
@@ -893,16 +913,16 @@ kp.canonical(k) == kp.canonical(k_flipped)
 <h3>Knot and link invariants<a class="headerlink" href="#knot-and-link-invariants" title="Link to this heading">#</a></h3>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot(&quot;3_1&quot;)
-print(&quot;Knot:&quot;, k.name)
-print(&quot;Jones polynomial:&quot;, kp.jones(k))
-print(&quot;Alexander polynomial:&quot;, kp.alexander(k))
-print(&quot;Bracket polynomial:&quot;, kp.bracket(k, normalize=True))
-print(&quot;HOMFLYPT polynomial:&quot;, kp.homflypt(k))
-print(&quot;HOMFLYPT polynomial (az):&quot;, kp.homflypt(k, variables=&quot;az&quot;))
-print(&quot;HOMFLYPT polynomial (lm):&quot;, kp.homflypt(k, variables=&quot;lm&quot;))
-print(&quot;HOMFLYPT polynomial (xyz):&quot;, kp.homflypt(k, variables=&quot;xyz&quot;))
-print(&quot;Kauffman 2-variable polynomial:&quot;, kp.kauffman(k))
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("3_1")
+print("Knot:", k.name)
+print("Jones polynomial:", kp.jones(k))
+print("Alexander polynomial:", kp.alexander(k))
+print("Bracket polynomial:", kp.bracket(k, normalize=True))
+print("HOMFLYPT polynomial:", kp.homflypt(k))
+print("HOMFLYPT polynomial (az):", kp.homflypt(k, variables="az"))
+print("HOMFLYPT polynomial (lm):", kp.homflypt(k, variables="lm"))
+print("HOMFLYPT polynomial (xyz):", kp.homflypt(k, variables="xyz"))
+print("Kauffman 2-variable polynomial:", kp.kauffman(k))
 </pre></div>
 </div>
 </div>
@@ -922,18 +942,18 @@ Kauffman 2-variable polynomial: a**5*z + a**4*z**2 - a**4 + a**3*z + a**2*z**2 -
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot(&quot;3_1&quot;)
-print(&quot;Knot:&quot;, k.name)
-print(&quot;Writhe:&quot;, kp.writhe(k))
-print(&quot;Bracket polynomial:&quot;, kp.bracket(k, normalize=True))
-print(&quot;Jones polynomial:&quot;, kp.jones(k))
-print(&quot;Conway polynomial:&quot;, kp.conway(k))
-print(&quot;Alexander polynomial:&quot;, kp.alexander(k))
-print(&quot;HOMFLYPT polynomial:&quot;, kp.homflypt(k))
-print(&quot;HOMFLYPT polynomial (az):&quot;, kp.homflypt(k, variables=&quot;az&quot;))
-print(&quot;HOMFLYPT polynomial (lm):&quot;, kp.homflypt(k, variables=&quot;lm&quot;))
-print(&quot;HOMFLYPT polynomial (xyz):&quot;, kp.homflypt(k, variables=&quot;xyz&quot;))
-print(&quot;Kauffman 2-variable polynomial:&quot;, kp.kauffman(k))
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("3_1")
+print("Knot:", k.name)
+print("Writhe:", kp.writhe(k))
+print("Bracket polynomial:", kp.bracket(k, normalize=True))
+print("Jones polynomial:", kp.jones(k))
+print("Conway polynomial:", kp.conway(k))
+print("Alexander polynomial:", kp.alexander(k))
+print("HOMFLYPT polynomial:", kp.homflypt(k))
+print("HOMFLYPT polynomial (az):", kp.homflypt(k, variables="az"))
+print("HOMFLYPT polynomial (lm):", kp.homflypt(k, variables="lm"))
+print("HOMFLYPT polynomial (xyz):", kp.homflypt(k, variables="xyz"))
+print("Kauffman 2-variable polynomial:", kp.kauffman(k))
 </pre></div>
 </div>
 </div>
@@ -955,7 +975,7 @@ Kauffman 2-variable polynomial: a**5*z + a**4*z**2 - a**4 + a**3*z + a**2*z**2 -
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot(&quot;+3_1&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("+3_1")
 g = kp.fundamental_group(k)
 g.generators, g.relators
 </pre></div>
@@ -969,7 +989,7 @@ g.generators, g.relators
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot(&quot;L6a_1++&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("L6a_1++")
 kp.multivariable_alexander(k)
 </pre></div>
 </div>
@@ -999,7 +1019,7 @@ kp.multivariable_alexander(k)
 <h3>Spatial (knotted) graph invariants<a class="headerlink" href="#spatial-knotted-graph-invariants" title="Link to this heading">#</a></h3>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation(&quot;V[1,2,3],V[1,4,5],X[2,6,7,8],X[8,9,4,3],X[9,7,6,5]&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation("V[1,2,3],V[1,4,5],X[2,6,7,8],X[8,9,4,3],X[9,7,6,5]")
 #kp.unplugging()
 </pre></div>
 </div>
@@ -1034,13 +1054,13 @@ kp.tutte(g)
 <h3>Knotoid and linkoid invariants<a class="headerlink" href="#knotoid-and-linkoid-invariants" title="Link to this heading">#</a></h3>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation(&quot;V[1],X[1,5,2,4],X[3,7,4,6],X[5,3,6,2],V[7]&quot;)
-k.name = &quot;k3_1&quot;
-print(&quot;Knotoid:&quot;, k.name)
-print(&quot;Affine index polynomial:&quot;, kp.affine_index_polynomial(k))
-print(&quot;Arrow polynomial:&quot;, kp.arrow_polynomial(k))
-print(&quot;Mock Alexander polynomial&quot;, kp.mock_alexander_polynomial(k))
-print(&quot;Kauffman bracket skein module:&quot;, kp.kauffman_bracket_skein_module(k, normalize=True))
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation("V[1],X[1,5,2,4],X[3,7,4,6],X[5,3,6,2],V[7]")
+k.name = "k3_1"
+print("Knotoid:", k.name)
+print("Affine index polynomial:", kp.affine_index_polynomial(k))
+print("Arrow polynomial:", kp.arrow_polynomial(k))
+print("Mock Alexander polynomial", kp.mock_alexander_polynomial(k))
+print("Kauffman bracket skein module:", kp.kauffman_bracket_skein_module(k, normalize=True))
 </pre></div>
 </div>
 </div>
@@ -1061,7 +1081,7 @@ kp.yamada(k_closure)
 <h3>Simplifying a diagram<a class="headerlink" href="#simplifying-a-diagram" title="Link to this heading">#</a></h3>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>culprit_unknot =kp.knot(&quot;culprit&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>culprit_unknot =kp.knot("culprit")
 kp.draw(culprit_unknot)
 </pre></div>
 </div>
@@ -1091,7 +1111,7 @@ len(k.crossings)
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>goeritz_unknot = kp.knot(&quot;goeritz&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>goeritz_unknot = kp.knot("goeritz")
 kp.draw(goeritz_unknot)
 </pre></div>
 </div>
@@ -1146,7 +1166,7 @@ len(k.crossings)
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot(&quot;unknot&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot("unknot")
 K.name
 </pre></div>
 </div>
@@ -1154,7 +1174,7 @@ K.name
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot(&quot;+3_1&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot("+3_1")
 K.is_oriented()
 </pre></div>
 </div>
@@ -1162,31 +1182,31 @@ K.is_oriented()
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K_ = kp.knot(&quot;-3_1&quot;)
-kp.identify(kp.knot(&quot;-3_1&quot;))
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K_ = kp.knot("-3_1")
+kp.identify(kp.knot("-3_1"))
 </pre></div>
 </div>
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot(&quot;3_1&quot;)
-print(&quot;Knot:&quot;, K.name)
-print(&quot;Jones polynomial:&quot;, kp.jones(K))
-print(&quot;Alexander polynomial:&quot;, kp.alexander(K))
-print(&quot;Bracket polynomial:&quot;, kp.bracket(K, normalize=True))
-print(&quot;HOMFLYPT polynomial:&quot;, kp.homflypt(K))
-print(&quot;HOMFLYPT polynomial (az):&quot;, kp.homflypt(K, variables=&quot;az&quot;))
-print(&quot;HOMFLYPT polynomial (lm):&quot;, kp.homflypt(K, variables=&quot;lm&quot;))
-print(&quot;HOMFLYPT polynomial (xyz):&quot;, kp.homflypt(K, variables=&quot;xyz&quot;))
-print(&quot;Kauffman 2-variable polynomial:&quot;, kp.kauffman(K))
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot("3_1")
+print("Knot:", K.name)
+print("Jones polynomial:", kp.jones(K))
+print("Alexander polynomial:", kp.alexander(K))
+print("Bracket polynomial:", kp.bracket(K, normalize=True))
+print("HOMFLYPT polynomial:", kp.homflypt(K))
+print("HOMFLYPT polynomial (az):", kp.homflypt(K, variables="az"))
+print("HOMFLYPT polynomial (lm):", kp.homflypt(K, variables="lm"))
+print("HOMFLYPT polynomial (xyz):", kp.homflypt(K, variables="xyz"))
+print("Kauffman 2-variable polynomial:", kp.kauffman(K))
 </pre></div>
 </div>
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot(&quot;+3_1&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot("+3_1")
 G = kp.fundamental_group(K)
 G.generators, G.relators
 </pre></div>
@@ -1195,7 +1215,7 @@ G.generators, G.relators
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.from_pd_notation(&quot;[[1,5,2,4],[3,1,4,6],[5,3,6,2]]&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.from_pd_notation("[[1,5,2,4],[3,1,4,6],[5,3,6,2]]")
 kp.identify(K)
 </pre></div>
 </div>
@@ -1203,7 +1223,7 @@ kp.identify(K)
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.from_pd_notation(&quot;PD[X[1,9,2,8], X[3,10,4,11], X[5,3,6,2],X[7,1,8,12], X[9,4,10,5], X[11,7,12,6]]&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.from_pd_notation("PD[X[1,9,2,8], X[3,10,4,11], X[5,3,6,2],X[7,1,8,12], X[9,4,10,5], X[11,7,12,6]]")
 kp.identify(K)
 </pre></div>
 </div>
@@ -1211,7 +1231,7 @@ kp.identify(K)
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>kp.to_pd_notation(kp.knot(&quot;3_1&quot;))
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>kp.to_pd_notation(kp.knot("3_1"))
 </pre></div>
 </div>
 </div>
@@ -1225,7 +1245,7 @@ kp.identify(K)
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot(&quot;3_1&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot("3_1")
 kp.identify(kp.orient(K))
 </pre></div>
 </div>
@@ -1233,14 +1253,14 @@ kp.identify(kp.orient(K))
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>[kp.identify(K) for K in kp.orientations(kp.knot(&quot;9_32&quot;))]
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>[kp.identify(K) for K in kp.orientations(kp.knot("9_32"))]
 </pre></div>
 </div>
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot(&quot;3_1&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot("3_1")
 kp.identify(kp.mirror(K))
 </pre></div>
 </div>
@@ -1248,7 +1268,7 @@ kp.identify(kp.mirror(K))
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot(&quot;+9_32&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot("+9_32")
 kp.identify(kp.reverse(K))
 </pre></div>
 </div>
@@ -1256,7 +1276,7 @@ kp.identify(kp.reverse(K))
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot(&quot;+9_32&quot;)
+<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot("+9_32")
 K = kp.mirror(kp.reverse(K))
 kp.identify(K)
 </pre></div>
@@ -1277,7 +1297,7 @@ kp.identify(K)
             
             
               
-                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
@@ -1287,8 +1307,8 @@ kp.identify(K)
     class="page-toc tocsection onthispage">
     <i class="fa-solid fa-list"></i> On this page
   </div>
-  <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
-    <ul class="visible nav section-nav flex-column">
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#your-first-knot">Your first knot</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#input-output">Input/Output</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pd-code">PD code</a></li>
@@ -1342,8 +1362,8 @@ kp.identify(K)
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1363,8 +1383,7 @@ kp.identify(K)
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
-    <br/>
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
   </p>
 </div>
       
@@ -1377,7 +1396,7 @@ kp.identify(K)
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.16.1.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>
