@@ -1,540 +1,302 @@
-from __future__ import annotations
+"""Views of nodes, endpoints, arcs, and faces of a planar diagram.
 
-"""Read-only views over a planar diagram.
-
-These views are iterable containers backed by the diagram’s internal state.
-As with dicts, the diagram should not be structurally modified while iterating.
+A view does not store any data, it always reflects the current state of the diagram. As with dictionaries,
+nodes should not be added or removed while iterating over a view.
 """
 
-from collections.abc import Iterable, Iterator, Mapping, Set
-from itertools import chain
-from typing import Any, FrozenSet, Hashable
+from __future__ import annotations
 
-from knotpy.classes.endpoint import Endpoint, IngoingEndpoint, OutgoingEndpoint
-from knotpy.classes.node import Node, Crossing
+from collections.abc import Hashable, Iterable, Iterator, Mapping, Set
+from itertools import chain
+from typing import Any
+
+from knotpy.classes.endpoint import Arc, Endpoint
+from knotpy.classes.node import Node
+from knotpy.classes.node.node import _sorted_names
 
 __all__ = ["NodeView", "EndpointView", "FilteredNodeView", "FaceView", "ArcView"]
 
 
 class NodeView(Mapping, Set):
-    """Mapping/set-like view over the diagram’s nodes.
+    """View of the nodes, a mapping from node identifiers to nodes.
 
-    Keys are node identifiers (hashable), values are :class:`Node` instances.
+    Set operations, e.g. ``k.nodes - {"a"}``, act on the node identifiers and return a set.
 
-    Note:
-        This is a *view*: it reflects the underlying diagram. Avoid mutating
-        the diagram while iterating this view.
-
-    Attributes:
-        _nodes (dict[Hashable, Node]): Backing node mapping.
+    Example:
+        >>> import knotpy as kp
+        >>> k = kp.from_knotpy_notation("a=V(b0 b1) b=V(a0 a1)")
+        >>> list(k.nodes)
+        ['a', 'b']
+        >>> k.nodes["a"][1]  # the endpoint adjacent to ("a", 1)
+        b1
     """
 
     __slots__ = ("_nodes",)
 
-    # Pickle support
-    def __getstate__(self) -> dict[str, Any]:
-        """Return state for pickling.
+    def __init__(self, nodes: dict[Hashable, Node]) -> None:
+        self._nodes = nodes
 
-        Returns:
-            dict: Serializable state.
-        """
+    # Pickling
+
+    def __getstate__(self) -> dict[str, Any]:
         return {"_nodes": self._nodes}
 
     def __setstate__(self, state: dict[str, Any]) -> None:
-        """Restore state from pickling.
-
-        Args:
-            state: Serializable state created by :meth:`__getstate__`.
-        """
         self._nodes = state["_nodes"]
 
-    def __init__(self, nodes: dict[Hashable, Node]) -> None:
-        """Create a view over the given node mapping.
-
-        Args:
-            nodes: Mapping from node id → :class:`Node` instance.
-        """
-        self._nodes = nodes
-
-    def arcs(self, node: Hashable) -> list[tuple[Endpoint, Endpoint]]:
-        """Return the arcs emanating from a node.
-
-        Each arc is returned as a pair ``(adjacent_endpoint, endpoint)``.
-
-        Args:
-            node: Node identifier.
-
-        Returns:
-            list[tuple[Endpoint, Endpoint]]: List of arcs from the node.
-        """
-        # TODO: consider returning a generator for large diagrams.
-        return [(self._nodes[ep.node][ep.position], ep) for ep in self._nodes[node]]
-
-    # Mapping methods
+    # Mapping
 
     def __len__(self) -> int:
-        """Return the number of nodes.
-
-        Returns:
-            int: Node count.
-        """
+        """Return the number of nodes."""
         return len(self._nodes)
 
     def __iter__(self) -> Iterator[Hashable]:
-        """Iterate over node identifiers.
-
-        Returns:
-            iterator: Iterator of node ids.
-        """
-        # TODO: consider returning a generator directly from self._nodes.
+        """Iterate over the node identifiers."""
         return iter(self._nodes)
 
-    def __getitem__(self, key: Any) -> Any:
-        """Get a node, endpoint, or nth node depending on the key.
+    def __contains__(self, key: object) -> bool:
+        """Return True if the node exists."""
+        return key in self._nodes
 
-        Args:
-            key: Node id, :class:`Endpoint`, or small integer index.
-
-        Returns:
-            Node | Endpoint | Hashable: Node instance for id; endpoint for Endpoint key;
-            or the nth node id for an int key.
+    def __getitem__(self, key: Hashable | Endpoint) -> Node | Endpoint:
+        """Return a node, or the twin of an endpoint.
 
         Raises:
-            ValueError: If slicing is attempted.
-            KeyError: If a node id is not present.
+            KeyError: If the node does not exist.
         """
-        if isinstance(key, slice):
-            raise ValueError(f"{type(self).__name__} does not support slicing.")
-
-        # Node instance by id
         if key in self._nodes:
             return self._nodes[key]
-
-        # Endpoint dereference
         if isinstance(key, Endpoint):
             return self._nodes[key.node][key.position]
-
-        # nth node by iteration order
-        if isinstance(key, int):
-            return list(self._nodes.keys())[key]
-
         raise KeyError(f"{key}")
 
-    def __setitem__(self, key: Any, value: Any) -> None:
-        """Assign a node entry or endpoint slot.
-
-        Args:
-            key: Node id or :class:`Endpoint`.
-            value: Node/Endpoint instance appropriate for the key.
-        """
-        if isinstance(key, slice):
-            raise ValueError(f"{type(self).__name__} does not support slicing.")
-
+    def __setitem__(self, key: Hashable | Endpoint, value: Node | Endpoint) -> None:
+        """Set a node, or the twin of an endpoint."""
         if isinstance(key, Endpoint):
-            # Endpoint slot assignment (type validation is handled by node implementation)
             self._nodes[key.node][key.position] = value
         else:
             self._nodes[key] = value
 
-    # Set methods
-
-    def __contains__(self, key: object) -> bool:
-        """Return whether a node id is present.
-
-        Args:
-            key: Potential node id.
-
-        Returns:
-            bool: ``True`` if present, else ``False``.
-        """
-        return key in self._nodes
+    # Set
 
     @classmethod
     def _from_iterable(cls, it: Iterable[Any]) -> set[Any]:
-        """Construct a set from an iterable (for Set mixin compatibility).
-
-        Args:
-            it: Iterable of items.
-
-        Returns:
-            set: Materialized set.
-        """
+        """Return the result of a set operation."""
         return set(it)
 
     def __str__(self) -> str:
-        """Return the string representation (delegates to :meth:`__repr__`)."""
-        return self.__repr__()
+        return repr(self)
 
     def __repr__(self) -> str:
-        """Return a readable mapping summary.
-
-        Returns:
-            str: Representation mapping node id → node.
-        """
-        return ", ".join([f"{v} \u2192 {u}" for v, u in sorted(self._nodes.items())])
-        #return str([str(v) for v in sorted(self)])
+        return ", ".join(f"{node} → {self._nodes[node]}" for node in _sorted_names(self))
 
 
 class FilteredNodeView(NodeView):
-    """Node view filtered by node type."""
+    """View of the nodes of a given type, e.g. crossings."""
 
-    # TODO: __getitem__ on this view currently returns a node by id; if you expect
-    #       crossing-specific behavior, consider overriding accordingly.
-
-    __slots__ = ("_nodes", "_filter")
+    __slots__ = ("_node_type",)
 
     def __init__(self, nodes: dict[Hashable, Node], node_type: type[Node]) -> None:
-        """Create a filtered node view.
-
-        Args:
-            nodes: Node mapping to filter.
-            node_type: Concrete node class to include (e.g., :class:`Crossing`).
-        """
         super().__init__(nodes)
-        self._filter = lambda _: isinstance(self._nodes[_], node_type)
+        self._node_type = node_type
 
-    # Mapping methods
+    def __getstate__(self) -> dict[str, Any]:
+        return {"_nodes": self._nodes, "_node_type": self._node_type}
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        super().__setstate__(state)
+        self._node_type = state["_node_type"]
 
     def __len__(self) -> int:
-        """Return the number of nodes matching the filter.
-
-        Returns:
-            int: Count of filtered nodes.
-        """
-        # Note: O(n) each time; acceptable for small n. Consider caching if needed.
-        return len(list(filter(self._filter, self._nodes)))
-
-    def __iter__(self) -> Iterator[Hashable]:
-        """Iterate over filtered node identifiers.
-
-        Returns:
-            iterator: Iterator of matching node ids.
-        """
-        # TODO: return a generator rather than a materialized iterator if needed.
-        return iter(filter(self._filter, self._nodes))
+        """Return the number of nodes of the given type."""
+        return sum(1 for _ in self)
 
     def __bool__(self) -> bool:
-        """Return whether there is at least one matching node.
-
-        Returns:
-            bool: ``True`` if any node passes the filter.
-        """
+        """Return True if there is a node of the given type."""
         return any(True for _ in self)
 
-    # Set methods
+    def __iter__(self) -> Iterator[Hashable]:
+        """Iterate over the identifiers of the nodes of the given type."""
+        return (node for node, node_inst in self._nodes.items() if isinstance(node_inst, self._node_type))
 
     def __contains__(self, key: object) -> bool:
-        """Return whether a node id is present *and* passes the filter.
+        """Return True if the node exists and is of the given type."""
+        return key in self._nodes and isinstance(self._nodes[key], self._node_type)
 
-        Args:
-            key: Potential node id.
+    def __getitem__(self, key: Hashable) -> Node:
+        """Return a node.
 
-        Returns:
-            bool: ``True`` only if the node id exists and matches the filter.
+        Raises:
+            KeyError: If the node does not exist or is not of the given type.
         """
-        return key in self._nodes and self._filter(key)  # type: ignore[arg-type]
-
-    @classmethod
-    def _from_iterable(cls, it: Iterable[Any]) -> set[Any]:
-        """Construct a set from an iterable (for Set mixin compatibility).
-
-        Args:
-            it: Iterable of items.
-
-        Returns:
-            set: Materialized set.
-        """
-        return set(it)
-
-    def __str__(self) -> str:
-        """Return the string representation (delegates to :meth:`__repr__`)."""
-        return self.__repr__()
-
-    def __repr__(self) -> str:
-        """Return a readable mapping summary for filtered nodes.
-
-        Returns:
-            str: Representation mapping node id → node (for filtered subset).
-        """
-        return ", ".join([f"{node} \u2192 {self._nodes[node]}" for node in sorted(self)])
+        if key not in self:
+            raise KeyError(f"{key}")
+        return self._nodes[key]
 
 
 class EndpointView(NodeView):
-    """View over all endpoints of the diagram."""
+    """View of the endpoints.
 
-    # Mapping methods
+    Example:
+        >>> import knotpy as kp
+        >>> k = kp.from_knotpy_notation("a=V(b0 b1) b=V(a0 a1)")
+        >>> list(k.endpoints)
+        [b0, b1, a0, a1]
+        >>> k.endpoints["a"]  # endpoints at the node a
+        [a0, a1]
+        >>> k.endpoints["a", 1]
+        a1
+    """
+
+    __slots__ = ()
 
     def __len__(self) -> int:
-        """Return the number of endpoints.
-
-        Returns:
-            int: Endpoint count across all nodes.
-        """
-        return sum(len(node_inst._inc) for node_inst in self._nodes.values())
+        """Return the number of endpoints."""
+        return sum(len(node_inst) for node_inst in self._nodes.values())
 
     def __iter__(self) -> Iterator[Endpoint]:
-        """Iterate over all endpoints in CCW order within each node.
-
-        Returns:
-            iterator: Iterator of endpoints.
-        """
-        # TODO: return a generator if performance matters; fine for now.
+        """Iterate over all endpoints."""
         return chain(*self._nodes.values())
 
-    def __getitem__(self, key: Any) -> Any:
-        """Return endpoints for a node or resolve by pair.
+    def __contains__(self, key: object) -> bool:
+        """Return True if the endpoint, or the pair (node, position), exists."""
+        try:
+            node, position = key
+            return node in self._nodes and 0 <= position < len(self._nodes[node])
+        except (TypeError, ValueError):
+            return False
 
-        If ``key`` is a node id, returns that node’s endpoints in CCW order.
-        If ``key`` is a pair ``(node, position)``, returns the *twin of the twin*
-        (i.e., the canonical endpoint instance at that position).
-
-        Args:
-            key: Node id or pair ``(node, position)``.
-
-        Returns:
-            list[Endpoint] | Endpoint: Endpoints for a node, or the resolved endpoint.
+    def __getitem__(self, key: Hashable | Endpoint | tuple[Hashable, int]) -> list[Endpoint] | Endpoint:
+        """Return the endpoints at a node in CCW order, or the endpoint given by a pair (node, position).
 
         Raises:
-            ValueError: If slicing is attempted.
             KeyError: If the node does not exist.
         """
-        if isinstance(key, slice):
-            raise ValueError(f"{type(self).__name__} does not support slicing.")
-
         if key in self._nodes:
-            return [self._nodes[ep.node][ep.position] for ep in self._nodes[key]._inc]
+            return [self._nodes[ep.node][ep.position] for ep in self._nodes[key]]
 
-        if isinstance(key, tuple):
+        if isinstance(key, (tuple, Endpoint)):
             node, position = key
             twin = self._nodes[node][position]
-            return self._nodes[twin.node][twin.position]  # twin of twin = canonical
+            return self._nodes[twin.node][twin.position]
 
         raise KeyError(f"{key}")
 
-    # Set methods
-
-    def __contains__(self, key: object) -> bool:
-        """Return whether an endpoint (or pair) belongs to the diagram.
-
-        Args:
-            key: Endpoint instance or pair ``(node, position)``.
-
-        Returns:
-            bool: ``True`` if it resolves to an endpoint in the diagram.
-        """
-        try:
-            if isinstance(key, Endpoint):
-                node, pos = key.node, key.position
-            elif isinstance(key, tuple) and len(key) == 2:
-                node, pos = key
-            else:
-                return False
-            return node in self._nodes and 0 <= pos < len(self._nodes[node])
-        except Exception:
-            return False
-
-    def __str__(self) -> str:
-        """Return the string representation (delegates to :meth:`__repr__`)."""
-        return self.__repr__()
-
     def __repr__(self) -> str:
-        """Return a readable summary of endpoints per node.
-
-        Returns:
-            str: Node → list of endpoints.
-        """
         return ", ".join(
-            [
-                f"{v} \u2192 ({' '.join(str(e[0] if e is not None else '?') for e in u)})"
-                for v, u in sorted(self._nodes.items())
-            ]
+            f"{node} → ({' '.join(str(ep) for ep in self[node])})" for node in _sorted_names(self._nodes)
         )
 
 
 class ArcView(NodeView):
-    """View over arcs (pairs of endpoints)."""
+    """View of the arcs. An arc is a frozenset of two endpoints.
 
-    # Mapping methods
+    Example:
+        >>> import knotpy as kp
+        >>> k = kp.from_knotpy_notation("a=V(b0 b1) b=V(a0 a1)")
+        >>> len(k.arcs)
+        2
+        >>> k.arcs["a", 1] == {k.endpoints["a", 1], k.endpoints["b", 1]}
+        True
+        >>> k.arcs["a"] == [k.arcs["a", 0], k.arcs["a", 1]]
+        True
+    """
+
+    __slots__ = ()
 
     def __len__(self) -> int:
-        """Return the number of arcs.
+        """Return the number of arcs."""
+        return sum(len(node_inst) for node_inst in self._nodes.values()) // 2
 
-        Returns:
-            int: Half the number of endpoints across all nodes.
-        """
-        return sum(len(self._nodes[node]) for node in self._nodes) // 2
-
-    def __iter__(self) -> Iterator[FrozenSet[Endpoint]]:
-        """Iterate over unique arcs.
-
-        Yields:
-            frozenset[Endpoint]: Unique arc as an unordered pair of endpoints.
-        """
-        visited_endpoints: set[Endpoint] = set()
-        iter_endpoints = iter(chain(*self._nodes.values()))
-        for endpoint in iter_endpoints:
-            if endpoint not in visited_endpoints:
-                adjacent_endpoint = self._nodes[endpoint.node][endpoint.position]
-                visited_endpoints.add(adjacent_endpoint)
-                yield frozenset((adjacent_endpoint, endpoint))
-
-    def __getitem__(self, key: Any) -> FrozenSet[Endpoint] | list[FrozenSet[Endpoint]]:
-        """Return an arc for an endpoint/pair, or a list of arcs for a node.
-
-        Args:
-            key: :class:`Endpoint`, pair ``(node, position)``, or node id.
-
-        Returns:
-            frozenset[Endpoint] | list[frozenset[Endpoint]]: The arc or arcs.
-
-        Raises:
-            ValueError: If slicing is attempted or key is invalid.
-            NotImplementedError: If Node-type key access is not yet implemented.
-        """
-        if isinstance(key, slice):
-            raise ValueError(f"{type(self).__name__} does not support slicing.")
-
-        if isinstance(key, Endpoint) or (isinstance(key, tuple) and len(key) == 2 and key and key[0] in self._nodes):
-            if isinstance(key, Endpoint):
-                return frozenset((self._nodes[key.node][key.position], key))
-            twin = self._nodes[key[0]][key[1]]
-            twin_twin = self._nodes[twin.node][twin.position]
-            return frozenset((twin, twin_twin))
-
-        if isinstance(key, Node):
-            # Return arcs connected to a Node instance (not just an id)
-            raise NotImplementedError()
-
-        if key in self._nodes:
-            # Arcs emanating from a node id; unique by ordering rule
-            return [
-                frozenset((self._nodes[ep.node][ep.position], ep))
-                for ep in self._nodes[key]
-                if ep.node != self._nodes[ep.node][ep.position].node
-                or ep.position > self._nodes[ep.node][ep.position].position
-            ]
-
-        raise ValueError(f"{key} is not a valid arc key.")
-
-    # Set methods
+    def __iter__(self) -> Iterator[Arc]:
+        """Iterate over all arcs."""
+        visited: set[Endpoint] = set()
+        for ep in chain(*self._nodes.values()):
+            if ep not in visited:
+                twin = self._nodes[ep.node][ep.position]
+                visited.add(twin)
+                yield frozenset((twin, ep))
 
     def __contains__(self, arc: object) -> bool:
-        """Return whether an arc exists.
-
-        Args:
-            arc: Pair ``(ep1, ep2)`` of endpoints.
-
-        Returns:
-            bool: ``True`` if endpoints are mutual twins.
-        """
+        """Return True if the pair of endpoints is an arc."""
         try:
-            ep1, ep2 = arc  # type: ignore[misc]
-            adj1 = self._nodes[ep1.node][ep1.position]
-            adj2 = self._nodes[ep2.node][ep2.position]
-            return adj2 == ep1 and adj1 == ep2
-        except Exception:
+            ep1, ep2 = arc
+            return self._nodes[ep1.node][ep1.position] == ep2 and self._nodes[ep2.node][ep2.position] == ep1
+        except (TypeError, ValueError, AttributeError, LookupError):
             return False
 
-    def __str__(self) -> str:
-        """Return the string representation (delegates to :meth:`__repr__`)."""
-        return self.__repr__()
+    def __getitem__(self, key: Hashable | Endpoint | tuple[Hashable, int]) -> Arc | list[Arc]:
+        """Return the arc of an endpoint, or the list of arcs at a node in CCW order (loops appear once).
+
+        Args:
+            key: Endpoint, pair (node, position), or node identifier.
+
+        Raises:
+            KeyError: If the node does not exist.
+        """
+        if key in self._nodes:
+            arcs = []
+            for position, ep in enumerate(self._nodes[key]):
+                if ep.node != key or ep.position > position:
+                    arcs.append(frozenset((self._nodes[ep.node][ep.position], ep)))
+            return arcs
+
+        if isinstance(key, (tuple, Endpoint)):
+            node, position = key
+            twin = self._nodes[node][position]
+            return frozenset((self._nodes[twin.node][twin.position], twin))
+
+        raise KeyError(f"{key}")
 
     def __repr__(self) -> str:
-        """Return a readable summary of arcs per node.
-
-        Returns:
-            str: Node → arc endpoints.
-        """
-        return ", ".join(
-            [
-                f"{v} \u2194 ({' '.join(str(e.node if e is not None else '?') for e in u)})"
-                for v, u in sorted(self._nodes.items())
-            ]
-        )
+        return ", ".join(" ↔ ".join(str(ep) for ep in sorted(arc, key=str)) for arc in self)
 
 
 class FaceView(NodeView):
-    """View over faces (regions) of a planar diagram.
+    """View of the faces (regions). A face is a tuple of endpoints that lie on its boundary, in CCW order.
 
-    A face (region, area) is modeled as a sequence of endpoints. Given a face
-    on the plane, its boundary is returned by traversing in CCW fashion, using
-    the target (second) endpoint at each step.
+    From each arc on the boundary, the face contains the endpoint at which the arc ends when we travel around
+    the face. The first endpoint is arbitrary.
+
+    If the diagram is disconnected, the faces of each component are listed separately, as if
+    the components were on different spheres. Nodes of degree 0 have no faces.
+
+    Example:
+        >>> import knotpy as kp
+        >>> k = kp.from_knotpy_notation("a=V(b0 b1) b=V(a0 a1)")
+        >>> sorted(sorted(face) for face in k.faces)
+        [[a0, b1], [a1, b0]]
     """
 
-    # Mapping methods
+    __slots__ = ()
 
     def __len__(self) -> int:
-        """Return the number of faces via the Euler characteristic on the sphere.
-
-        Returns:
-            int: ``F = 2 - V + E`` where ``V`` is nodes and ``E`` is arcs.
-        """
-        number_of_nodes = len(self._nodes)
-        number_of_arcs = sum(len(self._nodes[node]) for node in self._nodes) // 2
-        return 2 - number_of_nodes + number_of_arcs
+        """Return the number of faces."""
+        return sum(1 for _ in self)
 
     def __iter__(self) -> Iterator[tuple[Endpoint, ...]]:
-        """Iterate over faces as endpoint cycles.
-
-        Each call returns an independent generator, so several iterations over
-        the (cached) view can run at the same time.
-
-        Yields:
-            tuple[Endpoint, ...]: One face boundary.
-        """
+        """Iterate over all faces."""
         unused_endpoints: set[Endpoint] = set(chain(*self._nodes.values()))
         while unused_endpoints:
             ep = unused_endpoints.pop()
-            region: list[Endpoint] = []
+            face = []
             while True:
-                region.append(ep)
+                face.append(ep)
                 ep = self._nodes[ep.node][(ep.position - 1) % len(self._nodes[ep.node])]
-                if ep in unused_endpoints:
-                    unused_endpoints.remove(ep)
-                else:
+                if ep not in unused_endpoints:
                     break
-            yield tuple(region)
+                unused_endpoints.remove(ep)
+            yield tuple(face)
+
+    def __contains__(self, face: object) -> bool:
+        """Return True if the tuple of endpoints is a face, regardless of the first endpoint."""
+        if not isinstance(face, tuple):
+            return False
+        return any(face in (f[i:] + f[:i] for i in range(len(f))) for f in self if len(f) == len(face))
 
     def __getitem__(self, key: Any) -> Any:
-        """Random access to face-related elements (not implemented yet).
-
-        Args:
-            key: Endpoint or node.
-
-        Raises:
-            NotImplementedError: Always (placeholder).
-        """
-        if isinstance(key, slice):
-            raise ValueError(f"{type(self).__name__} does not support slicing.")
-        raise NotImplementedError()
-
-    # Set methods
-
-    def __contains__(self, key: object) -> bool:
-        """Return whether a face is present (not implemented).
-
-        Raises:
-            NotImplementedError: Always (placeholder).
-        """
-        raise NotImplementedError()
-
-    def __str__(self) -> str:
-        """Return the string representation (delegates to :meth:`__repr__`)."""
-        return self.__repr__()
+        """Not supported, faces do not have identifiers."""
+        raise NotImplementedError("Faces do not have identifiers.")
 
     def __repr__(self) -> str:
-        """Return a readable summary for faces per node.
-
-        Returns:
-            str: Node → endpoints on the boundary list.
-        """
-        return ", ".join(
-            [
-                f"{v} \u2192 ({' '.join(str(e.node if e is not None else '?') for e in u)})"
-                for v, u in sorted(self._nodes.items())
-            ]
-        )
-
-
-if __name__ == "__main__":
-    pass
+        return ", ".join(f"({' '.join(str(ep) for ep in face)})" for face in self)

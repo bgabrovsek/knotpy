@@ -1,22 +1,17 @@
+"""Freezing of diagrams, so that they can be safely used in sets and as keys of dictionaries."""
+
 from __future__ import annotations
 
 from knotpy.classes.planardiagram import OrientedPlanarDiagram, PlanarDiagram
 
 __all__ = ["freeze", "unfreeze", "lock"]
+__version__ = "0.1"
+__author__ = "Boštjan Gabrovšek"
 
 
-def frozen(*_: object, **__: object) -> None:
-    """Dummy method used on frozen diagrams to block mutation.
-
-    Raises:
-        RuntimeError: Always (frozen diagrams cannot be modified).
-    """
-    raise RuntimeError("Frozen diagrams cannot be modified")
-
-
-# All mutating instance methods we disable/restore while frozen.
-# Keeping this list in one place avoids drift between freeze() and unfreeze().
+# methods that modify the diagram
 _MUTATING_METHODS: tuple[str, ...] = (
+    "clear",
     "add_node",
     "add_nodes_from",
     "add_crossing",
@@ -27,6 +22,7 @@ _MUTATING_METHODS: tuple[str, ...] = (
     "add_vertices_from",
     "permute_node",
     "convert_node",
+    "convert_nodes",
     "remove_node",
     "remove_nodes_from",
     "relabel_nodes",
@@ -40,102 +36,83 @@ _MUTATING_METHODS: tuple[str, ...] = (
 )
 
 
+def _raise_frozen(*_, **__) -> None:
+    """Replacement for the methods that modify the diagram."""
+    raise RuntimeError("Frozen diagrams cannot be modified")
 
-def freeze(k: PlanarDiagram | OrientedPlanarDiagram, inplace: bool = True) -> PlanarDiagram:
-    """Freeze a planar diagram so it cannot be modified.
 
-    Freezing monkey-patches mutating methods on the instance to a dummy
-    method that raises ``RuntimeError``. The diagram’s data stays intact.
+def freeze(k: PlanarDiagram | OrientedPlanarDiagram, inplace: bool = True) -> PlanarDiagram | OrientedPlanarDiagram:
+    """Freeze a diagram, so that the methods that modify it (and setting the framing) raise a RuntimeError.
+
+    The hash of a diagram depends on its structure, so diagrams should be frozen before they are put in a
+    set or used as keys of a dictionary. The name and other attributes can still be changed. A copy of a frozen
+    diagram is not frozen.
 
     Args:
         k: Diagram to freeze.
-        inplace: If ``True``, freeze ``k`` in place; otherwise work on a shallow copy.
+        inplace: If False, freeze and return a copy.
 
     Returns:
-        PlanarDiagram: The frozen diagram (``k`` or its copy).
+        PlanarDiagram: The frozen diagram.
 
-    Examples:
-        >>> from knotpy.classes.planardiagram import PlanarDiagram
-        >>> d = PlanarDiagram()
-        >>> d.add_vertices_from(["a", "b"])
-        >>> freeze(d)
-        PlanarDiagram(...)  # doctest: +ELLIPSIS
-        >>> d.is_frozen()
+    Example:
+        >>> k = freeze(PlanarDiagram())
+        >>> k.is_frozen()
         True
-        >>> d.add_vertex("c")
+        >>> k.add_vertex("a")
         Traceback (most recent call last):
             ...
         RuntimeError: Frozen diagrams cannot be modified
     """
-    diag = k if inplace else k.copy()
+    k = k if inplace else k.copy()
 
-    if diag.is_frozen():
-        return diag
+    if not k.is_frozen():
+        k.frozen = True
+        for name in _MUTATING_METHODS:
+            setattr(k, name, _raise_frozen)  # hides the method of the class
 
-    diag.frozen = True  # used by is_frozen()
+    return k
 
-    # Patch mutating methods that exist on this type
-    for name in _MUTATING_METHODS:
-        if hasattr(diag, name):
-            setattr(diag, name, frozen)
 
-    # NOTE: The framing setter already checks is_frozen(); further override not needed.
-    # TODO: Consider recursively freezing node/endpoint attribute containers if needed.
+def lock(k: PlanarDiagram | OrientedPlanarDiagram, inplace: bool = True) -> PlanarDiagram | OrientedPlanarDiagram:
+    """Freeze a diagram permanently, i.e. it cannot be unfrozen (but its copy is not frozen).
 
-    return diag
+    Used for diagrams in the knot tables.
 
-def lock(k: PlanarDiagram | OrientedPlanarDiagram, inplace: bool = True) -> PlanarDiagram:
-    """Lock a planar diagram so it cannot be modified. Unlike freezing, a diagram cannot be unlocked.
-    Used for knot tables, so the user cannot modify a knot in a precomputed knot table.
+    Args:
+        k: Diagram to lock.
+        inplace: If False, lock and return a copy.
+
+    Returns:
+        PlanarDiagram: The locked diagram.
     """
-    diag = freeze(k, inplace=inplace)
-    diag.frozen = "locked"  # used by is_frozen()
-    return diag
+    k = freeze(k, inplace=inplace)
+    k.frozen = "locked"
+    return k
 
-def unfreeze(k: PlanarDiagram | OrientedPlanarDiagram, inplace: bool = True) -> PlanarDiagram:
-    """Unfreeze a planar diagram so it can be modified again.
 
-    Restores original bound methods from the diagram’s class. Useful when a
-    frozen diagram was used as a dict/set key and you want to mutate it again.
+def unfreeze(k: PlanarDiagram | OrientedPlanarDiagram, inplace: bool = True) -> PlanarDiagram | OrientedPlanarDiagram:
+    """Unfreeze a diagram, so that it can be modified again.
 
     Args:
         k: Diagram to unfreeze.
-        inplace: If ``True``, unfreeze ``k`` in place; otherwise operate on a shallow copy.
+        inplace: If False, return an unfrozen copy. This also works for locked diagrams.
 
     Returns:
-        PlanarDiagram: The unfrozen diagram (``k`` or its copy).
+        PlanarDiagram: The unfrozen diagram.
 
-    Examples:
-        >>> from knotpy.classes.planardiagram import PlanarDiagram
-        >>> d = PlanarDiagram()
-        >>> freeze(d)
-        PlanarDiagram(...)  # doctest: +ELLIPSIS
-        >>> unfreeze(d)
-        PlanarDiagram(...)  # doctest: +ELLIPSIS
-        >>> d.is_frozen()
-        False
-        >>> d.add_vertex("x")  # works again
+    Raises:
+        ValueError: If ``inplace`` is True and the diagram is locked.
     """
-    diag = k if inplace else k.copy()
+    if not inplace:
+        return k.copy()
 
-    if not diag.is_frozen():
-        return diag
-
-    if diag.frozen == "locked":
+    if k.is_locked():
         raise ValueError("Cannot unfreeze a locked diagram.")
 
-    diag.frozen = False
+    if k.is_frozen():
+        del k.frozen
+        for name in _MUTATING_METHODS:
+            vars(k).pop(name, None)  # the method of the class is visible again
 
-    # Rebind original instance methods from the class descriptors
-    cls = type(diag)
-    for name in _MUTATING_METHODS:
-        if hasattr(cls, name):  # only restore methods that exist on this class
-            setattr(diag, name, getattr(cls, name).__get__(diag))
-
-    # NOTE: The framing setter remains as defined on the class and will now permit changes again.
-
-    return diag
-
-
-if __name__ == "__main__":
-    pass
+    return k

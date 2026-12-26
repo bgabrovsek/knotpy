@@ -27,7 +27,7 @@ __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
 from knotpy.classes.planardiagram import PlanarDiagram
 from knotpy.classes.node import Vertex
-from knotpy.classes.endpoint import Endpoint, ensure_endpoint
+from knotpy.classes.endpoint import Endpoint
 from knotpy.algorithms.rewire import pull_and_plug_endpoint
 
 
@@ -72,8 +72,8 @@ def contract_arc(
 
     # Normalize endpoints
     keep_like, drop_like = arc_for_contracting
-    keep_ep: Endpoint = ensure_endpoint(k, keep_like)
-    drop_ep: Endpoint = ensure_endpoint(k, drop_like)
+    keep_ep: Endpoint = k.endpoint_from_pair(keep_like)
+    drop_ep: Endpoint = k.endpoint_from_pair(drop_like)
 
     keep_node, keep_pos = keep_ep.node, keep_ep.position
     drop_node, drop_pos = drop_ep.node, drop_ep.position

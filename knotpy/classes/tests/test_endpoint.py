@@ -1,41 +1,25 @@
 import knotpy as kp
+from knotpy.classes.endpoint import Endpoint
 
 
-# TODO: assert
-
-if __name__ == '__main__':
+def test_twin():
     k = kp.knot("3_1")
-    print(k)
-
-    # access crossing information by node name
-    # print("crossing", k.nodes["a"])
-    # print("crossing", k["a"])
-
-    # get opposite endpoint (twin) of an endpoint (by Endpoint instance or pair)
-    ep_instance = k.nodes["a"][0]
-    ep_pair = ("c", 3)
-    print("Twin of", ep_instance, "is", k.twin(ep_instance))
-    print("Twin of", ep_pair, "is", k.twin(ep_pair))
-    print("Twin of", ep_instance, "is", k.nodes[ep_instance.node][ep_instance.position])
-    print("Twin of", ep_instance, "is", k.nodes[ep_instance])
+    ep = k.nodes["a"][0]
+    assert k.twin(ep) == k.nodes[ep.node][ep.position] == k.nodes[ep] == Endpoint("a", 0)
+    assert k.twin(tuple(ep)) == k.twin(ep)
+    assert k.twin(k.twin(ep)) == ep
 
 
-    # get endpoint from the pair
-    print("Endpoint", ep_pair, "is", k.endpoint_from_pair(ep_pair))
-    print("Endpoint", ep_instance, "is", k.endpoint_from_pair(ep_instance))  # also works as an identity for an endpoint
+def test_endpoint_from_pair():
+    k = kp.knot("3_1")
+    assert k.endpoint_from_pair(("c", 3)) == Endpoint("c", 3)
+    ep = k.nodes["a"][0]
+    assert k.endpoint_from_pair(ep) is ep
 
-    # get endpoint from the pair
-    print("Identity of", ep_pair, "is", k.endpoint_from_pair(ep_pair))
-    print("Identity of", ep_instance, "is", k.endpoint_from_pair(ep_instance))  # also works as an identity for an endpoint
 
-    # jump over crossing
-    # print("Jump of", ep_pair, "is", k.jump_over_node(ep_pair))
-    # print("Jump of", ep_instance, "is", k.jump_over_node(ep_pair))  # also works as an identity for an endpoint
-
-    #
-    # k.adjacent()
-    # print("adjacent endpoint", k[e])
-    # print(k.nodes[e])
-    # print("adjacent endpoint", k.endpoints["a"])
-    # print("adjacent endpoint", k.endpoints[e])
-
+def test_iteration_and_attributes():
+    ep = Endpoint("a", 2, color="red")
+    node, position = ep
+    assert (node, position) == ("a", 2)
+    assert "color" in ep and ep["color"] == "red"
+    assert ep["width"] is None and ep.get("width", 1) == 1

@@ -43,7 +43,7 @@ def compare_dicts(
         int: -1 if ``dict1 < dict2``, 0 if they are equal, 1 if ``dict1 > dict2``.
 
     Raises:
-        TypeError: If two values with the same key have different types.
+        TypeError: If two different values with the same key have different types.
     """
     keys = set(dict1) | set(dict2) if include_only_keys is None else set(include_only_keys)
     keys -= set(exclude_keys or ())
@@ -56,18 +56,18 @@ def compare_dicts(
     for key in keys1:
         v1, v2 = dict1[key], dict2[key]
 
+        if v1 is v2 or v1 == v2:
+            continue
+
         if type(v1) is not type(v2):
             raise TypeError(f"Cannot compare mismatched types for key '{key}': {type(v1)} vs {type(v2)}")
 
         if isinstance(v1, dict):
-            if result := compare_dicts(v1, v2):
-                return result
-            continue
+            return compare_dicts(v1, v2)
 
         if isinstance(v1, (set, frozenset)):
             v1, v2 = sorted(v1), sorted(v2)  # the operator < on sets is only a partial order
-        if v1 != v2:
-            return 1 if v1 > v2 else -1
+        return 1 if v1 > v2 else -1
 
     return 0
 

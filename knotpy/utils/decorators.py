@@ -13,6 +13,8 @@ def total_ordering_from_compare(cls: type[T]) -> type[T]:
     """Add the operators ==, !=, <, <=, >, >= to a class with the method ``_compare``.
 
     The integer ``a._compare(b)`` must be negative if a < b, zero if a = b, and positive if a > b.
+    If ``_compare`` raises a TypeError, the objects are not comparable. In this case, == is False and < raises
+    the error. Objects of different types are never equal.
 
     Example::
 
@@ -26,10 +28,15 @@ def total_ordering_from_compare(cls: type[T]) -> type[T]:
     """
 
     def __eq__(self, other):
-        return self._compare(other) == 0
+        if type(self) is not type(other):
+            return NotImplemented
+        try:
+            return self._compare(other) == 0
+        except TypeError:
+            return False
 
     def __ne__(self, other):
-        return self._compare(other) != 0
+        return not self == other
 
     def __lt__(self, other):
         return self._compare(other) < 0
