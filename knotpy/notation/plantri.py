@@ -1,141 +1,90 @@
-# knotpy/notation/plantri.py
+"""Plantri notation of planar graphs, see https://users.cecs.anu.edu.au/~bdm/plantri/.
 
-from __future__ import annotations
-
-"""Plantri planar code notation helpers.
-
-Refs:
-- https://users.cecs.anu.edu.au/~bdm/plantri/
-- https://users.cecs.anu.edu.au/~bdm/plantri/plantri-guide.txt
+Each vertex is given by its neighbors in clockwise order. The notation is alphabetical, e.g.
+``"5 bcde,aedc,abd,acbe,adb"``, or numerical, e.g. ``"1: 1[2 3 4] 2[1 4 3] 3[1 2 4] 4[1 3 2]"``. The number at the
+beginning (number of vertices or index of the graph) is optional.
 """
 
-from string import ascii_letters
 import re
-from typing import Iterable
 
 from knotpy.classes.planardiagram import PlanarDiagram
+from knotpy.notation._planar import planar_twins
+from knotpy.utils.string_utils import abcABC
 
 __all__ = ["from_plantri_notation", "to_plantri_notation"]
 __version__ = "1.0"
-__author__ = "Boštjan Gabrovšek <bostjan.gabrovšek@pef.uni-lj.si>"
+__author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
 
-def to_plantri_notation(g: PlanarDiagram) -> str:
-    """Convert a planar diagram to **plantri** notation (alphabetical form).
+def to_plantri_notation(k: PlanarDiagram) -> str:
+    """Return the alphabetical plantri notation of a graph.
 
-    Plantri’s alphabetical notation lists each node’s neighbors **in CW order**.
-    Our diagrams store endpoints CCW, so we iterate the diagram’s stored order
-    directly and rely on the fact that the notation consumer understands CW.
-    (If your internal storage differs, you may need to reverse per node.)
-
-    The output looks like: ``"5 bcde,aedc,abd,acbe,adb"`` (node count + space + CSV).
-
-    Args:
-        g: Planar diagram to serialize.
-
-    Returns:
-        str: Plantri alphabetical notation.
+    The sorted nodes are renamed to a, b, c, ..., z, A, ..., Z. The types of nodes are not stored, so
+    crossings are read back as vertices.
 
     Raises:
-        ValueError: If the diagram has more than 52 nodes (``a–zA–Z``).
+        ValueError: If there are more than 52 nodes.
 
-    Examples:
-        >>> from knotpy.classes.planardiagram import PlanarDiagram
-        >>> d = PlanarDiagram()
-        >>> d.add_vertices_from(["a", "b", "c"])
-        >>> d.set_arc((("a", 0), ("b", 0)))
-        >>> d.set_arc((("b", 1), ("c", 0)))
-        >>> to_plantri_notation(d).split()[0].isdigit()
-        True
+    Example:
+        >>> k = PlanarDiagram()
+        >>> k.set_arcs_from("a0b0,a1c0,a2d0")
+        >>> to_plantri_notation(k)
+        '4 dcb,a,a,a'
     """
-    if g.number_of_nodes > len(ascii_letters):
-        raise ValueError(f"Number of nodes cannot exceed {len(ascii_letters)} (a–zA–Z).")
+    if len(k) > len(abcABC):
+        raise ValueError(f"Plantri notation is defined for at most {len(abcABC)} nodes.")
 
-    # Map sorted node ids to letters a,b,c,... (mixed types sort may raise; user should keep ids sortable)
-    node_ids = list(sorted(g.nodes))
-    label_map = dict(zip(node_ids, ascii_letters))  # type: ignore[arg-type]
-
-    parts: list[str] = []
-    for v in g.nodes:
-        # neighbors in stored order
-        neighbors = "".join(label_map[ep.node] for ep in g.nodes[v])
-        parts.append(neighbors)
-
-    return f"{g.number_of_nodes} " + ",".join(parts)
+    names = dict(zip(sorted(k.nodes), abcABC))
+    # the endpoints are in CCW order, plantri uses CW order
+    return f"{len(k)} " + ",".join("".join(names[ep.node] for ep in reversed(list(k.nodes[node]))) for node in names)
 
 
 def from_plantri_notation(graph_string: str) -> PlanarDiagram:
-    """Parse a **plantri** notation string into a :class:`PlanarDiagram`.
+    """Return a planar graph from the plantri notation.
 
-    Supports:
-      - **Alphabetical**: ``"5 bcde,aedc,abd,acbe,adb"``
-      - **Numeric**: ``"7: 1[2 3 4 5] 2[1 5 6 3] ..."``
-
-    The plantri order is **CW**; this function reverses each adjacency string
-    to obtain **CCW** before building the diagram.
+    The vertices are named a, b, c, .... If there are parallel edges, the notation does not tell which ends belong
+    together, so they are chosen in a way that the graph is planar.
 
     Args:
-        graph_string: Plantri string (alphabetical or numeric).
-
-    Returns:
-        PlanarDiagram: New diagram with vertices ``'a','b','c',...`` and arcs set.
+        graph_string: Alphabetical or numerical plantri notation with at most 52 vertices.
 
     Raises:
-        ValueError: If vertex count exceeds 52 (``a–zA–Z``) or parsing fails.
+        ValueError: If the notation is not valid.
 
-    Examples:
-        >>> s = "5 bcde,aedc,abd,acbe,adb"
-        >>> d = from_plantri_notation(s)
-        >>> isinstance(d, PlanarDiagram)
-        True
-        >>> d.number_of_nodes == 5
-        True
+    Example:
+        >>> from_plantri_notation("4 dcb,a,a,a")
+        Diagram a → V(b0 c0 d0), b → V(a0), c → V(a1), d → V(a2)
     """
-    s = graph_string.strip()
-    if not s:
-        raise ValueError("Empty plantri string.")
+    text = graph_string.strip()
+    if not text:
+        raise ValueError("Empty plantri notation.")
 
-    # Detect alphabetical vs numeric by presence of letters
-    alphabetical = any(ch.isalpha() for ch in s)
-
-    # Extract adjacency strings per vertex
-    if alphabetical:
-        # e.g. "5 bcde,aedc,abd,acbe,adb" → ["bcde","aedc","abd","acbe","adb"]
-        # We ignore a leading count if present; we only collect pure alpha runs.
-        adj_lists = re.findall(r"\b[a-zA-Z]+\b", s)
+    if "[" in text:
+        neighbors = [[int(i) - 1 for i in re.findall(r"\d+", vertex)] for vertex in re.findall(r"\[([^\]]*)\]", text)]
     else:
-        # Numeric form: find each [...] group and pull its integers
-        groups = re.findall(r"\[([^\]]*)\]", s)
-        ints_per_group = [re.findall(r"\d+", grp) for grp in groups]
-        if len(ints_per_group) >= len(ascii_letters):
-            raise ValueError(f"Plantri notation only up to {len(ascii_letters)} vertices is supported.")
-        # Map 1->'a', 2->'b', ...
-        adj_lists = ["".join(ascii_letters[int(i) - 1] for i in ints) for ints in ints_per_group]
+        text = re.sub(r"^\d+\s*:?\s*", "", text)
+        if re.search(r"[^a-zA-Z,\s]", text):
+            raise ValueError(f"Invalid plantri notation: {graph_string}")
+        vertices = text.split(",") if "," in text else text.split()
+        neighbors = [[abcABC.index(name) for name in vertex.strip()] for vertex in vertices]
 
-    if not adj_lists:
-        raise ValueError("Could not parse plantri adjacency lists.")
+    if len(neighbors) > len(abcABC):
+        raise ValueError(f"Plantri notation is defined for at most {len(abcABC)} vertices.")
 
-    # Build dict: vertex -> neighbors (CW in input → reverse to CCW)
-    if len(adj_lists) > len(ascii_letters):
-        raise ValueError(f"Too many vertices: {len(adj_lists)} > {len(ascii_letters)}.")
-    vertices = ascii_letters[: len(adj_lists)]
-    connections = {v: neigh[::-1] for v, neigh in zip(vertices, adj_lists)}
+    # positions of the vertex v at the vertex u in CCW order
+    positions = {}
+    for u, u_neighbors in enumerate(neighbors):
+        for position, v in enumerate(reversed(u_neighbors)):
+            positions.setdefault((u, v), []).append((abcABC[u], position))
 
-    d = PlanarDiagram()
-    d.add_vertices_from(connections.keys())
+    for u, v in positions:
+        if len(positions[u, v]) != len(positions.get((v, u), ())) or (u == v and len(positions[u, v]) % 2):
+            raise ValueError(f"Invalid plantri notation, the neighbors do not match: {graph_string}")
 
-    # Add arcs (supporting parallel edges by using occurrence indices)
-    for v, neighs in connections.items():
-        for pos, u in enumerate(neighs):
-            # How many times have we seen 'u' before at this vertex?
-            occ = neighs[:pos].count(u)
-            # Pick the matching position on neighbor 'u' where it points back to 'v',
-            # counting from the end because we reversed for CCW.
-            u_pos = [i for i, ch in enumerate(connections[u]) if ch == v][-(occ + 1)]
-            d.set_arc(((v, pos), (u, u_pos)))
+    k = PlanarDiagram()
+    for name, u_neighbors in zip(abcABC, neighbors):
+        k.add_vertex(name, degree=len(u_neighbors))
+    for ep, twin in planar_twins([(positions[u, v], positions[v, u]) for u, v in positions if u <= v]).items():
+        k.set_endpoint(ep, twin)
 
-    return d
-
-
-if __name__ == "__main__":
-    pass
+    return k

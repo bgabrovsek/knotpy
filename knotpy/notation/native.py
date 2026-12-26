@@ -1,172 +1,180 @@
+"""Native KnotPy notation, similar to the EM notation, but it stores all information about the diagram.
+
+A diagram is given by its nodes and (optionally) attributes in square brackets::
+
+    a=V(b0 c0) b=X(a0 c1 c3 c2) c=X(a1 b1 b3 b2) ['name'='my diagram'; a:{'color'='red'}; b0:{'color'=1}]
+
+The node type is ``X`` (crossing), ``V`` (vertex), or ``VX`` (virtual crossing), followed by the adjacent endpoints in
+CCW order. In oriented diagrams, the endpoints end with ``i`` (ingoing) or ``o`` (outgoing), e.g. ``b0i``. The
+attributes are separated by semicolons: first of the diagram, then of the nodes, then of the endpoints.
+
+See also: Ewing, B. & Millett, K. C. in The mathematical heritage of C. F. Gauss, 225-266 (World Scientific, 1991).
 """
-Default (native) KnotPy notation with all diagram information stored. It is similar to EM notation.
-
-Notation example (without attributes):
-
-SpatialGraph
-Crossing a [('b',0),('b',2),('b',1),('v',0)]
-Crossing b [('a',0),('a',2),('a',1),('u',0)]
-Vertex u [('b',3)]
-Vertex v [('a',3)]
-
-Notation example (with attributes):
-
-SpatialGraph {'name':'x1','color':'red'}
-Crossing a [('b',0,{'color':'Orange'}),('b',2,{'color':'Orange'}),('b',1,{'color':'Orange'}),('v',0,{'color':'Orange'})] {'color':'blue'}
-Crossing b [('a',0,{'color':'Orange'}),('a',2,{'color':'Orange'}),('a',1,{'color':'Orange'}),('u',0,{'color':'Orange'})] {'color':'blue'}
-Vertex u [('b',3,{'color':'Orange'})] {}
-Vertex v [('a',3,{'color':'Orange'})] {}
-
-See "Ewing, B. & Millett, K. C. in The mathematical heritage of CF Gauss 225–266 (World Scientific, 1991)".
-"""
-
-__all__ = ["to_knotpy_notation", "from_knotpy_notation"]
-__version__ = "1.0"
-__author__ = "Boštjan Gabrovšek"
 
 import re
 from ast import literal_eval
-# literal_eval = eval  # unsafe, kept for potential legacy reasons
 
-from knotpy.classes.planardiagram import PlanarDiagram, OrientedPlanarDiagram
-from knotpy.classes.node import Vertex, Crossing, Node
-from knotpy.classes.endpoint import OutgoingEndpoint, IngoingEndpoint, Endpoint
+from knotpy.classes.endpoint import Endpoint, IngoingEndpoint, OutgoingEndpoint
+from knotpy.classes.node import Crossing, Node, Vertex, VirtualCrossing
+from knotpy.classes.planardiagram import OrientedPlanarDiagram, PlanarDiagram
+
+__all__ = ["to_knotpy_notation", "from_knotpy_notation"]
+__version__ = "1.0"
+__author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
+
+_NODE_TYPES = {"X": Crossing, "V": Vertex, "VX": VirtualCrossing}
+_NODE_ABBREVIATIONS = {node_type: abbreviation for abbreviation, node_type in _NODE_TYPES.items()}
+
+_ENDPOINT_TYPES = {"": Endpoint, "o": OutgoingEndpoint, "i": IngoingEndpoint}
+_ENDPOINT_SUFFIXES = {endpoint_type: suffix for suffix, endpoint_type in _ENDPOINT_TYPES.items()}
+
+_NODE_PATTERN = re.compile(r"([a-zA-Z]+)=(VX|X|V)\(([^()]*)\)")
+_ENDPOINT_PATTERN = re.compile(r"([a-zA-Z]+)(\d+)([io]?)")
+_TOKEN_PATTERN = re.compile(r"""'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|\w+|.""", re.DOTALL)  # strings, words, characters
 
 
 def _attr_to_str(attr: dict) -> str:
-    """Convert a dictionary of attributes to a string representation."""
-    return ",".join(f"{repr(key)}={repr(value)}" for key, value in attr.items())
+    """Return attributes as a string, e.g. ``'color'='red','width'=2``."""
+    return ",".join(f"{key!r}={value!r}" for key, value in attr.items())
+
+
+def _endpoint_to_str(ep: Endpoint) -> str:
+    """Return an endpoint without attributes, e.g. ``a2`` or ``a2i``."""
+    return f"{ep.node}{ep.position}{_ENDPOINT_SUFFIXES[type(ep)]}"
 
 
 def _node_to_str(node: Node) -> str:
-    """Convert a node to a string representation."""
-    ept = {Endpoint: "", OutgoingEndpoint: "o", IngoingEndpoint: "i"}
-    return " ".join(f"{ep.node}{ep.position}{ept[type(ep)]}" for ep in node)
+    """Return the node type and the adjacent endpoints, e.g. ``V(b0 c1)``."""
+    return f"{_NODE_ABBREVIATIONS[type(node)]}({' '.join(_endpoint_to_str(ep) for ep in node)})"
 
 
 def to_knotpy_notation(k: PlanarDiagram) -> str:
-    """Return KnotPy notation of planar diagram.
+    """Return the native notation of a diagram.
 
-    Args:
-        k: Planar diagram.
+    The values of attributes should be Python literals (numbers, strings, tuples, lists, ...), otherwise the notation
+    cannot be converted back.
 
-    Returns:
-        KnotPy notation string.
+    Raises:
+        ValueError: If a node identifier is not a string of letters a-z, A-Z.
+
+    Example:
+        >>> k = PlanarDiagram(name="Hopf link")
+        >>> k.add_crossings_from("ab")
+        >>> k.set_arcs_from("a0b3,a1b2,a2b1,a3b0")
+        >>> to_knotpy_notation(k)
+        "a=X(b3 b2 b1 b0) b=X(a3 a2 a1 a0) ['name'='Hopf link']"
     """
-    ept = {Endpoint: "", OutgoingEndpoint: "o", IngoingEndpoint: "i"}
-    _node_abbr = {Crossing: "X", Vertex: "V"}
-    compact_notation = all(isinstance(node, str) and len(node) == 1 for node in k.nodes)
+    for node in k.nodes:
+        if not (isinstance(node, str) and node.isascii() and node.isalpha()):
+            raise ValueError(f"The node {node!r} is not a string of letters, relabel the nodes first.")
 
-    if compact_notation:
-        nodes_str = ""
-        for node in sorted(k.nodes):
-            nodes_str += (
-                str(node)
-                + "="
-                + _node_abbr[type(k.nodes[node])]
-                + "("
-                + _node_to_str(k.nodes[node])
-                + ") "
-            )
-        nodes_str = nodes_str[:-1]
+    nodes = sorted(k.nodes)
+    nodes_str = " ".join(f"{node}={_node_to_str(k.nodes[node])}" for node in nodes)
 
-        diagram_attr_str = _attr_to_str(k.attr)
-        node_attr_str = " ".join(
-            f"{node}:{{{_attr_to_str(k.nodes[node].attr)}}}"
-            for node in sorted(k.nodes)
-            if k.nodes[node].attr
-        )
-        endpoint_attr_str = " ".join(
-            f"{ep.node}{ep.position}{ept[type(ep)]}:{{{_attr_to_str(ep.attr)}}}"
-            for ep in sorted(k.endpoints)
-            if ep.attr
-        )
+    attributes = [
+        _attr_to_str(k.attr),
+        " ".join(f"{node}:{{{_attr_to_str(k.nodes[node].attr)}}}" for node in nodes if k.nodes[node].attr),
+        " ".join(f"{_endpoint_to_str(ep)}:{{{_attr_to_str(ep.attr)}}}" for ep in sorted(k.endpoints) if ep.attr),
+    ]
+    while attributes and not attributes[-1]:
+        attributes.pop()
 
-        parts = [diagram_attr_str, node_attr_str, endpoint_attr_str]
-        while parts and not parts[-1]:
-            parts = parts[:-1]
-
-        return f"{nodes_str}" if not parts else f"{nodes_str} [{'; '.join(parts)}]"
-
-    else:
-        NotImplementedError(
-            "Non-compact notation not implemented (vertex names must be single characters)."
-        )
-        return None
+    return f"{nodes_str} [{'; '.join(attributes)}]" if attributes else nodes_str
 
 
-def _parse_attributes_dict(attr_string: str) -> dict:
-    """Parse a string of key=value pairs into a dictionary using regex."""
-    pattern = re.compile(r"'?(\w+)'?\s*=\s*('[^']*'|\d+|\[.*?\]|\{.*?\})")
-    result = {}
-    for key, value in pattern.findall(attr_string):
-        result[key] = literal_eval(value)
-    return result
+def _parse_attributes(text: str) -> list[dict]:
+    """Return the attributes of the diagram, nodes, and endpoints.
 
+    Example:
+        >>> _parse_attributes("'name'='x','framing'=3; a:{'color'=3} b:{'color'=7}")
+        [{'name': 'x', 'framing': 3}, {'a': {'color': 3}, 'b': {'color': 7}}, {}]
+    """
+    parts = [""]  # each part is converted to a Python dictionary
+    depth = 0  # number of open brackets
+    tokens = _TOKEN_PATTERN.findall(text)
+    for i, token in enumerate(tokens):
+        if token in ("(", "[", "{"):
+            depth += 1
+        elif token in (")", "]", "}"):
+            depth -= 1
+            if depth == 0 and len(parts) > 1:
+                token += ","  # after the attributes of a node or endpoint
+        elif token == ";" and depth == 0:
+            parts.append("")
+            continue
+        elif token == "=":
+            token = ":"
+        elif re.fullmatch(r"\w+", token):
+            following = next((t for t in tokens[i + 1 :] if not t.isspace()), "")
+            if following == "=" or (following == ":" and depth == 0):
+                token = repr(token)
+        parts[-1] += token
 
-def _parse_compact(notation: str) -> PlanarDiagram | OrientedPlanarDiagram:
-    """Parse compact KnotPy notation into a PlanarDiagram."""
-    if "→" in notation:
-        notation = notation.replace(" → ", "=").replace("→", "=").replace("),", ")")
-
-    _node_abbr = {"X": Crossing, "V": Vertex}
-    definition_part, *attribute_parts = notation.split("[")
-    attribute_string = "[".join(attribute_parts).rstrip("]") if attribute_parts else ""
-
-    node_pattern = re.compile(r"(\w+)=([VX])\(([^)]+)\)")
-    oriented = "i)" in notation or "o)" in notation
-    k = OrientedPlanarDiagram() if oriented else PlanarDiagram()
-
-
-    for match in node_pattern.finditer(definition_part):
-        node, node_type, endpoints = match.groups()
-        endpoints = endpoints.strip().split()
-        #print(node,_node_abbr[node_type],len(endpoints))
-        k.add_node(node, create_using=_node_abbr[node_type], degree=len(endpoints))
-
-        for pos, ep_str in enumerate(endpoints):
-            if oriented:
-                triple = tuple(
-                    re.match(r"([a-zA-Z]+)(\d+)([io])", ep_str.strip()).groups()
-                )
-                k.set_endpoint(
-                    (node, pos),
-                    (triple[0], int(triple[1])),
-                    create_using=OutgoingEndpoint if triple[2] == "o" else IngoingEndpoint,
-                )
-            else:
-                pair = tuple(re.match(r"([a-zA-Z]+)(\d+)", ep_str.strip()).groups())
-                k.set_endpoint((node, pos), (pair[0], int(pair[1])), create_using=Endpoint)
-
-    attr_split = attribute_string.split(";")
-    if len(attr_split) > 3:
-        raise ValueError("Invalid attribute string format.")
-    attr_split += [""] * (3 - len(attr_split))
-
-    diagram_attr, node_attr, endpoint_attr = attr_split
-    k.attr.update(_parse_attributes_dict(diagram_attr.strip()))
-
-    node_attribute_pattern = re.compile(r"(\w+)\s*:\s*\{([^}]*)\}")
-    for node, attr_str in node_attribute_pattern.findall(node_attr):
-        k.nodes[node].attr.update(_parse_attributes_dict(attr_str.strip()))
-
-    for ep, attr_str in node_attribute_pattern.findall(endpoint_attr):
-        pair = tuple(re.match(r"([a-zA-Z]+)(\d+)", ep).groups())
-        k.endpoint_from_pair((pair[0], int(pair[1]))).attr.update(
-            _parse_attributes_dict(attr_str.strip())
-        )
-
-    return k
+    if len(parts) > 3:
+        raise ValueError(f"Invalid attributes: [{text}]")
+    try:
+        return [literal_eval("{" + part.strip() + "}") for part in parts] + [{}] * (3 - len(parts))
+    except (ValueError, SyntaxError) as error:
+        raise ValueError(f"Invalid attributes: [{text}]") from error
 
 
 def from_knotpy_notation(notation: str) -> PlanarDiagram | OrientedPlanarDiagram:
-    """Convert notation string into a PlanarDiagram."""
-    compact_notation = True
-    if compact_notation:
-        return _parse_compact(notation)
+    """Return a diagram from the native notation.
+
+    The string representation of a diagram, e.g. ``"a → V(b0), b → V(a0)"``, is also accepted. In this case the
+    name, framing, and attributes are ignored. It is not checked if the diagram is planar, see :func:`sanity_check`.
+
+    Raises:
+        ValueError: If the notation is not valid.
+
+    Example:
+        >>> from_knotpy_notation("a=V(b0) b=V(a0) ['name'='arc']")
+        Diagram named arc a → V(b0), b → V(a0)
+    """
+    is_representation = "→" in notation
+    if is_representation:
+        nodes_str, attributes_str = re.sub(r"\s*→\s*", "=", notation), ""
     else:
-        raise NotImplementedError()
+        nodes_str, bracket, attributes_str = notation.partition("[")
+        attributes_str = attributes_str.strip()
+        if bracket:
+            if not attributes_str.endswith("]"):
+                raise ValueError(f"Invalid notation, missing ']': {notation}")
+            attributes_str = attributes_str[:-1]
+        if _NODE_PATTERN.sub("", nodes_str).strip(" ,\t\r\n"):
+            raise ValueError(f"Invalid notation: {notation}")
 
+    nodes = {}
+    for node, abbreviation, endpoints in _NODE_PATTERN.findall(nodes_str):
+        if node in nodes:
+            raise ValueError(f"The node {node} appears twice.")
+        nodes[node] = abbreviation, [_ENDPOINT_PATTERN.fullmatch(s) for s in endpoints.split()]
+        if None in nodes[node][1]:
+            raise ValueError(f"Invalid endpoints of the node {node}: ({endpoints})")
+    if is_representation and len(nodes) != nodes_str.count("="):
+        raise ValueError(f"Cannot parse the nodes of the diagram: {notation}")
 
-if __name__ == "__main__":
-    pass
+    oriented = any(match[3] for _, matches in nodes.values() for match in matches)
+    k = OrientedPlanarDiagram() if oriented else PlanarDiagram()
+
+    for node, (abbreviation, matches) in nodes.items():
+        k.add_node(node, create_using=_NODE_TYPES[abbreviation], degree=len(matches))
+        for position, match in enumerate(matches):
+            adjacent_node, adjacent_position, suffix = match.groups()
+            k.set_endpoint(
+                (node, position), (adjacent_node, int(adjacent_position)), create_using=_ENDPOINT_TYPES[suffix]
+            )
+
+    if attributes_str:
+        diagram_attr, node_attr, endpoint_attr = _parse_attributes(attributes_str)
+        k.attr.update(diagram_attr)
+        endpoints = {_endpoint_to_str(ep): ep for ep in k.endpoints} if endpoint_attr else {}
+        try:
+            for node, attr in node_attr.items():
+                k.nodes[node].attr.update(attr)
+            for ep, attr in endpoint_attr.items():
+                endpoints[ep].attr.update(attr)
+        except KeyError as error:
+            raise ValueError(f"There is no node or endpoint {error} for the attributes.") from error
+
+    return k

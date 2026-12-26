@@ -1,246 +1,171 @@
-# knotpy/notation/pd.py
+"""Planar diagram (PD) notation, see https://katlas.org/wiki/Planar_Diagrams.
 
-from __future__ import annotations
+The arcs are enumerated and each node is given by its arcs in CCW order. Crossings start with an under-arc.
+Supported formats are:
 
-"""Planar Diagram (PD) notation utilities.
+* KnotTheory (Mathematica): ``"PD[X[1,5,2,4],X[3,1,4,6],X[5,3,6,2]]"``, also with ``Xp`` and ``Xn``,
+* KnotInfo: ``"[[1,5,2,4],[3,1,4,6],[5,3,6,2]]"``,
+* Topoly: ``"V[0,1,2];X[0,3,4,1];..."``.
 
-PD notation describes knotted structures as incidence lists.
-Reference: https://katlas.org/wiki/Planar_Diagrams
-
-Supported input styles (auto-detected):
-  - Mathematica:  "Xp[1,9,2,8],Xn[3,10,4,11],X[5,3,6,2],..."
-  - KnotInfo:     "[[1,5,2,4],[3,1,4,6],[5,3,6,2]]"
-  - Topoly:       "V[3,23];X[1,0,3,2];X[0,9,14,13];..."
+In the condensed PD notation, the arcs are letters, e.g. ``"abcd cafb edfa"``.
 """
 
+import re
 from ast import literal_eval
 from collections import defaultdict
+from collections.abc import Hashable, Iterable
 from typing import Any
 
-from knotpy.classes.planardiagram import OrientedPlanarDiagram, PlanarDiagram
-from knotpy.classes.node import Crossing, Vertex
-from knotpy.utils.string_utils import abcABC, multi_replace
+from knotpy.classes.node import Crossing, Node, Vertex, VirtualCrossing
+from knotpy.classes.planardiagram import PlanarDiagram
+from knotpy.utils.string_utils import abcABC
 
 __all__ = ["from_pd_notation", "to_pd_notation", "to_condensed_pd_notation", "from_condensed_pd_notation"]
 __version__ = "1.0"
-__author__ = "Boštjan Gabrovšek <bostjan.gabrovšek@pef.uni-lj.si>"
+__author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
-
-_node_abbreviations = {
+_NODE_TYPES = {
     "X": Crossing,
+    "XP": Crossing,
+    "XN": Crossing,
+    "CROSSING": Crossing,
     "V": Vertex,
+    "VERTEX": Vertex,
+    "VX": VirtualCrossing,
 }
+_NODE_ABBREVIATIONS = {Crossing: "X", Vertex: "V", VirtualCrossing: "VX"}
 
-_node_abbreviations_inv = {val: key for key, val in _node_abbreviations.items()}
-
-
-def from_pd_notation(text: str | list | tuple, node_type: type | Any = str, oriented: bool = False, **attr: Any) -> PlanarDiagram:
-    """Create a planar diagram from PD notation.
-
-    Supports Mathematica, KnotInfo, and Topoly variants. Nodes default to ``'a','b','c',...``
-    if ``node_type is str``; otherwise integers are used in order of appearance.
-
-    Args:
-        text: PD notation string (mixed styles allowed; auto-detected).
-        node_type: Use ``str`` for ``a,b,c,...`` labels (default), or a different marker to keep integers.
-        oriented: Whether to create an oriented diagram (not implemented yet).
-        **attr: Diagram attributes to set (e.g., name, framing).
-
-    Returns:
-        PlanarDiagram: Parsed diagram.
-
-    Raises:
-        NotImplementedError: If ``oriented=True`` (placeholder).
-        ValueError: If the PD string is malformed or arcs are not paired.
-
-    Examples:
-        >>> s = "V[1,2,3], X[2,3,4,5]"
-        >>> d = from_pd_notation(s)
-        >>> isinstance(d, PlanarDiagram)
-        True
-    """
-    if not isinstance(text, str):
-        text = str(text)
-
-    # if oriented:
-    #     raise NotImplementedError("Oriented PD import not implemented yet.")
-
-    s = text.strip()
-    # normalize separators/spacing across styles (relies on multi_replace helper)
-    s = multi_replace(s, ")]", "([", {"] ": "]", ", ": ","}, ";,", ("],", "];"))
-    s = s.upper()
-    s = " ".join(s.split())
-    s = s.replace("PD ", "PD")
-
-    if s.startswith("PD[") and s.endswith("]"):
-        s = s[3:-1]
-
-    # Extract nested list if wrapped like [[...]] or ( ... )
-    if s[:2] in ("[[", "[(", "([", "((") and s[-2:] in ("]]", "])", ")]", "))"):
-        s = s[1:-1]
-
-    # For now disable oriented, keep API-compatible variable present
-    oriented = False
-
-    k: PlanarDiagram = OrientedPlanarDiagram() if oriented else PlanarDiagram()
-    arc_dict: dict[int, list[tuple[Any, int]]] = defaultdict(list)
-
-    for node_idx, subtext in enumerate(s.split(";")):
-        i0, i1 = subtext.find("["), subtext.find("]")
-        if i0 == -1 or i1 == -1:
-            raise ValueError(f"Invalid PD node notation: {subtext!r}")
-
-        # Safer than eval
-        node_arcs = literal_eval(subtext[i0 : i1 + 1])
-        if not isinstance(node_arcs, (list, tuple)):
-            raise ValueError(f"PD node arcs must be a list/tuple: {subtext!r}")
-
-        # Node abbreviation (X/V) inferred if missing by degree
-        node_abbr = subtext[:i0] if 1 <= i0 <= 2 else ("X" if len(node_arcs) == 4 else "V")
-        node_name = abcABC[node_idx] if node_type is str else node_idx
-
-        try:
-            k.add_node(node_for_adding=node_name, create_using=_node_abbreviations[node_abbr], degree=len(node_arcs))
-        except KeyError:
-            raise ValueError(
-                f"Invalid PD node abbreviation {node_abbr!r} at item {node_idx} in PD string."
-            ) from None
-
-        for pos, arc in enumerate(node_arcs):
-            if not isinstance(arc, int):
-                raise ValueError(f"Arc labels must be integers; got {arc!r} in {subtext!r}.")
-            arc_dict[arc].append((node_name, pos))
-
-    # Every arc id must occur exactly twice
-    for arc_id, pair in arc_dict.items():
-        if len(pair) != 2:
-            raise ValueError(f"Invalid PD: arc id {arc_id} occurs {len(pair)} times (expected 2).")
-        k.set_arc(tuple(pair))  # type: ignore[arg-type]
-
-    k.attr.update(attr)
-    return k
+_NODE_PATTERN = re.compile(r"([A-Za-z]*)\s*[\[(]([^\[\]()]*)[\])]")
 
 
-def from_condensed_pd_notation(text: str, node_type: type | Any = str, oriented: bool = False, **attr: Any) -> PlanarDiagram:
-    """Create a planar diagram from condensed PD code (e.g., ``"abc bcde ..."``).
-
-    Each token is a node’s incident arcs in CCW order; 4 letters → ``X`` (crossing),
-    otherwise ``V`` (vertex). Arc labels must be single characters and paired globally.
-
-    Args:
-        text: Condensed PD code as space-separated tokens.
-        node_type: Use ``str`` for ``a,b,c,...`` labels (default), else integers.
-        oriented: Whether to create an oriented diagram (not implemented yet).
-        **attr: Diagram attributes to set.
-
-    Returns:
-        PlanarDiagram: Parsed diagram.
-
-    Raises:
-        NotImplementedError: If ``oriented=True`` (placeholder).
-        ValueError: If token parsing fails.
-    """
-    if oriented:
-        raise NotImplementedError("Oriented condensed PD import not implemented yet.")
-
-    s = text.strip()
-    if not s:
-        raise ValueError("Empty condensed PD string.")
+def _diagram_from_arcs(nodes: Iterable[tuple[type[Node] | None, Iterable[Hashable]]], node_type: Any) -> PlanarDiagram:
+    """Return a diagram from pairs (type, arcs). If the type is None, nodes of degree 4 are crossings."""
+    from knotpy.algorithms.naming import number_to_alpha  # avoids a circular import
 
     k = PlanarDiagram()
-    arc_dict: dict[str, list[tuple[Any, int]]] = defaultdict(list)
+    endpoints = defaultdict(list)  # endpoints of each arc
+    for index, (create_using, arcs) in enumerate(nodes):
+        node = number_to_alpha(index) if node_type is str else index
+        k.add_node(node, create_using or (Crossing if len(arcs) == 4 else Vertex), degree=len(arcs))
+        for position, arc in enumerate(arcs):
+            endpoints[arc].append((node, position))
 
-    for node_idx, token in enumerate(s.split()):
-        node_arcs = list(token)
-        node_abbr = "X" if len(node_arcs) == 4 else "V"
-        node_name = abcABC[node_idx] if node_type is str else node_idx
-
-        k.add_node(node_for_adding=node_name, create_using=_node_abbreviations[node_abbr], degree=len(node_arcs))
-
-        for pos, arc in enumerate(node_arcs):
-            arc_dict[arc].append((node_name, pos))
-
-    for pair in arc_dict.values():
+    for arc, pair in endpoints.items():
         if len(pair) != 2:
-            raise ValueError("Invalid condensed PD: every arc must appear exactly twice.")
-        k.set_arc(tuple(pair))  # type: ignore[arg-type]
+            raise ValueError(f"Invalid PD notation: the arc {arc} appears {len(pair)} times (expected 2).")
+        k.set_arc(pair)
 
+    return k
+
+
+def from_pd_notation(
+    text: str | list | tuple, node_type: type = str, oriented: bool = False, **attr: Any
+) -> PlanarDiagram:
+    """Return a diagram from the PD notation.
+
+    If the type of a node is not given, a node of degree 4 is a crossing, otherwise it is a vertex.
+
+    Args:
+        text: PD notation, a string or a list of lists.
+        node_type: If ``str``, the nodes are named a, b, c, ..., otherwise 0, 1, 2, ...
+        oriented: Not implemented.
+        **attr: Diagram attributes (e.g., name, framing).
+
+    Raises:
+        ValueError: If the notation is not valid.
+        NotImplementedError: If ``oriented`` is True.
+
+    Example:
+        >>> from_pd_notation("V[1,2,3],V[3,2,1]", name="theta")
+        Diagram named theta a → V(b2 b1 b0), b → V(a2 a1 a0)
+    """
+    if oriented:
+        raise NotImplementedError("Oriented PD notation is not implemented, use orient() on the unoriented diagram.")
+
+    text = str(text).strip()
+    if text.upper().startswith("PD"):
+        text = text[2:].strip()
+
+    nodes = []
+    if text not in ("", "[]", "()"):
+        # only brackets and separators should remain without the nodes
+        if re.search(r"[^\[\](),;\s]", _NODE_PATTERN.sub("", text)):
+            raise ValueError(f"Invalid PD notation: {text}")
+
+        for name, arcs in _NODE_PATTERN.findall(text):
+            if name and name.upper() not in _NODE_TYPES:
+                raise ValueError(f"Invalid PD notation, unknown node type {name!r}.")
+            try:
+                arcs = literal_eval(f"[{arcs}]")
+            except (ValueError, SyntaxError) as error:
+                raise ValueError(f"Invalid PD notation: {name}[{arcs}]") from error
+            if not all(type(arc) is int for arc in arcs):
+                raise ValueError(f"Invalid PD notation, the arcs must be integers: {arcs}")
+            nodes.append((_NODE_TYPES[name.upper()] if name else None, arcs))
+
+    k = _diagram_from_arcs(nodes, node_type)
     k.attr.update(attr)
     return k
+
+
+def from_condensed_pd_notation(
+    text: str, node_type: type = str, oriented: bool = False, **attr: Any
+) -> PlanarDiagram:
+    """Return a diagram from the condensed PD notation, e.g. ``"abcd cafb edfa"``.
+
+    Nodes of degree 4 are crossings, other nodes are vertices. For the arguments, see :func:`from_pd_notation`.
+
+    Example:
+        >>> from_condensed_pd_notation("abc cba")
+        Diagram a → V(b2 b1 b0), b → V(a2 a1 a0)
+    """
+    if oriented:
+        raise NotImplementedError("Oriented PD notation is not implemented, use orient() on the unoriented diagram.")
+
+    k = _diagram_from_arcs([(None, node) for node in text.split()], node_type)
+    k.attr.update(attr)
+    return k
+
+
+def _arcs_of_nodes(k: PlanarDiagram) -> dict[Hashable, list[int]]:
+    """Return the enumerated arcs (0, 1, 2, ...) of each node in CCW order."""
+    arc_numbers = {ep: number for number, arc in enumerate(k.arcs) for ep in arc}
+    return {node: [arc_numbers[ep] for ep in k.nodes[node]] for node in k.nodes}
 
 
 def to_pd_notation(k: PlanarDiagram) -> str:
-    """Serialize a planar diagram to PD notation.
+    """Return the PD notation of a diagram. The attributes and orientation are not stored.
 
-    Output uses abbreviations inferred by node type:
-    ``X[...,...,...,...]`` for crossings and ``V[...]`` for vertices. Arc ids are
-    assigned by enumerating unique arcs as they appear.
-
-    Args:
-        k: Diagram to serialize.
-
-    Returns:
-        str: PD notation string.
-
-    Examples:
-        >>> from knotpy.classes.planardiagram import PlanarDiagram
-        >>> d = PlanarDiagram()
-        >>> d.add_vertices_from(["a","b"])
-        >>> d.set_arc((("a",0),("b",0)))
-        >>> out = to_pd_notation(d)
-        >>> out.startswith("V[") or out.startswith("X[")
-        True
+    Example:
+        >>> k = PlanarDiagram()
+        >>> k.set_arcs_from("a0b0,b1c0")
+        >>> to_pd_notation(k)
+        'V[0],V[0,1],V[1]'
     """
-    # Map endpoints to arc numbers (0..m-1)
-    endpoint_to_arc: dict[Any, int] = {}
-    for arc_number, (ep0, ep1) in enumerate(k.arcs):
-        endpoint_to_arc[ep0] = arc_number
-        endpoint_to_arc[ep1] = arc_number
-
-    parts: list[str] = []
-    for node in k.nodes:
-        node_type_abbr = _node_abbreviations_inv[type(k.nodes[node])]
-        plist = ",".join(str(endpoint_to_arc[ep]) for ep in k.nodes[node])
-        parts.append(f"{node_type_abbr}[{plist}]")
-
-    return ",".join(parts)
+    return ",".join(
+        f"{_NODE_ABBREVIATIONS[type(k.nodes[node])]}[{','.join(map(str, arcs))}]"
+        for node, arcs in _arcs_of_nodes(k).items()
+    )
 
 
 def to_condensed_pd_notation(k: PlanarDiagram) -> str:
-    """Serialize a planar diagram to condensed PD notation.
-
-    Constraints:
-      - At most 50 arcs (since we label arcs with single letters).
-      - Diagram must contain only vertices and crossings.
-      - No vertex may have degree 4 (ambiguity with crossings).
-
-    Args:
-        k: Diagram to serialize.
-
-    Returns:
-        str: Space-separated tokens of arc letters per node (CCW).
+    """Return the condensed PD notation of a diagram.
 
     Raises:
-        ValueError: If constraints are violated.
+        ValueError: If there are more than 52 arcs, or if the nodes cannot be read back, i.e. if there are virtual
+            crossings, vertices of degree 4, or isolated vertices.
+
+    Example:
+        >>> k = PlanarDiagram()
+        >>> k.set_arcs_from("a0b0,b1c0")
+        >>> to_condensed_pd_notation(k)
+        'a ab b'
     """
-    arcs_list = list(k.arcs)
-    if len(arcs_list) > 50:
-        raise ValueError("Too many arcs for condensed PD notation (max 50).")
+    if len(k.arcs) > len(abcABC):
+        raise ValueError(f"Condensed PD notation is defined for at most {len(abcABC)} arcs.")
+    if k.virtual_crossings:
+        raise ValueError("Condensed PD notation is not defined for virtual crossings.")
+    if any(k.degree(node) in (0, 4) for node in k.vertices):
+        raise ValueError("Condensed PD notation is not defined for vertices of degree 0 or 4.")
 
-    if len(k.vertices) + len(k.crossings) != len(k.nodes):
-        raise ValueError("Condensed PD requires only vertices and crossings.")
-
-    if any(k.degree(node) == 4 for node in k.vertices):
-        raise ValueError("Condensed PD requires that no vertex has degree 4.")
-
-    # Assign letters to arcs
-    endpoint_to_letter: dict[Any, str] = {}
-    for idx, (ep0, ep1) in enumerate(arcs_list):
-        endpoint_to_letter[ep0] = abcABC[idx]
-        endpoint_to_letter[ep1] = abcABC[idx]
-
-    return " ".join("".join(endpoint_to_letter[ep] for ep in k.nodes[node]) for node in k.nodes)
-
-
-if __name__ == "__main__":
-    pass
+    return " ".join("".join(abcABC[arc] for arc in arcs) for arcs in _arcs_of_nodes(k).values())
