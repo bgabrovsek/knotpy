@@ -71,7 +71,7 @@ def from_em_notation(
     for node, eps in adjacent_endpoints.items():
         k.add_node(node, create_using=Crossing if len(eps) == 4 else Vertex, degree=len(eps))
         for position, ep in enumerate(eps):
-            if ep not in endpoints or adjacent_endpoints[ep[0]][ep[1]] != (node, position):
+            if ep == (node, position) or ep not in endpoints or adjacent_endpoints[ep[0]][ep[1]] != (node, position):
                 raise ValueError(f"Invalid EM notation, {ep} and {(node, position)} are not twins.")
             k.set_endpoint((node, position), ep)
 

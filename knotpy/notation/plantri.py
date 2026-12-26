@@ -3,6 +3,9 @@
 Each vertex is given by its neighbors in clockwise order. The notation is alphabetical, e.g.
 ``"5 bcde,aedc,abd,acbe,adb"``, or numerical, e.g. ``"1: 1[2 3 4] 2[1 4 3] 3[1 2 4] 4[1 3 2]"``. The number at the
 beginning (number of vertices or index of the graph) is optional.
+
+Parallel edges are distinguished by the convention of plantri: for each vertex v except the first, if w is the smallest
+neighbor of v, then the first w in the list of v and the first v in the list of w are the same edge.
 """
 
 import re
@@ -14,6 +17,16 @@ from knotpy.utils.string_utils import abcABC
 __all__ = ["from_plantri_notation", "to_plantri_notation"]
 __version__ = "1.0"
 __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
+
+
+def _smallest_neighbors(neighbors: list[list[int]]) -> list[tuple[int, int]]:
+    """Return pairs (v, w), where w is the smallest neighbor of the vertex v > 0. Loops are ignored.
+
+    The pair of w is before the pair of v, except if v is also the smallest neighbor of w.
+    """
+    smallest = [min((w for w in adjacent if w != v), default=v) for v, adjacent in enumerate(neighbors)]
+    pairs = [(v, w) for v, w in enumerate(smallest) if v != w and v > 0]
+    return sorted(pairs, key=lambda pair: (min(pair), pair[0]))
 
 
 def to_plantri_notation(k: PlanarDiagram) -> str:
@@ -34,16 +47,28 @@ def to_plantri_notation(k: PlanarDiagram) -> str:
     if len(k) > len(abcABC):
         raise ValueError(f"Plantri notation is defined for at most {len(abcABC)} nodes.")
 
-    names = dict(zip(sorted(k.nodes), abcABC))
-    # the endpoints are in CCW order, plantri uses CW order
-    return f"{len(k)} " + ",".join("".join(names[ep.node] for ep in reversed(list(k.nodes[node]))) for node in names)
+    nodes = sorted(k.nodes)
+    index = {node: i for i, node in enumerate(nodes)}
+    # endpoints at each node in CW order
+    endpoints = [[(node, position) for position in reversed(range(k.degree(node)))] for node in nodes]
+
+    for v, w in _smallest_neighbors([[index[ep.node] for ep in k.nodes[node]] for node in nodes]):
+        # rotate the list of v if the first w at v and the first v at w are not the same edge
+        first = next(ep for ep in endpoints[v] if k.twin(ep).node == nodes[w])
+        twin = tuple(next(k.twin(ep) for ep in endpoints[w] if k.twin(ep).node == nodes[v]))
+        if first != twin:
+            i = endpoints[v].index(twin)
+            endpoints[v] = endpoints[v][i:] + endpoints[v][:i]
+
+    names = dict(zip(nodes, abcABC))
+    return f"{len(k)} " + ",".join("".join(names[k.twin(ep).node] for ep in eps) for eps in endpoints)
 
 
 def from_plantri_notation(graph_string: str) -> PlanarDiagram:
     """Return a planar graph from the plantri notation.
 
-    The vertices are named a, b, c, .... If there are parallel edges, the notation does not tell which ends belong
-    together, so they are chosen in a way that the graph is planar.
+    The vertices are named a, b, c, .... If parallel edges do not follow the convention of plantri, they are chosen in a
+    way that the graph is planar.
 
     Args:
         graph_string: Alphabetical or numerical plantri notation with at most 52 vertices.
@@ -84,7 +109,10 @@ def from_plantri_notation(graph_string: str) -> PlanarDiagram:
     k = PlanarDiagram()
     for name, u_neighbors in zip(abcABC, neighbors):
         k.add_vertex(name, degree=len(u_neighbors))
-    for ep, twin in planar_twins([(positions[u, v], positions[v, u]) for u, v in positions if u <= v]).items():
+    parallel_edges = [(positions[u, v], positions[v, u]) for u, v in positions if u <= v]
+    # the first neighbors in the lists are the last ones in CCW order
+    first_edges = {positions[v, w][-1]: positions[w, v][-1] for v, w in _smallest_neighbors(neighbors)}
+    for ep, twin in planar_twins(parallel_edges, first_edges).items():
         k.set_endpoint(ep, twin)
 
     return k

@@ -11,8 +11,12 @@ attributes are separated by semicolons: first of the diagram, then of the nodes,
 See also: Ewing, B. & Millett, K. C. in The mathematical heritage of C. F. Gauss, 225-266 (World Scientific, 1991).
 """
 
+import ast
+import operator
 import re
-from ast import literal_eval
+from typing import Any
+
+import sympy as sp
 
 from knotpy.classes.endpoint import Endpoint, IngoingEndpoint, OutgoingEndpoint
 from knotpy.classes.node import Crossing, Node, Vertex, VirtualCrossing
@@ -30,6 +34,16 @@ _ENDPOINT_SUFFIXES = {endpoint_type: suffix for suffix, endpoint_type in _ENDPOI
 
 _NODE_PATTERN = re.compile(r"([a-zA-Z]+)=(VX|X|V)\(([^()]*)\)")
 _ENDPOINT_PATTERN = re.compile(r"([a-zA-Z]+)(\d+)([io]?)")
+_OPERATORS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.Pow: operator.pow,
+    ast.UAdd: operator.pos,
+    ast.USub: operator.neg,
+}
+
 _TOKEN_PATTERN = re.compile(r"""'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|\w+|.""", re.DOTALL)  # strings, words, characters
 
 
@@ -51,11 +65,11 @@ def _node_to_str(node: Node) -> str:
 def to_knotpy_notation(k: PlanarDiagram) -> str:
     """Return the native notation of a diagram.
 
-    The values of attributes should be Python literals (numbers, strings, tuples, lists, ...), otherwise the notation
-    cannot be converted back.
+    The values of attributes should be Python literals (numbers, strings, tuples, lists, ...) or SymPy expressions with
+    arithmetic operations, otherwise the notation cannot be converted back.
 
     Raises:
-        ValueError: If a node identifier is not a string of letters a-z, A-Z.
+        ValueError: If a node identifier is not a string of letters a-z, A-Z, or if an endpoint is not set.
 
     Example:
         >>> k = PlanarDiagram(name="Hopf link")
@@ -67,6 +81,8 @@ def to_knotpy_notation(k: PlanarDiagram) -> str:
     for node in k.nodes:
         if not (isinstance(node, str) and node.isascii() and node.isalpha()):
             raise ValueError(f"The node {node!r} is not a string of letters, relabel the nodes first.")
+        if None in list(k.nodes[node]):
+            raise ValueError(f"An endpoint of the node {node} is not set.")
 
     nodes = sorted(k.nodes)
     nodes_str = " ".join(f"{node}={_node_to_str(k.nodes[node])}" for node in nodes)
@@ -80,6 +96,41 @@ def to_knotpy_notation(k: PlanarDiagram) -> str:
         attributes.pop()
 
     return f"{nodes_str} [{'; '.join(attributes)}]" if attributes else nodes_str
+
+
+def _evaluate(expression: ast.expr) -> Any:
+    """Return the value of a Python literal or a SymPy expression, e.g. ``t**2 - 1/t``, ``sqrt(t)``, or ``inf``.
+
+    Names are converted to symbols, other code is not evaluated.
+    """
+    try:
+        return ast.literal_eval(expression)
+    except ValueError:
+        pass
+
+    match expression:
+        case ast.Name(id=("inf" | "nan") as name):
+            return float(name)
+        case ast.Name(id=name):
+            return sp.Symbol(name)
+        case ast.UnaryOp(op=op, operand=operand) if type(op) in _OPERATORS:
+            return _OPERATORS[type(op)](_evaluate(operand))
+        case ast.BinOp(left=left, op=op, right=right) if type(op) in _OPERATORS:
+            left, right = (sp.sympify(_evaluate(side), strict=True) for side in (left, right))
+            return _OPERATORS[type(op)](left, right)
+        case ast.Call(func=ast.Name(id="sqrt"), args=[argument], keywords=[]):
+            return sp.sqrt(sp.sympify(_evaluate(argument), strict=True))
+        case ast.Call(func=ast.Name(id="frozenset"), args=arguments, keywords=[]):
+            return frozenset(*map(_evaluate, arguments))
+        case ast.Tuple(elts=elements):
+            return tuple(map(_evaluate, elements))
+        case ast.List(elts=elements):
+            return list(map(_evaluate, elements))
+        case ast.Set(elts=elements):
+            return set(map(_evaluate, elements))
+        case ast.Dict(keys=keys, values=values):
+            return dict(zip(map(_evaluate, keys), map(_evaluate, values)))
+    raise ValueError(f"Cannot evaluate {ast.unparse(expression)}")
 
 
 def _parse_attributes(text: str) -> list[dict]:
@@ -113,8 +164,9 @@ def _parse_attributes(text: str) -> list[dict]:
     if len(parts) > 3:
         raise ValueError(f"Invalid attributes: [{text}]")
     try:
-        return [literal_eval("{" + part.strip() + "}") for part in parts] + [{}] * (3 - len(parts))
-    except (ValueError, SyntaxError) as error:
+        attributes = [_evaluate(ast.parse("{" + part.strip() + "}", mode="eval").body) for part in parts]
+        return attributes + [{}] * (3 - len(parts))
+    except (ValueError, SyntaxError, TypeError) as error:
         raise ValueError(f"Invalid attributes: [{text}]") from error
 
 
@@ -131,7 +183,7 @@ def from_knotpy_notation(notation: str) -> PlanarDiagram | OrientedPlanarDiagram
         >>> from_knotpy_notation("a=V(b0) b=V(a0) ['name'='arc']")
         Diagram named arc a → V(b0), b → V(a0)
     """
-    is_representation = "→" in notation
+    is_representation = "→" in notation and not re.match(r"\s*([a-zA-Z]+\s*=|\[)", notation)
     if is_representation:
         nodes_str, attributes_str = re.sub(r"\s*→\s*", "=", notation), ""
     else:
