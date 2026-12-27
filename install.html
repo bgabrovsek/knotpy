@@ -153,6 +153,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="notation.html">
+    Notation
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="reference/index.html">
     Reference
   </a>
@@ -275,6 +282,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="notation.html">
+    Notation
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="reference/index.html">
     Reference
   </a>
@@ -385,41 +399,34 @@
                   
   <section id="install">
 <h1>Install<a class="headerlink" href="#install" title="Link to this heading">#</a></h1>
-<p>The <code class="docutils literal notranslate"><span class="pre">knotpy</span></code> package requires Python 3.12 or newer installed on your
-system.</p>
-<p>Before proceeding, ensure you have the most recent version of pip (the
-Python package manager) installed. If not, please consult the <a class="reference external" href="https://pip.pypa.io/en/stable/">Pip
-documentation</a> for instructions on
-installing pip before proceeding further.</p>
-<section id="install-the-released-version">
-<h2>Install the released version<a class="headerlink" href="#install-the-released-version" title="Link to this heading">#</a></h2>
-<p>To install the current release of <code class="docutils literal notranslate"><span class="pre">knotpy</span></code> with pip, execute the
-following command:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>knotpy
+<p>KnotPy requires Python 3.10 or newer and <a class="reference external" href="https://pip.pypa.io/en/stable/">pip</a>.</p>
+<section id="install-the-latest-version">
+<h2>Install the latest version<a class="headerlink" href="#install-the-latest-version" title="Link to this heading">#</a></h2>
+<p>With <a class="reference external" href="https://git-scm.com/">Git</a> installed on your system, run:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>git+https://github.com/bgabrovsek/knotpy.git
 </pre></div>
 </div>
+<p>This also installs the packages that KnotPy needs: <code class="docutils literal notranslate"><span class="pre">sympy</span></code>, <code class="docutils literal notranslate"><span class="pre">matplotlib</span></code>, <code class="docutils literal notranslate"><span class="pre">numpy</span></code>, and <code class="docutils literal notranslate"><span class="pre">tqdm</span></code>. The package
+<code class="docutils literal notranslate"><span class="pre">scipy</span></code> is needed only for smooth drawings of tangles (<code class="docutils literal notranslate"><span class="pre">draw_smooth</span></code>).</p>
 </section>
 <section id="install-the-development-version">
 <h2>Install the development version<a class="headerlink" href="#install-the-development-version" title="Link to this heading">#</a></h2>
-<p>First, make sure that <a class="reference external" href="https://git-scm.com/">Git</a> is installed on
-your system. Then run:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/bgabrovsek/knotpy.git
 <span class="nb">cd</span><span class="w"> </span>knotpy
-pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.<span class="o">[</span>dev<span class="o">]</span>
+pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span>
 </pre></div>
 </div>
-<p>Then, if you want to update the <code class="docutils literal notranslate"><span class="pre">knotpy</span></code> package, pull the latest
-changes from the git repository by run the following command in the
-project directory.</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">pull</span>
+<p>To update KnotPy, run the following command in the project directory:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>pull
 </pre></div>
 </div>
 </section>
 <section id="testing">
 <h2>Testing<a class="headerlink" href="#testing" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">knotpy</span></code> package uses the Python <code class="docutils literal notranslate"><span class="pre">pytest</span></code> testing package. To learn
-more, read the pytest documentation at their
-<a class="reference external" href="https://pytest.org">homepage</a>.</p>
+<p>The tests use <a class="reference external" href="https://pytest.org">pytest</a>. To run them, use the following command in the project directory:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pytest
+</pre></div>
+</div>
 </section>
 </section>
 
@@ -446,7 +453,7 @@ more, read the pytest documentation at their
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#install-the-released-version">Install the released version</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#install-the-latest-version">Install the latest version</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#install-the-development-version">Install the development version</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#testing">Testing</a></li>
 </ul>

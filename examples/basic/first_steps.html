@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>&lt;no title&gt; &#8212; KnotPy  documentation</title>
+    <title>First steps &#8212; KnotPy  documentation</title>
   
   
   
@@ -153,6 +153,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../notation.html">
+    Notation
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../reference/index.html">
     Reference
   </a>
@@ -230,10 +237,6 @@
   
 
   
-    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
-      <span class="fa-solid fa-outdent"></span>
-    </button>
-  
 </div>
 
     </header>
@@ -245,7 +248,7 @@
       
       
       <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
-      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
         
 
   
@@ -270,6 +273,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../tutorial/index.html">
     Tutorial
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../notation.html">
+    Notation
   </a>
 </li>
 
@@ -331,24 +341,6 @@
     
   </div>
   
-    <div class="sidebar-primary-items__start sidebar-primary__section">
-        <div class="sidebar-primary-item">
-
-<nav class="bd-docs-nav bd-links"
-     aria-label="Section Navigation">
-  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><ul class="nav bd-sidenav">
-<li class="toctree-l1 has-children"><a class="reference internal" href="index.html">Basic</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="simple">
-</ul>
-</details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../notation/index.html">Notation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="simple">
-</ul>
-</details></li>
-</ul>
-</div>
-</nav></div>
-    </div>
-  
   
   <div class="sidebar-primary-items__end sidebar-primary__section">
       <div class="sidebar-primary-item">
@@ -390,7 +382,7 @@
     
     <li class="breadcrumb-item"><a href="index.html" class="nav-link">Basic</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">&lt;no title&gt;</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">First steps</span></li>
   </ul>
 </nav>
 </div>
@@ -407,12 +399,14 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <div class="cell docutils container">
+  <section id="first-steps">
+<h1>First steps<a class="headerlink" href="#first-steps" title="Link to this heading">#</a></h1>
+<div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>import knotpy as kp
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">knotpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">kp</span>
 
-k = kp.knot("3_1")
-k
+<span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"3_1"</span><span class="p">)</span>
+<span class="n">k</span>
 </pre></div>
 </div>
 </div>
@@ -424,47 +418,48 @@ k
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>kp.draw(k)
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../../_images/796d19af6a3794c39f3626ea78b29c6b9385c3aa67b28194792978bb2254c74a.png" src="../../_images/796d19af6a3794c39f3626ea78b29c6b9385c3aa67b28194792978bb2254c74a.png" />
+<img alt="../../_images/5108535812ad6861773b4851b616f8885949320ef14e9aa458b07de7edfd63db.png" src="../../_images/5108535812ad6861773b4851b616f8885949320ef14e9aa458b07de7edfd63db.png" />
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k=kp.knot("+3_1")
-k
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"+3_1"</span><span class="p">)</span>
+<span class="n">k</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Diagram named +3_1 a → X(b3o c0i c3i b0o), b → X(a3i c2o c1o a0i), c → X(a1o b2i b1i a2o)
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Oriented diagram named +3_1 a → X(b3o c0i c3i b0o), b → X(a3i c2o c1o a0i), c → X(a1o b2i b1i a2o)
 </pre></div>
 </div>
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>kp.draw(k)
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../../_images/081037c266a836280757234adc4d12376e89158bb2d9fa4f95dbf276f2ab08f0.png" src="../../_images/081037c266a836280757234adc4d12376e89158bb2d9fa4f95dbf276f2ab08f0.png" />
+<img alt="../../_images/f44c4cb7ff1adcc7ee1643892d35e64647baadc12b53d539985166f2697b976d.png" src="../../_images/f44c4cb7ff1adcc7ee1643892d35e64647baadc12b53d539985166f2697b976d.png" />
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>kp.draw(k, label_nodes=True, label_endpoints=True)
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">label_nodes</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">label_endpoints</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../../_images/5e7a29c9f0fc88f503bd3d8e470c5ea2e4613ba0cc635cd27ce7f6a06b273f46.png" src="../../_images/5e7a29c9f0fc88f503bd3d8e470c5ea2e4613ba0cc635cd27ce7f6a06b273f46.png" />
+<img alt="../../_images/c7aa248df01924b0c7a91da1063dde743db100169763c6d0e09f90537ea7533d.png" src="../../_images/c7aa248df01924b0c7a91da1063dde743db100169763c6d0e09f90537ea7533d.png" />
 </div>
 </div>
+</section>
 
 
                 </article>
@@ -476,24 +471,6 @@ k
             </div>
             
             
-              
-                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
-                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
-
-
-  <div class="sidebar-secondary-item">
-<div
-    id="pst-page-navigation-heading-2"
-    class="page-toc tocsection onthispage">
-    <i class="fa-solid fa-list"></i> On this page
-  </div>
-  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
-    <ul class="simple pst-show_toc_level nav section-nav flex-column">
-</ul>
-
-  </nav></div>
-
-</div></div>
               
             
           </div>

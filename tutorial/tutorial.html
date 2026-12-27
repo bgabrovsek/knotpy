@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Tutorial (test) &#8212; KnotPy  documentation</title>
+    <title>Tutorial &#8212; KnotPy  documentation</title>
   
   
   
@@ -46,7 +46,7 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Reference" href="../reference/index.html" />
+    <link rel="next" title="Notation" href="../notation.html" />
     <link rel="prev" title="Tutorial" href="index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -154,6 +154,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../notation.html">
+    Notation
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../reference/index.html">
     Reference
   </a>
@@ -246,7 +253,7 @@
       
       
       <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
-      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
         
 
   
@@ -271,6 +278,13 @@
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="index.html">
     Tutorial
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../notation.html">
+    Notation
   </a>
 </li>
 
@@ -332,19 +346,6 @@
     
   </div>
   
-    <div class="sidebar-primary-items__start sidebar-primary__section">
-        <div class="sidebar-primary-item">
-
-<nav class="bd-docs-nav bd-links"
-     aria-label="Section Navigation">
-  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
-<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Tutorial (test)</a></li>
-</ul>
-</div>
-</nav></div>
-    </div>
-  
   
   <div class="sidebar-primary-items__end sidebar-primary__section">
       <div class="sidebar-primary-item">
@@ -383,7 +384,7 @@
     
     <li class="breadcrumb-item"><a href="index.html" class="nav-link">Tutorial</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Tutorial (test)</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Tutorial</span></li>
   </ul>
 </nav>
 </div>
@@ -400,39 +401,28 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="tutorial-test">
-<h1>Tutorial (test)<a class="headerlink" href="#tutorial-test" title="Link to this heading">#</a></h1>
-<p>Step-by-step tutorial introducing KnotPy, from installation to constructing knots, links, and computing invariants.</p>
+  <section id="tutorial">
+<h1>Tutorial<a class="headerlink" href="#tutorial" title="Link to this heading">#</a></h1>
+<p>Create knots, links, and spatial graphs, draw them, and compute their invariants.</p>
 <section id="your-first-knot">
 <h2>Your first knot<a class="headerlink" href="#your-first-knot" title="Link to this heading">#</a></h2>
 <p>Create the (unoriented) trefoil knot and draw it.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>import knotpy as kp
-k = kp.knot("3_1")
-kp.draw(k)
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">knotpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">kp</span>
+
+<span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"3_1"</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/a24ef0211e64396a893f7f67da69bb2b1e6a1017e4e6294ef72fefae426da6f9.png" src="../_images/a24ef0211e64396a893f7f67da69bb2b1e6a1017e4e6294ef72fefae426da6f9.png" />
+<img alt="../_images/5108535812ad6861773b4851b616f8885949320ef14e9aa458b07de7edfd63db.png" src="../_images/5108535812ad6861773b4851b616f8885949320ef14e9aa458b07de7edfd63db.png" />
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k.name
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'3_1'
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>kp.identify(k)
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span><span class="o">.</span><span class="n">name</span>
 </pre></div>
 </div>
 </div>
@@ -444,7 +434,7 @@ kp.draw(k)
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>kp.jones(k)
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">jones</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -453,10 +443,11 @@ kp.draw(k)
 \[\displaystyle - t^{4} + t^{3} + t\]</div>
 </div>
 </div>
+<p>Find a knot in the table from its diagram.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("trefoil")
-kp.identify(k)
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"trefoil"</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -466,127 +457,10 @@ kp.identify(k)
 </div>
 </div>
 </div>
+<p>Names of oriented knots start with <code class="docutils literal notranslate"><span class="pre">+</span></code> or <code class="docutils literal notranslate"><span class="pre">-</span></code>, and names of mirror images end with <code class="docutils literal notranslate"><span class="pre">*</span></code>.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("+3_1")
-kp.identify(k)
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'+3_1'
-</pre></div>
-</div>
-</div>
-</div>
-</section>
-<section id="input-output">
-<h2>Input/Output<a class="headerlink" href="#input-output" title="Link to this heading">#</a></h2>
-<section id="pd-code">
-<h3>PD code<a class="headerlink" href="#pd-code" title="Link to this heading">#</a></h3>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation("X(4,2,5,1),X(8,6,1,5),X(6,3,7,4),X(2,7,3,8)")
-kp.identify(k)
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'4_1'
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation("PD[X[4, 2, 5, 1], X[8, 6, 1, 5], X[6, 3, 7, 4], X[2, 7, 3, 8]]")
-kp.identify(k)
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'4_1'
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation([[4,2,5,1],[8,6,1,5],[6,3,7,4],[2,7,3,8]])
-kp.identify(k)
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'4_1'
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>kp.to_pd_notation(k)
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'X[0,1,2,3],X[4,5,3,2],X[5,6,7,0],X[1,7,6,4]'
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation("V[1,2,3],V[1,4,5],X[2,6,7,8],X[8,9,4,3],X[9,7,6,5]")
-kp.draw(k)
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<img alt="../_images/fefa8cf7a7455ae359ccf445bc31cf3f05cb3d4307ce78926adbebd9cd6ae78f.png" src="../_images/fefa8cf7a7455ae359ccf445bc31cf3f05cb3d4307ce78926adbebd9cd6ae78f.png" />
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation("V[1,2,3],V[1,4,5],X[2,6,7,8],X[8,9,4,3],X[9,7,6,5]")
-kp.draw(k)
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<img alt="../_images/fefa8cf7a7455ae359ccf445bc31cf3f05cb3d4307ce78926adbebd9cd6ae78f.png" src="../_images/fefa8cf7a7455ae359ccf445bc31cf3f05cb3d4307ce78926adbebd9cd6ae78f.png" />
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation("V[1],X[1,5,2,4],X[3,7,4,6],X[5,3,6,2],V[7]")
-kp.draw(k)
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>0.25 False
-0.25 False
-</pre></div>
-</div>
-<img alt="../_images/75284672ba20060b653f115bb6bccf59de8782ee1e5652f97fce4c4051a5db06.png" src="../_images/75284672ba20060b653f115bb6bccf59de8782ee1e5652f97fce4c4051a5db06.png" />
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation("X[4,1,3,2],X[1,4,2,3]")
-kp.draw(k)
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<img alt="../_images/90c78a053f204b5bfdf538a8836a0b39ce0a753b7d7d9ea12a209eb8a21be01a.png" src="../_images/90c78a053f204b5bfdf538a8836a0b39ce0a753b7d7d9ea12a209eb8a21be01a.png" />
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation("X[4,1,3,2],X[1,4,2,3]")
-kp.sanity_check(k)
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"+3_1"</span><span class="p">)</span><span class="o">.</span><span class="n">is_oriented</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
@@ -596,10 +470,106 @@ kp.sanity_check(k)
 </div>
 </div>
 </div>
+<p>Check the type of a diagram and if it is valid.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation("X[4,1,3,2],X[1,3,2,4]")
-kp.sanity_check(k)
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">link</span><span class="p">(</span><span class="s2">"L6a4"</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">is_knot</span><span class="p">(</span><span class="n">k</span><span class="p">),</span> <span class="n">kp</span><span class="o">.</span><span class="n">is_link</span><span class="p">(</span><span class="n">k</span><span class="p">),</span> <span class="n">kp</span><span class="o">.</span><span class="n">is_planar_graph</span><span class="p">(</span><span class="n">k</span><span class="p">),</span> <span class="n">kp</span><span class="o">.</span><span class="n">sanity_check</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(False, True, False, True)
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="input-and-output">
+<h2>Input and output<a class="headerlink" href="#input-and-output" title="Link to this heading">#</a></h2>
+<p>See <a class="reference internal" href="../notation.html"><span class="std std-doc">Notation</span></a> for a description of the notations.</p>
+<section id="pd-notation">
+<h3>PD notation<a class="headerlink" href="#pd-notation" title="Link to this heading">#</a></h3>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">from_pd_notation</span><span class="p">(</span><span class="s2">"X[4,2,5,1],X[8,6,1,5],X[6,3,7,4],X[2,7,3,8]"</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'4_1'
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">from_pd_notation</span><span class="p">(</span><span class="s2">"PD[X[4, 2, 5, 1], X[8, 6, 1, 5], X[6, 3, 7, 4], X[2, 7, 3, 8]]"</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'4_1'
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">from_pd_notation</span><span class="p">([[</span><span class="mi">4</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">1</span><span class="p">],[</span><span class="mi">8</span><span class="p">,</span><span class="mi">6</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">5</span><span class="p">],[</span><span class="mi">6</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">7</span><span class="p">,</span><span class="mi">4</span><span class="p">],[</span><span class="mi">2</span><span class="p">,</span><span class="mi">7</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">8</span><span class="p">]])</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'4_1'
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">to_pd_notation</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'X[1,7,2,6],X[5,3,6,2],X[3,8,4,1],X[7,4,8,5]'
+</pre></div>
+</div>
+</div>
+</div>
+<p>Spatial graphs have vertices <code class="docutils literal notranslate"><span class="pre">V</span></code>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">from_pd_notation</span><span class="p">(</span><span class="s2">"V[1,2,3],V[1,4,5],X[2,6,7,8],X[8,9,4,3],X[9,7,6,5]"</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/cddb365d369228c1dc2aee29f0cab56c806ec8db3756bd723842d91ba8d85f14.png" src="../_images/cddb365d369228c1dc2aee29f0cab56c806ec8db3756bd723842d91ba8d85f14.png" />
+</div>
+</div>
+<p>Knotoids have two vertices of degree 1.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">from_pd_notation</span><span class="p">(</span><span class="s2">"V[1],X[1,5,2,4],X[3,7,4,6],X[5,3,6,2],V[7]"</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/0f0727dc49a8d6de50b4f59bd92c33df6489fb4e637eca21d49ea7ee284f89eb.png" src="../_images/0f0727dc49a8d6de50b4f59bd92c33df6489fb4e637eca21d49ea7ee284f89eb.png" />
+</div>
+</div>
+<p>Not every PD code is a planar diagram.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">from_pd_notation</span><span class="p">(</span><span class="s2">"X[4,1,3,2],X[1,3,2,4]"</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">sanity_check</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -610,30 +580,199 @@ kp.sanity_check(k)
 </div>
 </div>
 </section>
-<section id="em-code">
-<h3>EM code<a class="headerlink" href="#em-code" title="Link to this heading">#</a></h3>
+<section id="em-notation">
+<h3>EM notation<a class="headerlink" href="#em-notation" title="Link to this heading">#</a></h3>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"4_1"</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">to_em_notation</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>{'a': [('b', 3), ('b', 2), ('c', 3), ('d', 0)],
+ 'b': [('d', 3), ('c', 0), ('a', 1), ('a', 0)],
+ 'c': [('b', 1), ('d', 2), ('d', 1), ('a', 2)],
+ 'd': [('a', 3), ('c', 2), ('c', 1), ('b', 0)]}
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">to_condensed_em_notation</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'b3b2c3d0,d3c0a1a0,b1d2d1a2,a3c2c1b0'
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">from_condensed_em_notation</span><span class="p">(</span><span class="s2">"b3b2c3d0,d3c0a1a0,b1d2d1a2,a3c2c1b0"</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'4_1'
+</pre></div>
+</div>
+</div>
+</div>
 </section>
-<section id="id1">
-<h3>EM code<a class="headerlink" href="#id1" title="Link to this heading">#</a></h3>
+<section id="native-knotpy-notation">
+<h3>Native KnotPy notation<a class="headerlink" href="#native-knotpy-notation" title="Link to this heading">#</a></h3>
+<p>Only the native notation stores everything: orientation, colors, and names.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">text</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">to_knotpy_notation</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"+3_1"</span><span class="p">))</span>
+<span class="n">text</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>"a=X(b3o c0i c3i b0o) b=X(a3i c2o c1o a0i) c=X(a1o b2i b1i a2o) ['name'='+3_1']"
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">from_knotpy_notation</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Oriented diagram named +3_1 a → X(b3o c0i c3i b0o), b → X(a3i c2o c1o a0i), c → X(a1o b2i b1i a2o)
+</pre></div>
+</div>
+</div>
+</div>
 </section>
-<section id="id2">
-<h3>EM code<a class="headerlink" href="#id2" title="Link to this heading">#</a></h3>
+<section id="dt-notation">
+<h3>DT notation<a class="headerlink" href="#dt-notation" title="Link to this heading">#</a></h3>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">to_dt_notation</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"5_2"</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>[4, 8, 10, 2, 6]
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">from_dt_notation</span><span class="p">([</span><span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">6</span><span class="p">]))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'5_2'
+</pre></div>
+</div>
+</div>
+</div>
 </section>
-<section id="plantri-code">
-<h3>Plantri code<a class="headerlink" href="#plantri-code" title="Link to this heading">#</a></h3>
-</section>
-<section id="native-knotpy-code">
-<h3>Native KnotPy code<a class="headerlink" href="#native-knotpy-code" title="Link to this heading">#</a></h3>
+<section id="plantri-notation">
+<h3>Plantri notation<a class="headerlink" href="#plantri-notation" title="Link to this heading">#</a></h3>
+<p>Planar graphs can be read from the output of plantri.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">g</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">from_plantri_notation</span><span class="p">(</span><span class="s2">"5 edcb,cea,dba,eca,bda"</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">g</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/6895563ecfabd2afa9732193512316990e6e5e3c36c051957e49e99e5ee31bd4.png" src="../_images/6895563ecfabd2afa9732193512316990e6e5e3c36c051957e49e99e5ee31bd4.png" />
+</div>
+</div>
 </section>
 <section id="canonical-form">
 <h3>Canonical form<a class="headerlink" href="#canonical-form" title="Link to this heading">#</a></h3>
+<p>Two diagrams are the same (up to the names of nodes) if they have the same canonical form.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">a</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">from_condensed_em_notation</span><span class="p">(</span><span class="s2">"b3b2c3d0,d3c0a1a0,b1d2d1a2,a3c2c1b0"</span><span class="p">)</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">from_pd_notation</span><span class="p">(</span><span class="s2">"X[4,2,5,1],X[8,6,1,5],X[6,3,7,4],X[2,7,3,8]"</span><span class="p">)</span>
+<span class="n">a</span> <span class="o">==</span> <span class="n">b</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">canonical</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">==</span> <span class="n">kp</span><span class="o">.</span><span class="n">canonical</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(False, True)
+</pre></div>
+</div>
+</div>
+</div>
 </section>
-<section id="inport-export">
-<h3>Inport/Export<a class="headerlink" href="#inport-export" title="Link to this heading">#</a></h3>
+<section id="save-and-load-diagrams">
+<h3>Save and load diagrams<a class="headerlink" href="#save-and-load-diagrams" title="Link to this heading">#</a></h3>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">save_diagrams</span><span class="p">(</span><span class="s2">"knots.txt"</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">knots</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span>
+<span class="p">[</span><span class="n">k</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">kp</span><span class="o">.</span><span class="n">load_diagrams</span><span class="p">(</span><span class="s2">"knots.txt"</span><span class="p">)]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>['5_1', '5_2']
+</pre></div>
+</div>
+</div>
+</div>
 </section>
 </section>
 <section id="drawing">
 <h2>Drawing<a class="headerlink" href="#drawing" title="Link to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"+4_1"</span><span class="p">),</span> <span class="n">arc_color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span> <span class="n">arc_width</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/a53767f4b1704a13002ebae71e9d13926055b4ac2ed89aceeb1e14312059c50f.png" src="../_images/a53767f4b1704a13002ebae71e9d13926055b4ac2ed89aceeb1e14312059c50f.png" />
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">link</span><span class="p">(</span><span class="s2">"L6a4"</span><span class="p">),</span> <span class="n">label_nodes</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">label_endpoints</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/2647aa91361b48eeddc77e6037289b7ee41054ceb79876b2dc243daae616b724.png" src="../_images/2647aa91361b48eeddc77e6037289b7ee41054ceb79876b2dc243daae616b724.png" />
+</div>
+</div>
+<p>The attribute <code class="docutils literal notranslate"><span class="pre">color</span></code> of endpoints colors the arcs. For example, color the first bond of a bonded knot.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">from_pd_notation</span><span class="p">(</span><span class="s2">"V[0,1,2],V[0,3,4],X[1,5,6,7],X[7,8,3,2],X[8,6,5,4]"</span><span class="p">)</span>
+<span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">bond_colorings</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">bond_color</span><span class="o">=</span><span class="s2">"red"</span><span class="p">,</span> <span class="n">non_bonded_color</span><span class="o">=</span><span class="kc">None</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/11287930e923878517e8bcf432fc44e04f1492e30c71450169a8886a9f75679c.png" src="../_images/11287930e923878517e8bcf432fc44e04f1492e30c71450169a8886a9f75679c.png" />
+</div>
+</div>
+<p>Save one drawing as a picture, or many drawings as a PDF file.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">save_drawing</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"6_2"</span><span class="p">),</span> <span class="s2">"6_2.png"</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">export_pdf</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knots</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span> <span class="s2">"knots.pdf"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
 </section>
 <section id="operations">
 <h2>Operations<a class="headerlink" href="#operations" title="Link to this heading">#</a></h2>
@@ -641,10 +780,10 @@ kp.sanity_check(k)
 <h3>Connected sum<a class="headerlink" href="#connected-sum" title="Link to this heading">#</a></h3>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k31 = kp.knot("3_1")
-k41 = kp.knot("4_1")
-k_sum = kp.connected_sum(k31, k41)
-kp.is_connected_sum(k_sum)
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k31</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"3_1"</span><span class="p">)</span>
+<span class="n">k41</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"4_1"</span><span class="p">)</span>
+<span class="n">k_sum</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">connected_sum</span><span class="p">(</span><span class="n">k31</span><span class="p">,</span> <span class="n">k41</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">is_connected_sum</span><span class="p">(</span><span class="n">k_sum</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -656,8 +795,8 @@ kp.is_connected_sum(k_sum)
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>a, b = kp.connected_sum_decomposition(k_sum)
-kp.identify(a), kp.identify(b)
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">connected_sum_decomposition</span><span class="p">(</span><span class="n">k_sum</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -672,8 +811,8 @@ kp.identify(a), kp.identify(b)
 <h3>Disjoint union<a class="headerlink" href="#disjoint-union" title="Link to this heading">#</a></h3>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k_union = kp.disjoint_union(k31, k41)
-kp.is_disjoint_union(k_union)
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k_union</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">disjoint_union</span><span class="p">(</span><span class="n">k31</span><span class="p">,</span> <span class="n">k41</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">is_disjoint_union</span><span class="p">(</span><span class="n">k_union</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -685,8 +824,8 @@ kp.is_disjoint_union(k_union)
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>a, b = kp.disjoint_union_decomposition(k_union)
-kp.identify(a), kp.identify(b)
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">disjoint_union_decomposition</span><span class="p">(</span><span class="n">k_union</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -697,50 +836,134 @@ kp.identify(a), kp.identify(b)
 </div>
 </div>
 </section>
+<section id="mirror-image">
+<h3>Mirror image<a class="headerlink" href="#mirror-image" title="Link to this heading">#</a></h3>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">mirror</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"3_1"</span><span class="p">)))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'3_1*'
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">mirror</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"4_1"</span><span class="p">)))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'4_1'
+</pre></div>
+</div>
+</div>
+</div>
 </section>
-<section id="symmetry">
-<h2>Symmetry<a class="headerlink" href="#symmetry" title="Link to this heading">#</a></h2>
+<section id="orientation">
+<h3>Orientation<a class="headerlink" href="#orientation" title="Link to this heading">#</a></h3>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("3_1")
-kp.symmetry_type(k)
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">orient</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"3_1"</span><span class="p">))</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'reversible'
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'+3_1'
 </pre></div>
 </div>
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>kp.symmetry_type("9_32")
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">unorient</span><span class="p">(</span><span class="n">k</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'chiral'
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'3_1'
 </pre></div>
 </div>
 </div>
 </div>
+<p>The knot 8_17 is not equal to its reverse, but the trefoil is.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>[k.name for k in kp.knots(range(10)) if kp.symmetry_type(k) == "chiral"]
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">reverse</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"+3_1"</span><span class="p">))),</span> <span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">reverse</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"+8_17"</span><span class="p">)))</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>['9_32', '9_33']
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>('+3_1', '-8_17')
+</pre></div>
+</div>
+</div>
+</div>
+<p>A link with 3 components has 8 orientations.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">link</span><span class="p">(</span><span class="s2">"L6a5"</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">number_of_link_components</span><span class="p">(</span><span class="n">k</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">orientations</span><span class="p">(</span><span class="n">k</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(3, 8)
 </pre></div>
 </div>
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>for n in range(9, 12):
-    print("There are", len([k for k in kp.knots(n) if kp.symmetry_type(k) == "chiral"]), "chiral knots with", n, "crossings.")
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">link</span><span class="p">(</span><span class="s2">"L6a5+--"</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/46f9080bacce6459aac12715accf927d19beb225cd3f193f7f1b07d01514a142.png" src="../_images/46f9080bacce6459aac12715accf927d19beb225cd3f193f7f1b07d01514a142.png" />
+</div>
+</div>
+</section>
+<section id="flip">
+<h3>Flip<a class="headerlink" href="#flip" title="Link to this heading">#</a></h3>
+<p>The flip rotates a knotoid on the sphere.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">from_pd_notation</span><span class="p">(</span><span class="s2">"V[1],X[1,5,2,4],X[3,7,4,6],X[5,3,6,2],V[7]"</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">canonical</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="o">==</span> <span class="n">kp</span><span class="o">.</span><span class="n">canonical</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">flip</span><span class="p">(</span><span class="n">k</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>True
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="symmetry-type">
+<h3>Symmetry type<a class="headerlink" href="#symmetry-type" title="Link to this heading">#</a></h3>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">symmetry_type</span><span class="p">(</span><span class="s2">"3_1"</span><span class="p">),</span> <span class="n">kp</span><span class="o">.</span><span class="n">symmetry_type</span><span class="p">(</span><span class="s2">"9_32"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>('reversible', 'chiral')
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">12</span><span class="p">):</span>
+    <span class="n">chiral</span> <span class="o">=</span> <span class="p">[</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">kp</span><span class="o">.</span><span class="n">knots</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">if</span> <span class="n">kp</span><span class="o">.</span><span class="n">symmetry_type</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"chiral"</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"There are"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">chiral</span><span class="p">),</span> <span class="s2">"chiral knots with"</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="s2">"crossings."</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -753,213 +976,29 @@ There are 187 chiral knots with 11 crossings.
 </div>
 </div>
 </section>
-<section id="mirror">
-<h2>Mirror<a class="headerlink" href="#mirror" title="Link to this heading">#</a></h2>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("3_1")
-k_mirror = kp.mirror(k)
-kp.identify(k_mirror)
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'3_1*'
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("4_1")
-k_mirror = kp.mirror(k)
-kp.identify(k_mirror)
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'4_1'
-</pre></div>
-</div>
-</div>
-</div>
-<section id="orientation">
-<h3>Orientation<a class="headerlink" href="#orientation" title="Link to this heading">#</a></h3>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("3_1")
-k_oriented = kp.orient(k)
-kp.identify(k_oriented)
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'+3_1'
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k_unoriented = kp.unorient(k)
-kp.identify(k_unoriented)
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'3_1'
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("+3_1")
-k_reversed = kp.reverse(k)
-kp.identify(k_reversed)
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'+3_1'
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("+8_17")
-k_reversed = kp.reverse(k)
-kp.identify(k_reversed)
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'-8_17'
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("L6a5")
-kp.draw(k)
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<img alt="../_images/5754745f82ce515b3fc6db686cf154f763432f1805e1fa3118bc7fa325cd4884.png" src="../_images/5754745f82ce515b3fc6db686cf154f763432f1805e1fa3118bc7fa325cd4884.png" />
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("L6a5+--")
-kp.draw(k)
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<img alt="../_images/08e4c3fd7d1baef484894ab337eb4f9be247eedd2670e9eb749fb6f8dd5ff65a.png" src="../_images/08e4c3fd7d1baef484894ab337eb4f9be247eedd2670e9eb749fb6f8dd5ff65a.png" />
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("L6a5")
-kp.number_of_link_components(k)
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>3
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k_orientations = kp.orientations(k)
-len(k_orientations)
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>8
-</pre></div>
-</div>
-</div>
-</div>
-</section>
-<section id="flip">
-<h3>Flip<a class="headerlink" href="#flip" title="Link to this heading">#</a></h3>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation("V[1],X[1,5,2,4],X[3,7,4,6],X[5,3,6,2],V[7]")
-k_flipped = kp.flip(k)
-kp.canonical(k) == kp.canonical(k_flipped)
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>True
-</pre></div>
-</div>
-</div>
-</div>
-</section>
 </section>
 <section id="invariants">
 <h2>Invariants<a class="headerlink" href="#invariants" title="Link to this heading">#</a></h2>
-<section id="knot-and-link-invariants">
-<h3>Knot and link invariants<a class="headerlink" href="#knot-and-link-invariants" title="Link to this heading">#</a></h3>
+<section id="knots-and-links">
+<h3>Knots and links<a class="headerlink" href="#knots-and-links" title="Link to this heading">#</a></h3>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("3_1")
-print("Knot:", k.name)
-print("Jones polynomial:", kp.jones(k))
-print("Alexander polynomial:", kp.alexander(k))
-print("Bracket polynomial:", kp.bracket(k, normalize=True))
-print("HOMFLYPT polynomial:", kp.homflypt(k))
-print("HOMFLYPT polynomial (az):", kp.homflypt(k, variables="az"))
-print("HOMFLYPT polynomial (lm):", kp.homflypt(k, variables="lm"))
-print("HOMFLYPT polynomial (xyz):", kp.homflypt(k, variables="xyz"))
-print("Kauffman 2-variable polynomial:", kp.kauffman(k))
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"3_1"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Writhe:"</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">writhe</span><span class="p">(</span><span class="n">k</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Bracket polynomial:"</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">bracket</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">normalize</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Jones polynomial:"</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">jones</span><span class="p">(</span><span class="n">k</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Conway polynomial:"</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">conway</span><span class="p">(</span><span class="n">k</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Alexander polynomial:"</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">alexander</span><span class="p">(</span><span class="n">k</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"HOMFLYPT polynomial:"</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">homflypt</span><span class="p">(</span><span class="n">k</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"HOMFLYPT polynomial (az):"</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">homflypt</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">variables</span><span class="o">=</span><span class="s2">"az"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"HOMFLYPT polynomial (lm):"</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">homflypt</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">variables</span><span class="o">=</span><span class="s2">"lm"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"HOMFLYPT polynomial (xyz):"</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">homflypt</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">variables</span><span class="o">=</span><span class="s2">"xyz"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Kauffman 2-variable polynomial:"</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">kauffman</span><span class="p">(</span><span class="n">k</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Knot: 3_1
-Jones polynomial: -t**4 + t**3 + t
-Alexander polynomial: t**2 - t + 1
-Bracket polynomial: A**(-4) + A**(-12) - 1/A**16
-HOMFLYPT polynomial: -v**4 + v**2*z**2 + 2*v**2
-HOMFLYPT polynomial (az): z**2/a**2 + 2/a**2 - 1/a**4
-HOMFLYPT polynomial (lm): m**2/l**2 - 2/l**2 - 1/l**4
-HOMFLYPT polynomial (xyz): -2*y/x - y**2/x**2 + z**2/x**2
-Kauffman 2-variable polynomial: a**5*z + a**4*z**2 - a**4 + a**3*z + a**2*z**2 - 2*a**2
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("3_1")
-print("Knot:", k.name)
-print("Writhe:", kp.writhe(k))
-print("Bracket polynomial:", kp.bracket(k, normalize=True))
-print("Jones polynomial:", kp.jones(k))
-print("Conway polynomial:", kp.conway(k))
-print("Alexander polynomial:", kp.alexander(k))
-print("HOMFLYPT polynomial:", kp.homflypt(k))
-print("HOMFLYPT polynomial (az):", kp.homflypt(k, variables="az"))
-print("HOMFLYPT polynomial (lm):", kp.homflypt(k, variables="lm"))
-print("HOMFLYPT polynomial (xyz):", kp.homflypt(k, variables="xyz"))
-print("Kauffman 2-variable polynomial:", kp.kauffman(k))
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Knot: 3_1
-Writhe: 3
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Writhe: 3
 Bracket polynomial: A**(-4) + A**(-12) - 1/A**16
 Jones polynomial: -t**4 + t**3 + t
 Conway polynomial: z**2 + 1
@@ -975,22 +1014,20 @@ Kauffman 2-variable polynomial: a**5*z + a**4*z**2 - a**4 + a**3*z + a**2*z**2 -
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("+3_1")
-g = kp.fundamental_group(k)
-g.generators, g.relators
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">g</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">fundamental_group</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"+3_1"</span><span class="p">))</span>
+<span class="n">g</span><span class="o">.</span><span class="n">generators</span><span class="p">,</span> <span class="n">g</span><span class="o">.</span><span class="n">relators</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>((x0, x1, x2), [x0*x1*x2**-1*x1**-1, x1*x2*x0**-1*x2**-1, x2*x0*x1**-1*x0**-1])
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>((x0, x1, x2), [x0*x1*x2**-1*x1**-1, x2*x0*x1**-1*x0**-1, x1*x2*x0**-1*x2**-1])
 </pre></div>
 </div>
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.knot("L6a_1++")
-kp.multivariable_alexander(k)
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">multivariable_alexander</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">link</span><span class="p">(</span><span class="s2">"L6a1++"</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
@@ -999,290 +1036,223 @@ kp.multivariable_alexander(k)
 \[\displaystyle 2 t_{1} t_{2} - t_{1} - t_{2} + 2\]</div>
 </div>
 </div>
+</section>
+<section id="spatial-graphs">
+<h3>Spatial graphs<a class="headerlink" href="#spatial-graphs" title="Link to this heading">#</a></h3>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>.....
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">from_pd_notation</span><span class="p">(</span><span class="s2">"V[1,2,3],V[1,4,5],X[2,6,7,8],X[8,9,4,3],X[9,7,6,5]"</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">yamada</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output traceback highlight-ipythontb notranslate"><div class="highlight"><pre><span></span>  <span class="n">Cell</span> <span class="n">In</span><span class="p">[</span><span class="mi">41</span><span class="p">],</span> <span class="n">line</span> <span class="mi">1</span>
-    <span class="o">.....</span>
-        <span class="o">^</span>
-<span class="ne">SyntaxError</span>: invalid syntax
+<div class="output text_latex math notranslate nohighlight">
+\[\displaystyle - A^{12} - A^{11} - A^{10} - A^{9} - A^{8} - A^{6} - A^{4} + 1\]</div>
+</div>
+</div>
+<p>The unplugging invariant is a collection of diagrams that are obtained by unplugging arcs from the vertices.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">len</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">unplugging</span><span class="p">(</span><span class="n">k</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>9
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">g</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">fundamental_group</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">orient</span><span class="p">(</span><span class="n">k</span><span class="p">))</span>
+<span class="n">g</span><span class="o">.</span><span class="n">generators</span><span class="p">,</span> <span class="n">g</span><span class="o">.</span><span class="n">relators</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>((x0, x1, x2, x3, x4, x5),
+ [x4*x5**-1*x1**-1*x5,
+  x3*x2*x5**-1*x2**-1,
+  x5*x4**-1*x2**-1*x4,
+  x0**-1*x1**-1*x2**-1,
+  x0*x3*x4])
 </pre></div>
 </div>
 </div>
 </div>
 </section>
-<section id="spatial-knotted-graph-invariants">
-<h3>Spatial (knotted) graph invariants<a class="headerlink" href="#spatial-knotted-graph-invariants" title="Link to this heading">#</a></h3>
+<section id="planar-graphs">
+<h3>Planar graphs<a class="headerlink" href="#planar-graphs" title="Link to this heading">#</a></h3>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation("V[1,2,3],V[1,4,5],X[2,6,7,8],X[8,9,4,3],X[9,7,6,5]")
-#kp.unplugging()
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">tutte</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">wheel_graph</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_latex math notranslate nohighlight">
+\[\displaystyle x^{4} + 4 x^{3} + 4 x^{2} y + 6 x^{2} + 4 x y^{2} + 9 x y + 3 x + y^{4} + 4 y^{3} + 6 y^{2} + 3 y\]</div>
+</div>
+</div>
+</section>
+<section id="knotoids">
+<h3>Knotoids<a class="headerlink" href="#knotoids" title="Link to this heading">#</a></h3>
+<p>The move R4, which slides an arc over or under a vertex, is not allowed at the ends of a knotoid, so allow only the moves R1, R2, and R3.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">allowed_moves</span> <span class="o">=</span> <span class="s2">"R1,R2,R3"</span>
+
+<span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">from_pd_notation</span><span class="p">(</span><span class="s2">"V[1],X[1,5,2,4],X[3,7,4,6],X[5,3,6,2],V[7]"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Affine index polynomial:"</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">affine_index_polynomial</span><span class="p">(</span><span class="n">k</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Arrow polynomial:"</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">arrow_polynomial</span><span class="p">(</span><span class="n">k</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Mock Alexander polynomial:"</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">mock_alexander_polynomial</span><span class="p">(</span><span class="n">k</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Kauffman bracket skein module:"</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">kauffman_bracket_skein_module</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">normalize</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Affine index polynomial: 0
+Arrow polynomial: A**(-4) + A**(-12) - 1/A**16
+Mock Alexander polynomial: w**2 - 1 + w**(-2)
+Kauffman bracket skein module: [(A**14 + A**6 - A**2, Diagram a → V(b0), b → V(a0) with framing 0)]
+</pre></div>
+</div>
+</div>
+</div>
+<p>The closure of a knotoid with an over-arc is a knot, and with both an over-arc and an under-arc it is a theta curve.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">closure</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">over</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'3_1'
 </pre></div>
 </div>
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>kp.yamada(k)
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">yamada</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">closure</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">over</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">under</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
 </pre></div>
 </div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_latex math notranslate nohighlight">
+\[\displaystyle A^{13} + A^{12} + 2 A^{11} + 2 A^{10} + 2 A^{9} + A^{8} + A^{7} - A^{6} - A^{5} - 2 A^{4} - A^{3} + 1\]</div>
 </div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k_oriented = kp.orient(k)
-g = kp.fundamental_group(k_oriented)
-g.generators, g.relators
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>g = kp.wheel_graph(5)
-kp.tutte(g)
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">allowed_moves</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># default moves</span>
 </pre></div>
 </div>
 </div>
 </div>
 </section>
-<section id="knotoid-and-linkoid-invariants">
-<h3>Knotoid and linkoid invariants<a class="headerlink" href="#knotoid-and-linkoid-invariants" title="Link to this heading">#</a></h3>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.from_pd_notation("V[1],X[1,5,2,4],X[3,7,4,6],X[5,3,6,2],V[7]")
-k.name = "k3_1"
-print("Knotoid:", k.name)
-print("Affine index polynomial:", kp.affine_index_polynomial(k))
-print("Arrow polynomial:", kp.arrow_polynomial(k))
-print("Mock Alexander polynomial", kp.mock_alexander_polynomial(k))
-print("Kauffman bracket skein module:", kp.kauffman_bracket_skein_module(k, normalize=True))
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k_closure = kp.closure(k, over=True, under=True)
-kp.yamada(k_closure)
-</pre></div>
-</div>
-</div>
-</div>
-</section>
-</section>
-<section id="reidemesiter-moves">
-<h2>Reidemesiter moves<a class="headerlink" href="#reidemesiter-moves" title="Link to this heading">#</a></h2>
-<section id="simplifying-a-diagram">
-<h3>Simplifying a diagram<a class="headerlink" href="#simplifying-a-diagram" title="Link to this heading">#</a></h3>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>culprit_unknot =kp.knot("culprit")
-kp.draw(culprit_unknot)
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>kp.identify(culprit_unknot)
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.simplify(culprit_unknot)
-len(k.crossings)
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>kp.is_unknot(k)
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>goeritz_unknot = kp.knot("goeritz")
-kp.draw(goeritz_unknot)
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>kp.identify(goeritz_unknot)
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.simplify(goeritz_unknot)
-len(k.crossings)
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>k = kp.simplify(goeritz_unknot, depth=2, flype=True)
-len(k.crossings)
-</pre></div>
-</div>
-</div>
-</div>
 </section>
 <section id="reidemeister-moves">
-<h3>Reidemeister moves<a class="headerlink" href="#reidemeister-moves" title="Link to this heading">#</a></h3>
+<h2>Reidemeister moves<a class="headerlink" href="#reidemeister-moves" title="Link to this heading">#</a></h2>
+<section id="simplify-a-diagram">
+<h3>Simplify a diagram<a class="headerlink" href="#simplify-a-diagram" title="Link to this heading">#</a></h3>
+<p>The culprit is a diagram of the unknot. It has no Reidemeister moves that decrease the number of crossings.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">culprit</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"culprit"</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">culprit</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/240726e261e4d0798b46f46b1a266f06a90da3bf174af94751ab7f2ceb45d665.png" src="../_images/240726e261e4d0798b46f46b1a266f06a90da3bf174af94751ab7f2ceb45d665.png" />
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="n">culprit</span><span class="p">)</span>
+<span class="nb">len</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">crossings</span><span class="p">),</span> <span class="n">kp</span><span class="o">.</span><span class="n">is_unknot</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(0, True)
+</pre></div>
+</div>
+</div>
+</div>
+<p>Harder diagrams need more crossing-increasing moves (<code class="docutils literal notranslate"><span class="pre">depth</span></code>) or flypes.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">goeritz</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"goeritz"</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">goeritz</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/32d67aa786d4985eebb7971ddd6b0c2336a146173c6d8e875bdf1493f6d0a895.png" src="../_images/32d67aa786d4985eebb7971ddd6b0c2336a146173c6d8e875bdf1493f6d0a895.png" />
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">len</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="n">goeritz</span><span class="p">)</span><span class="o">.</span><span class="n">crossings</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="n">goeritz</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">flype</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">crossings</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(10, 0)
+</pre></div>
+</div>
+</div>
+</div>
 </section>
-<section id="id3">
-<h3>Reidemeister moves<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
+<section id="make-a-move">
+<h3>Make a move<a class="headerlink" href="#make-a-move" title="Link to this heading">#</a></h3>
+<p>The functions <code class="docutils literal notranslate"><span class="pre">find_...</span></code> iterate over all places where a move can be made, <code class="docutils literal notranslate"><span class="pre">choose_...</span></code> return one of them.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"3_1"</span><span class="p">)</span>
+<span class="n">k_kink</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">reidemeister_1_add_kink</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">choose_reidemeister_1_add_kink</span><span class="p">(</span><span class="n">k</span><span class="p">))</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">k_kink</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/10626d985f750ff01c0fb4df7c0f4ff5049e163f717313bd0c64298894090ca0.png" src="../_images/10626d985f750ff01c0fb4df7c0f4ff5049e163f717313bd0c64298894090ca0.png" />
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">len</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">find_reidemeister_2_poke</span><span class="p">(</span><span class="n">k</span><span class="p">)))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>18
+</pre></div>
+</div>
+</div>
+</div>
 </section>
+<section id="equivalent-diagrams">
+<h3>Equivalent diagrams<a class="headerlink" href="#equivalent-diagrams" title="Link to this heading">#</a></h3>
+<p>Group the diagrams that are connected by Reidemeister moves.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">groups</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">reduce_equivalent_diagrams</span><span class="p">([</span><span class="n">k</span><span class="p">,</span> <span class="n">k_kink</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"4_1"</span><span class="p">)])</span>
+<span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>2
+</pre></div>
+</div>
+</div>
+</div>
 </section>
-<section id="diagram-attributes">
-<h2>Diagram attributes<a class="headerlink" href="#diagram-attributes" title="Link to this heading">#</a></h2>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>kp.is_knot(K)
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>%%sql
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot("unknot")
-K.name
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot("+3_1")
-K.is_oriented()
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K_ = kp.knot("-3_1")
-kp.identify(kp.knot("-3_1"))
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot("3_1")
-print("Knot:", K.name)
-print("Jones polynomial:", kp.jones(K))
-print("Alexander polynomial:", kp.alexander(K))
-print("Bracket polynomial:", kp.bracket(K, normalize=True))
-print("HOMFLYPT polynomial:", kp.homflypt(K))
-print("HOMFLYPT polynomial (az):", kp.homflypt(K, variables="az"))
-print("HOMFLYPT polynomial (lm):", kp.homflypt(K, variables="lm"))
-print("HOMFLYPT polynomial (xyz):", kp.homflypt(K, variables="xyz"))
-print("Kauffman 2-variable polynomial:", kp.kauffman(K))
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot("+3_1")
-G = kp.fundamental_group(K)
-G.generators, G.relators
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.from_pd_notation("[[1,5,2,4],[3,1,4,6],[5,3,6,2]]")
-kp.identify(K)
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.from_pd_notation("PD[X[1,9,2,8], X[3,10,4,11], X[5,3,6,2],X[7,1,8,12], X[9,4,10,5], X[11,7,12,6]]")
-kp.identify(K)
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>kp.to_pd_notation(kp.knot("3_1"))
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span># EM, CONDENSED EM,... PLANTRI
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot("3_1")
-kp.identify(kp.orient(K))
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>[kp.identify(K) for K in kp.orientations(kp.knot("9_32"))]
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot("3_1")
-kp.identify(kp.mirror(K))
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot("+9_32")
-kp.identify(kp.reverse(K))
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython2 notranslate"><div class="highlight"><pre><span></span>K = kp.knot("+9_32")
-K = kp.mirror(kp.reverse(K))
-kp.identify(K)
-</pre></div>
-</div>
-</div>
-</div>
 </section>
 </section>
 
@@ -1310,42 +1280,39 @@ kp.identify(K)
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#your-first-knot">Your first knot</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#input-output">Input/Output</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pd-code">PD code</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#em-code">EM code</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">EM code</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">EM code</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#plantri-code">Plantri code</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#native-knotpy-code">Native KnotPy code</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#input-and-output">Input and output</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pd-notation">PD notation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#em-notation">EM notation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#native-knotpy-notation">Native KnotPy notation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dt-notation">DT notation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#plantri-notation">Plantri notation</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#canonical-form">Canonical form</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#inport-export">Inport/Export</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#save-and-load-diagrams">Save and load diagrams</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#drawing">Drawing</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#operations">Operations</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#connected-sum">Connected sum</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#disjoint-union">Disjoint union</a></li>
-</ul>
-</li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#symmetry">Symmetry</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mirror">Mirror</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mirror-image">Mirror image</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#orientation">Orientation</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#flip">Flip</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#symmetry-type">Symmetry type</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#invariants">Invariants</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knot-and-link-invariants">Knot and link invariants</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#spatial-knotted-graph-invariants">Spatial (knotted) graph invariants</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotoid-and-linkoid-invariants">Knotoid and linkoid invariants</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knots-and-links">Knots and links</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#spatial-graphs">Spatial graphs</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#planar-graphs">Planar graphs</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotoids">Knotoids</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reidemesiter-moves">Reidemesiter moves</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simplifying-a-diagram">Simplifying a diagram</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#reidemeister-moves">Reidemeister moves</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Reidemeister moves</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reidemeister-moves">Reidemeister moves</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simplify-a-diagram">Simplify a diagram</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#make-a-move">Make a move</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#equivalent-diagrams">Equivalent diagrams</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#diagram-attributes">Diagram attributes</a></li>
 </ul>
   </nav></div>
 
