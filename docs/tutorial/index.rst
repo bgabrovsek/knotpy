@@ -4,6 +4,12 @@ Tutorial
 .. toctree::
    :maxdepth: 2
 
-   tutorial
+   first_steps
    tables
    diagrams
+   notations
+   drawing
+   operations
+   reidemeister
+   invariants
+   spatial_graphs
