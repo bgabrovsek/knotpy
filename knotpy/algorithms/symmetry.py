@@ -1,118 +1,69 @@
-# knotpy/algorithms/symmetry.py
+"""Symmetries of diagrams."""
 
-"""
-Symmetry operations on planar knot diagrams.
-"""
+from __future__ import annotations
 
 __all__ = ["mirror", "flip"]
 __version__ = "0.2"
 __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
-# Oriented
-# chiral K, K*, -K, -K*
-# fully amphicheiral K = K* = -K = -K*
-# negative amphicheiral K = -K*, K* = -K
-# positive amphicheiral K = K*, -K = -K*
-# reversible K = -K. *K = -*K
-#
-# Non-oriented
-# chiral K, K*
-# fully amphicheiral, K = K*
-# negative amphicheiral, K = K*
-# positive amphicheiral, K = K*
-# reversible K, K*
-#
-# 1 chiral, noninvertible
-# 1, 3 + amphichiral, noninvertible
-# 1, 4 - amphichiral, noninvertible
-# 1, 2, chiral, invertible
-# 1,2,3,4 + and - amphichiral, invertible
-#
-# 1. preserves R^3, preserves K
-# 2. preserves R^3, reverses K
-# 3. reverses R^3, preserces K,
-# 4. reverses R^4, reverses K
+import re
+from collections.abc import Collection, Hashable
 
-from knotpy.classes.planardiagram import PlanarDiagram, OrientedPlanarDiagram, Diagram
-from knotpy.algorithms.rewire import permute_node
+from knotpy.classes.planardiagram import Diagram
 
 
-def mirror(
-    k: Diagram,
-    crossings: set | list | tuple | None = None,
-    inplace: bool = False,
-):
-    """Mirror a planar diagram.
+def _mirrored_name(name: str) -> str:
+    """Add or remove "*" at the end of the name, but before the orientation, e.g. "L2a_1+-" becomes "L2a_1*+-"."""
+    base, star, signs = re.fullmatch(r"(.*?)(\*?)([+-]*)", name, flags=re.DOTALL).groups()
+    return base + ("" if star else "*") + signs
 
-    For each crossing in ``crossings`` (or all crossings, if omitted), apply the
-    permutation ``(1,2,3,0)`` which performs a quarter-rotation that mirrors the
-    local crossing structure. Works for oriented and unoriented diagrams.
+
+def mirror(k: Diagram, crossings: Collection[Hashable] | None = None, inplace: bool = False) -> Diagram:
+    """Return the mirror image of a diagram, i.e. switch the over- and under-arcs at all crossings.
+
+    The framing changes the sign and "*" is added to (or removed from) the name.
 
     Args:
-        k: Diagram to mirror.
-        crossings: Optional container of crossing node labels to mirror.
-            If ``None``, all crossings are mirrored.
-        inplace: If ``True``, modify ``k`` in place, otherwise return a copy.
+        k: Diagram.
+        crossings: If given, switch only these crossings. In this case, the framing does not change and the name is
+            removed.
+        inplace: If True, change ``k``, otherwise return a copy.
 
-    Returns:
-        The mirrored diagram (``k`` if ``inplace=True``; otherwise a new instance).
+    Example:
+        >>> import knotpy as kp
+        >>> kp.mirror(kp.knot("3_1"))
+        Diagram named 3_1* a → X(b1 b0 c1 c0), b → X(a1 a0 c3 c2), c → X(a3 a2 b3 b2)
     """
     if not inplace:
         k = k.copy()
 
-    if crossings is None:
-        crossings = set(k.crossings)
+    for crossing in list(k.crossings) if crossings is None else crossings:
+        k.permute_node(crossing, (1, 2, 3, 0))
 
-    # Apply the same permutation in both oriented and unoriented cases.
-    for c in crossings:
-        permute_node(k, c, (1, 2, 3, 0))
+    if crossings is not None:
+        k.attr.pop("name", None)
+        return k
 
+    if k.framing:
+        k.framing = -k.framing
     if k.name and isinstance(k.name, str):
-        # if the link is oriented, add a '*' to the name before orientation signs
-        i = len(k.name)
-        while i > 0 and k.name[i - 1] in "+-":
-            i -= 1
-        orientation_str = k.name[i:]
-        base_str = k.name[:i]
-        if base_str.endswith("*"):
-            k.name = base_str[:-1] + orientation_str
-        else:
-            k.name = base_str + "*" +orientation_str
-
+        k.name = _mirrored_name(k.name)
     return k
 
 
-def flip(
-    k: Diagram,
-    nodes: set | list | tuple | None = None,
-    inplace: bool = False,
-):
-    """Flip the diagram by 180° around each selected node.
+def flip(k: Diagram, nodes: Collection[Hashable] | None = None, inplace: bool = False) -> Diagram:
+    """Flip a diagram, i.e. rotate it in space by 180° around an axis in the plane.
 
-    This reverses the cyclic order of incident endpoints at the specified nodes.
-    In S³ / ℝ³ this does not change the knot type or planar diagram type.
+    The CCW order of the endpoints is reversed at every node. At the crossings, the over- and under-arcs are switched,
+    so the flipped diagram represents the same knot.
 
     Args:
-        k: Diagram to flip.
-        nodes: Optional container of node labels to flip. If ``None``, all nodes are flipped.
-        inplace: If ``True``, modify ``k`` in place, otherwise return a copy.
-
-    Returns:
-        The flipped diagram (``k`` if ``inplace=True``; otherwise a new instance).
+        k: Diagram.
+        nodes: If given, reverse only these nodes. This is used to flip a part of the diagram, e.g. a tangle.
+        inplace: If True, change ``k``, otherwise return a copy.
     """
     if not inplace:
         k = k.copy()
-
-    if nodes is None:
-        nodes = list(k.nodes)
-
-    for node in nodes:
-        deg = k.degree(node)
-        # Reverse order: [deg-1, deg-2, ..., 0]
-        permute_node(k, node, list(range(deg - 1, -1, -1)))
-
+    for node in list(k.nodes) if nodes is None else nodes:
+        k.permute_node(node, range(k.degree(node) - 1, -1, -1))
     return k
-
-
-if __name__ == "__main__":
-    pass

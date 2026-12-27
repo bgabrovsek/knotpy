@@ -1,437 +1,376 @@
-# knotpy/algorithms/topology.py
+"""Basic properties and parts of diagrams: types of diagrams, edges, leaves, loops, kinks, and bridges."""
+
+from __future__ import annotations
 
 __all__ = [
     "is_unlink", "is_unknot", "number_of_unknots", "is_knot", "is_link",
     "is_planar_graph", "is_empty_diagram",
-    "is_knotoid", "is_linkoid",
-    "is_leaf", "leafs",
+    "is_knotoid", "is_linkoid", "is_knot_like_knotoid",
+    "is_leaf", "leafs", "adjacent_leafs",
     "is_loop", "loops",
     "is_kink", "kinks", "kink_region_iterator",
     "bridges", "is_bridge",
-    "edges", "overstrands",
+    "edges", "overstrands", "path_from_endpoint",
     "is_adjacent", "is_incident", "open_arc",
-    "is_bonded_knot", "adjacent_leafs",
-    "is_theta_curve", "is_handcuff"
+    "is_bonded_knot", "is_theta_curve", "is_handcuff",
 ]
 __version__ = "0.1"
 __author__ = "Boštjan Gabrovšek"
 
-from collections import defaultdict
+from collections.abc import Collection, Hashable, Iterator
+from itertools import combinations
+from typing import Any
 
-from knotpy.utils.disjoint_union_set import DisjointSetUnion
-from knotpy.classes.endpoint import Endpoint, OutgoingEndpoint, IngoingEndpoint
-from knotpy.algorithms.cut_set import _is_arc_cut_set
-from knotpy.classes.planardiagram import PlanarDiagram, OrientedPlanarDiagram, Diagram
-from knotpy.classes.node import Vertex, Crossing
 from knotpy.algorithms.components_link import number_of_link_components
-from knotpy.algorithms.naming import multiple_unique_new_node_names, unique_new_node_name
-from knotpy.algorithms.degree_sequence import degree_sequence
+from knotpy.algorithms.cut_set import _is_arc_cut_set
+from knotpy.algorithms.naming import multiple_unique_new_node_names
+from knotpy.algorithms.subdivide import _ordered_arc
+from knotpy.classes.endpoint import Arc, Endpoint, IngoingEndpoint, OutgoingEndpoint
+from knotpy.classes.node import Crossing, Vertex, VirtualCrossing
+from knotpy.classes.planardiagram import Diagram
+from knotpy.utils.disjoint_union_set import DisjointSetUnion
+
+# Types of diagrams
 
 
-
-def _is_vertex_an_unknot(k: PlanarDiagram, vertex) -> bool:
-    """Return True if `vertex` is a degree-2 vertex whose two ends form a loop to itself."""
-    return len(k.nodes[vertex]) == 2 and k.nodes[vertex][0].node == k.nodes[vertex][1].node == vertex
-
-
-def _split_nodes_by_type(k: PlanarDiagram) -> dict:
-    """Group node names by their concrete node class."""
-    grouped = defaultdict(set)
-    for node in k.nodes:
-        grouped[type(k.nodes[node])].add(node)
-    return grouped
+def _is_vertex_an_unknot(k: Diagram, node: Hashable) -> bool:
+    """Return True if the node is a bivalent vertex with a loop."""
+    return isinstance(k.nodes[node], Vertex) and k.degree(node) == 2 and k.nodes[node][0].node == node
 
 
-def is_unlink(k: PlanarDiagram) -> bool:
-    """Return True if the diagram is empty or all nodes are unknots (isolated looped vertices)."""
-    return len(k) == 0 or all(_is_vertex_an_unknot(k, v) for v in k.nodes)
-
-
-def is_unknot(k: PlanarDiagram) -> bool:
-    """Return True if the diagram is a single unknot component."""
-    return len(k) == 1 and is_unlink(k)
-
-
-def number_of_unknots(k: PlanarDiagram) -> int:
-    """Return the number of degree-2 looped vertices (unknots)."""
-    return sum(1 for v in k.vertices if _is_vertex_an_unknot(k, v))
-
-
-def is_knot(k: PlanarDiagram) -> bool:
-    """Return True if all nodes are crossings and the diagram has a single link component."""
-
-    if is_unknot(k):
-        return True
-    return all(type(k.nodes[node]) is Crossing for node in k.nodes) and number_of_link_components(k) == 1
-
-
-def is_link(k: PlanarDiagram) -> bool:
-    """Return True if all nodes are crossings (possibly multiple components)."""
-    return all(type(k.nodes[node]) is Crossing for node in k.nodes)
-
-
-def is_planar_graph(k: PlanarDiagram) -> bool:
-    """Return True if all nodes are vertices (no crossings)."""
-    return all(type(k.nodes[node]) is Vertex for node in k.nodes)
-
-
-def is_empty_diagram(k: PlanarDiagram) -> bool:
+def is_empty_diagram(k: Diagram) -> bool:
     """Return True if the diagram has no nodes."""
     return len(k) == 0
 
 
-def is_knotoid(k: PlanarDiagram) -> bool:
-    """Return True if the diagram is a (multi)-knotoid (exactly two degree-1 vertices, rest crossings)."""
-    node_sets = _split_nodes_by_type(k)
-    return (
-        len(node_sets[Crossing]) == len(k) - 2
-        and len(node_sets[Vertex]) == 2
-        and all(k.degree(node) == 1 for node in node_sets[Vertex])
-    )
+def is_unlink(k: Diagram) -> bool:
+    """Return True if the diagram consists only of unknots (bivalent vertices with a loop) or is empty."""
+    return all(_is_vertex_an_unknot(k, node) for node in k.nodes)
 
 
-def is_linkoid(k: PlanarDiagram) -> bool:
-    """Return True if the diagram is a multi-linkoid (even number of leaf vertices; others crossings)."""
-    node_sets = _split_nodes_by_type(k)
-    return (
-        len(node_sets[Crossing]) + len(node_sets[Vertex]) == len(k)
-        and len(node_sets[Vertex]) % 2 == 0
-        and all(k.degree(node) == 1 for node in node_sets[Vertex])
-    )
+def is_unknot(k: Diagram) -> bool:
+    """Return True if the diagram is a single bivalent vertex with a loop.
 
-
-def is_leaf(k: PlanarDiagram, node) -> bool:
-    """Return True if `node` is a degree-1 vertex."""
-    return k.degree(node) == 1 and isinstance(k.nodes[node], Vertex)
-
-
-def leafs(k: PlanarDiagram) -> set:
-    """Return the set of degree-1 vertices."""
-    return {node for node in k.vertices if k.degree(node) == 1}
-
-def adjacent_leafs(k: PlanarDiagram, node) -> set:
-    return {ep.node for ep in k.nodes[node] if k.degree(ep.node) == 1}
-
-
-def is_loop(k: PlanarDiagram, arc_or_endpoint) -> bool:
-    """Return True if an arc/endpoint forms a loop (an arc whose ends are on the same node which is a Vertex).
-
-    Args:
-        k: Diagram.
-        arc_or_endpoint: Either a single `Endpoint` or a 2-endpoint container (arc).
-
-    Notes:
-        “Kink” is a special loop notion at crossings; see `is_kink`.
+    This is a property of the diagram, a diagram of the unknot with crossings must first be simplified.
     """
-    ep1, ep2 = (arc_or_endpoint, k.twin(arc_or_endpoint)) if isinstance(arc_or_endpoint, Endpoint) else arc_or_endpoint
-    return isinstance(k.nodes[ep1.node], Vertex) and ep1.node == ep2.node
+    return len(k) == 1 and is_unlink(k)
 
 
-def loops(k: PlanarDiagram) -> list:
-    """Return a list of arcs (each a 2-endpoint container) that are loops."""
-    return [arc for arc in k.arcs if is_loop(k, arc)]
+def number_of_unknots(k: Diagram) -> int:
+    """Return the number of disjoint unknots (bivalent vertices with a loop)."""
+    return sum(_is_vertex_an_unknot(k, v) for v in k.vertices)
 
 
-def is_kink(k: PlanarDiagram, endpoint: Endpoint) -> bool:
-    """Return True if `endpoint` forms a kink at a crossing (CCW neighbor is itself)."""
-    if not isinstance(k.nodes[endpoint.node], Crossing):
+def is_knot(k: Diagram) -> bool:
+    """Return True if the diagram is a link (see :func:`is_link`) with one component."""
+    return is_link(k) and number_of_link_components(k) == 1
+
+
+def is_link(k: Diagram) -> bool:
+    """Return True if all nodes are crossings or unknots (bivalent vertices with a loop)."""
+    return all(isinstance(k.nodes[node], Crossing) or _is_vertex_an_unknot(k, node) for node in k.nodes)
+
+
+def is_planar_graph(k: Diagram) -> bool:
+    """Return True if all nodes are vertices, i.e. there are no crossings."""
+    return all(isinstance(inst, Vertex) for inst in k.nodes.values())
+
+
+def is_knotoid(k: Diagram) -> bool:
+    """Return True if the diagram is a (multi-)knotoid, i.e. it has two leaves and all other nodes are crossings.
+
+    Closed components are allowed.
+    """
+    return is_linkoid(k) and len(k.vertices) == 2
+
+
+def is_linkoid(k: Diagram) -> bool:
+    """Return True if the diagram has an even number of leaves and all other nodes are crossings."""
+    return (
+        len(k.vertices) % 2 == 0
+        and len(k.vertices) + len(k.crossings) == len(k)
+        and all(k.degree(v) == 1 for v in k.vertices)
+    )
+
+
+def is_knot_like_knotoid(k: Diagram) -> bool:
+    """Return True if the diagram is a knotoid with both leaves in the same region (a knot-type knotoid)."""
+    return is_knotoid(k) and any({ep.node for ep in face}.issuperset(k.vertices) for face in k.faces)
+
+
+def is_bonded_knot(k: Diagram) -> bool:
+    """Return True if all vertices are trivalent and bonds can be chosen, i.e. edges that cover every vertex once.
+
+    A diagram without vertices is a bonded knot without bonds.
+    """
+    if any(k.degree(v) != 3 for v in k.vertices) or len(k.vertices) % 2 != 0:
         return False
-    return k.nodes[endpoint.node][(endpoint.position - 1) % 4] == endpoint
-
-
-def kinks(k: PlanarDiagram, crossing=None) -> set:
-    """Return the set of kink endpoints; optionally restrict to a given `crossing`."""
-    if crossing is None:
-        return {ep for ep in k.endpoints if is_kink(k, ep)}
-    if type(k.nodes[crossing]) is not Crossing:
-        raise ValueError(f"The node {crossing} is not a crossing")
-    return {ep for ep in k.endpoints[crossing] if is_kink(k, ep)}
-
-
-def kink_region_iterator(k: PlanarDiagram, of_node=None):
-    """Yield singleton “regions” (lists with one endpoint) representing kinks at crossings.
-
-    Args:
-        k: Diagram.
-        of_node: If given, only consider kinks attached to this node.
-    """
-    for node in (k.crossings if of_node is None else (of_node,)):
-        for ep in k.nodes[node]:
-            # Is ep equal to its CCW neighbor? (kink)
-            if ep == k.nodes[ep.node][(ep.position + 3) & 3]:
-                yield [ep]
-
-
-def bridges(k: PlanarDiagram) -> set:
-    """Return the set of bridges (arcs whose removal disconnects the diagram) using a fast face-based test.
-
-    Note:
-        This uses a face incidence heuristic (fast) which may not be valid for already disjoint diagrams.
-        For a robust (but slower) cut-set test, use `_is_arc_cut_set`.
-    """
-    return {arc for r in k.faces for arc in k.arcs if arc.issubset(r)}
-
-
-def is_bridge(k: PlanarDiagram, arc_or_endpoint) -> bool:
-    """Return True if the given arc/endpoint is a bridge (a size-1 arc cut-set).
-
-    Args:
-        k: Diagram.
-        arc_or_endpoint: Either an `Endpoint` (we test the arc with its twin) or a 2-endpoint container.
-
-    Raises:
-        TypeError: if input is neither an `Endpoint` nor a 2-endpoint container.
-    """
-    if isinstance(arc_or_endpoint, Endpoint):
-        return _is_arc_cut_set(k, ((arc_or_endpoint, k.twin(arc_or_endpoint)),))
-    elif isinstance(arc_or_endpoint, (set, frozenset, tuple, list)):
-        return _is_arc_cut_set(k, (arc_or_endpoint,))
-    else:
-        raise TypeError("arc_or_endpoint must be an Endpoint or an arc (set/tuple/list of two Endpoints).")
-
-
-def path_from_endpoint(
-    k: PlanarDiagram,
-    endpoint: Endpoint,
-    join_bivalent_vertices: bool = False,
-) -> list[Endpoint]:
-    """Follow a strand starting at `endpoint` until reaching a vertex (or a cycle closes).
-
-    For crossings, the path alternates “twin” and “across” at the crossing (position + 2).
-    For vertices, the path stops after stepping to the twin, unless degree-2 vertices
-    are configured as continuations.
-
-    Args:
-        k: Diagram.
-        endpoint: Starting endpoint (must be `Endpoint`).
-        join_bivalent_vertices: Continue through degree-2 vertices via their other
-            endpoint instead of stopping there.
-
-    Returns:
-        Ordered list of endpoints along the strand (endpoint, twin, next, twin, ...).
-    """
-    if not isinstance(endpoint, Endpoint):
-        raise TypeError(f"Endpoint {endpoint} should be of type Endpoint")
-
-    path: list[Endpoint] = []
-    ep: Endpoint = endpoint
-
-    while True:
-        path.append(ep)
-        path.append(twin_ep := k.twin(ep))  # jump to twin
-        if isinstance(k.nodes[twin_ep.node], Crossing):
-            ep = k.endpoint_from_pair((twin_ep.node, (twin_ep.position + 2) % 4))
-        elif (
-            join_bivalent_vertices
-            and isinstance(k.nodes[twin_ep.node], Vertex)
-            and k.degree(twin_ep.node) == 2
-        ):
-            ep = k.endpoint_from_pair((twin_ep.node, 1 - twin_ep.position))
-        else:
-            break
-        if ep is endpoint:
-            break
-
-    return path
-
-
-def edges(
-    k: PlanarDiagram,
-    join_bivalent_vertices: bool = False,
-    **endpoint_attributes,
-) -> list[list[Endpoint]]:
-    """Return ordered strands (“edges”) of the diagram.
-
-    Each edge is a list of endpoints starting at a vertex (or forming a closed component)
-    and proceeding through crossings as per `path_from_endpoint`. Endpoints can be
-    filtered by attributes via keyword arguments (e.g., `color="red"`).
-
-    Args:
-        k: Diagram
-        join_bivalent_vertices: If True, treats a bivalent (degree 2 vertex) vertex as part of a single edge.
-        **endpoint_attributes: Attribute filters that all endpoints in a strand must satisfy.
-
-    Returns:
-        List of strands, each a list of `Endpoint`.
-    """
-    list_of_edges: list[list[Endpoint]] = []
-    unused_endpoints = set(k.endpoints)
-
-    # terminal nodes (vertices); prefer to start from Outgoing/Ingoing endpoints if oriented
-    terminals = [
-        node
-        for node in k.nodes
-        if isinstance(k.nodes[node], Vertex)
-        and (not join_bivalent_vertices or k.degree(node) != 2)
-    ]
-
-    def _endpoints_have_attribute(eps: list[Endpoint], attr: dict) -> bool:
-        if not attr:
-            return True
-        for ept in eps:
-            for key, value in attr.items():
-                if key not in ept.attr or ept.attr[key] != value:
-                    return False
-        return True
-
-    priority = {OutgoingEndpoint: 0, IngoingEndpoint: 1, Endpoint: 2}
-    start_candidates = sorted(
-        (ep for node in terminals for ep in k.nodes[node]),
-        key=lambda x: priority.get(type(x), 3),
+    vertices = set(k.vertices)
+    k_edges = [edge for edge in edges(k) if edge[0].node in vertices]
+    return any(
+        {edge[i].node for edge in bonds for i in (0, -1)} == vertices
+        for bonds in combinations(k_edges, len(vertices) // 2)
     )
 
-    # Start with strands that originate at terminals
-    for ep in start_candidates:
-        if ep in unused_endpoints:
-            strand = path_from_endpoint(
-                k,
-                k.twin(ep),
-                join_bivalent_vertices=join_bivalent_vertices,
-            )
-            strand_set = set(strand)
-            if not strand_set.issubset(unused_endpoints):
-                raise ValueError(f"Endpoints {strand} should be unused")
-            unused_endpoints -= strand_set
-            if _endpoints_have_attribute(strand, endpoint_attributes):
-                list_of_edges.append(strand)
 
-    # Remaining strands correspond to closed components
-    while unused_endpoints:
-        start = next(iter(unused_endpoints))
-        strand = path_from_endpoint(
-            k,
-            start,
-            join_bivalent_vertices=join_bivalent_vertices,
-        )
-        strand_set = set(strand)
-        if not strand_set.issubset(unused_endpoints):
-            raise ValueError(f"Endpoints {strand} should be unused")
-        unused_endpoints -= strand_set
-        if _endpoints_have_attribute(strand, endpoint_attributes):
-            list_of_edges.append(strand)
-
-    return list_of_edges
-
-
-def overstrands(k: Diagram):
-    """Return a partition of endpoints into sets that belong to the same overstrand.
-
-    Overstrand relation:
-      - At each crossing, pair the two over-passing endpoints.
-      - Along arcs, pair twins.
-
-    Returns:
-        A list of sets (each set is an overstrand’s endpoints).
-    """
-    dsu = DisjointSetUnion(k.endpoints)
-    for c in k.crossings:
-        eps = k.endpoints[c]
-        dsu[eps[1]] = k.endpoint_from_pair(eps[3])
-    for ep1, ep2 in k.arcs:
-        dsu[ep1] = k.endpoint_from_pair(ep2)
-    return dsu.classes()
-
-def is_adjacent(k, obj1, obj2):
-    """Return True if `obj1` and `obj2` are adjacent to each other in the diagram."""
-
-    # node-node
-    if obj1 in k.nodes and obj2 in k.nodes:
-        return any(ep.node == obj2 for ep in k.nodes[obj1])
-
-    # endpoint-endpoint
-    if obj1 in k.endpoints and obj2 in k.endpoints:
-        return obj1.node == obj2.node
-
-    # arc-arc
-    if obj1 in k.arcs and obj2 in k.arcs:
-        print("yay")
-
-    return False
-
-def is_incident(k, obj1, obj2):
-    """Return True if `obj1` and `obj2` are incident to each other in the diagram."""
-    pass
-
-def is_knot_like_knotoid(knot):
-    _leafs = leafs(knot)
-    leafs_faces = [face for face in knot.faces if any(leaf in [ep.node for ep in face] for leaf in _leafs)]
-    return len(leafs_faces) == 1 and len(leafs_faces[0]) == 2
-
-def open_arc(k: PlanarDiagram, arc, inplace=False):
-    if not inplace:
-        k = k.copy()
-    ep1, ep2 = arc
-    node1 = unique_new_node_name(k)
-    k.add_node(node1, create_using=Vertex, degree=1)
-    node2 = unique_new_node_name(k)
-    k.add_node(node2, create_using=Vertex, degree=1)
-    #print("endpoints", ep1, ep2)
-    #print(type(ep1), type(ep2))
-
-    k.set_endpoint(ep1, (node2, 0), create_using=type(ep2))
-    k.set_endpoint((node2, 0), ep1, create_using=type(ep1))
-    k.set_endpoint(ep2, (node1, 0), create_using=type(ep1))
-    k.set_endpoint((node1, 0), ep2, create_using=type(ep2))
-
-    return k
-
-def _trivalent_graph_type(k: PlanarDiagram) -> str | None:
-    """Return "theta", "handcuff" or None, by following the three edges from one trivalent vertex.
-
-    Bivalent vertices are ignored (they only subdivide edges). Diagrams with any other vertices,
-    or with additional closed components, are neither theta curves nor handcuffs.
-    """
+def _trivalent_graph_type(k: Diagram) -> str | None:
+    """Return "theta" or "handcuff", or None if the diagram is neither of them. Bivalent vertices are ignored."""
     vertices = [v for v in k.vertices if k.degree(v) != 2]
     if len(vertices) != 2 or any(k.degree(v) != 3 for v in vertices):
         return None
 
     u, v = vertices
-    # k.nodes[node] holds the opposite endpoints, so their twins are the endpoints at the node
-    paths = {node: [path_from_endpoint(k, k.twin(ep), join_bivalent_vertices=True) for ep in k.nodes[node]]
-             for node in (u, v)}
+    paths = {
+        node: [path_from_endpoint(k, ep, join_bivalent_vertices=True) for ep in k.endpoints[node]] for node in vertices
+    }
 
-    # every endpoint must lie on one of the three edges (no extra closed components)
-    if len({ep for node in (u, v) for path in paths[node] for ep in path}) != len(k.endpoints):
+    # there are no other closed components
+    if len({ep for node in vertices for path in paths[node] for ep in path}) != len(k.endpoints):
         return None
 
-    # the number of edges between u and v is 3 (theta) or 1 (handcuff)
-    connecting_edges = sum(1 for path in paths[u] if path[-1].node == v)
-    return {3: "theta", 1: "handcuff"}.get(connecting_edges)
+    number_of_connecting_edges = sum(path[-1].node == v for path in paths[u])
+    return {3: "theta", 1: "handcuff"}.get(number_of_connecting_edges)
 
 
-def is_theta_curve(k: PlanarDiagram) -> bool:
-    """Return True if the diagram is a theta curve: two trivalent vertices joined by three edges."""
+def is_theta_curve(k: Diagram) -> bool:
+    """Return True if the diagram is a theta curve, i.e. two trivalent vertices connected by three edges."""
     return _trivalent_graph_type(k) == "theta"
 
 
-def is_handcuff(k: PlanarDiagram) -> bool:
-    """Return True if the diagram is a handcuff: two trivalent vertices, each with a loop, joined by one edge."""
+def is_handcuff(k: Diagram) -> bool:
+    """Return True if the diagram is a handcuff link, i.e. two trivalent vertices with loops, connected by an edge."""
     return _trivalent_graph_type(k) == "handcuff"
 
 
-def is_bonded_knot(k: PlanarDiagram):
-    deg_seq = degree_sequence(k)
+# Leaves, loops, and kinks
 
-    # check that there is an even number of degree 3 vertices
-    bonds = sum(1 for d in deg_seq if d == 3)
-    if bonds % 2 != 0:
-        return False
-    bonds //= 2  # number of bonds
-    # check that there are only degree 3 and degree 4 vetices
-    if any(d not in (3, 4) for d in deg_seq):
-        return False
 
-    # try to color the bonds
-    from itertools import combinations
+def is_leaf(k: Diagram, node: Hashable) -> bool:
+    """Return True if the node is a vertex of degree 1."""
+    return isinstance(k.nodes[node], Vertex) and k.degree(node) == 1
 
-    found_bond_coloring = False
 
-    for colored in combinations(edges(k), bonds):
-        colored_edges = [_ for __ in colored for _ in __]  # flatten
-        if all(sum(ep in colored_edges for ep in k.nodes[v]) == 1 for v in k.vertices):
-            found_bond_coloring = True
+def leafs(k: Diagram) -> set[Hashable]:
+    """Return the vertices of degree 1."""
+    return {v for v in k.vertices if k.degree(v) == 1}
 
-    return found_bond_coloring
 
-if __name__ == "__main__":
-    pass
+def adjacent_leafs(k: Diagram, node: Hashable) -> set[Hashable]:
+    """Return the leaves that are adjacent to a node."""
+    return {ep.node for ep in k.nodes[node] if is_leaf(k, ep.node)}
+
+
+def is_loop(k: Diagram, arc_or_endpoint: Arc | Endpoint) -> bool:
+    """Return True if the arc, or the arc at the endpoint, is a loop, i.e. both of its endpoints are at the same vertex.
+
+    An arc that connects a crossing with itself is not a loop, see :func:`is_kink`.
+    """
+    if isinstance(arc_or_endpoint, Endpoint):
+        ep1, ep2 = arc_or_endpoint, k.twin(arc_or_endpoint)
+    else:
+        ep1, ep2 = arc_or_endpoint
+    return ep1.node == ep2.node and isinstance(k.nodes[ep1.node], Vertex)
+
+
+def loops(k: Diagram) -> list[Arc]:
+    """Return all arcs that are loops."""
+    return [arc for arc in k.arcs if is_loop(k, arc)]
+
+
+def is_kink(k: Diagram, endpoint: Endpoint) -> bool:
+    """Return True if the endpoint is a face of length 1 at a crossing, i.e. a Reidemeister 1 move can be made.
+
+    The twin of such an endpoint is the previous endpoint (in the CCW order) of the crossing.
+    """
+    node, position = endpoint
+    return isinstance(k.nodes[node], Crossing) and tuple(k.nodes[node][(position - 1) % 4]) == (node, position)
+
+
+def kinks(k: Diagram, crossing: Hashable | None = None) -> set[Endpoint]:
+    """Return the endpoints that are kinks, see :func:`is_kink`. If a crossing is given, only the ones at the crossing.
+
+    Raises:
+        ValueError: If the given node is not a crossing.
+    """
+    if crossing is not None and not isinstance(k.nodes[crossing], Crossing):
+        raise ValueError(f"The node {crossing} is not a crossing")
+    endpoints = k.endpoints if crossing is None else k.endpoints[crossing]
+    return {ep for ep in endpoints if is_kink(k, ep)}
+
+
+def kink_region_iterator(k: Diagram, of_node: Hashable | None = None) -> Iterator[list[Endpoint]]:
+    """Iterate over the faces of length 1 at crossings, or only at the crossing ``of_node``.
+
+    A face is given by a list with one endpoint.
+    """
+    for node in k.crossings if of_node is None else (of_node,):
+        yield from ([ep] for ep in k.nodes[node] if ep.node == node and is_kink(k, ep))
+
+
+# Bridges
+
+
+def bridges(k: Diagram) -> set[Arc]:
+    """Return the bridges, i.e. the arcs whose removal disconnects a component of the diagram.
+
+    An arc is a bridge if both of its endpoints lie on the same face.
+    """
+    face_of_endpoint = {ep: i for i, face in enumerate(k.faces) for ep in face}
+    return {arc for arc in k.arcs if len({face_of_endpoint[ep] for ep in arc}) == 1}
+
+
+def is_bridge(k: Diagram, arc_or_endpoint: Arc | Endpoint) -> bool:
+    """Return True if the arc, or the arc at the endpoint, is a bridge, see :func:`bridges`.
+
+    Raises:
+        TypeError: If the argument is not an endpoint or an arc.
+    """
+    if isinstance(arc_or_endpoint, Endpoint):
+        arc = k.arcs[arc_or_endpoint]
+    elif isinstance(arc_or_endpoint, (set, frozenset, tuple, list)):
+        arc = frozenset(arc_or_endpoint)
+    else:
+        raise TypeError("arc_or_endpoint must be an Endpoint or an arc (set/tuple/list of two Endpoints).")
+    return _is_arc_cut_set(k, (arc,))
+
+
+# Edges and strands
+
+
+def path_from_endpoint(k: Diagram, endpoint: Endpoint, join_bivalent_vertices: bool = False) -> list[Endpoint]:
+    """Return the path that starts at an endpoint and passes through crossings to the opposite endpoints.
+
+    The path ends at the first vertex or when it returns to the starting endpoint.
+
+    Args:
+        k: Diagram.
+        endpoint: Starting endpoint.
+        join_bivalent_vertices: If True, the path also passes through bivalent vertices.
+
+    Returns:
+        List of endpoints, where every two consecutive endpoints at even and odd indices form an arc.
+
+    Raises:
+        TypeError: If ``endpoint`` is not an instance of ``Endpoint``.
+    """
+    if not isinstance(endpoint, Endpoint):
+        raise TypeError(f"Endpoint {endpoint} should be of type Endpoint")
+
+    path = []
+    ep = k.endpoints[tuple(endpoint)]
+    while True:
+        twin = k.twin(ep)
+        path += [ep, twin]
+        inst = k.nodes[twin.node]
+        if isinstance(inst, (Crossing, VirtualCrossing)):
+            opposite_position = (twin.position + 2) % 4
+        elif join_bivalent_vertices and len(inst) == 2:
+            opposite_position = 1 - twin.position
+        else:
+            return path
+        if (twin.node, opposite_position) == tuple(endpoint):
+            return path
+        ep = k.endpoints[twin.node, opposite_position]
+
+
+def edges(k: Diagram, join_bivalent_vertices: bool = False, **endpoint_attributes: Any) -> list[list[Endpoint]]:
+    """Return the edges of a graph, i.e. the paths between vertices, and the closed components.
+
+    An edge is given by a list of endpoints, see :func:`path_from_endpoint`. An edge between two vertices starts and
+    ends at a vertex. In an oriented diagram, an edge is listed against its orientation, i.e. it starts with an ingoing
+    endpoint. The order of the edges and their starting endpoints do not depend on the run of the program.
+
+    Args:
+        k: Diagram.
+        join_bivalent_vertices: If True, bivalent vertices are not treated as ends of edges.
+        **endpoint_attributes: If given, return only the edges whose endpoints all have these attributes,
+            e.g. ``color="red"``.
+
+    Example:
+        >>> import knotpy as kp
+        >>> kp.edges(kp.from_knotpy_notation("a=V(b0 b1 b2) b=V(a0 a1 a2)"))
+        [[a0, b0], [a1, b1], [a2, b2]]
+    """
+
+    def is_vertex(node: Hashable) -> bool:
+        return isinstance(k.nodes[node], Vertex) and not (join_bivalent_vertices and k.degree(node) == 2)
+
+    # first the edges that start at vertices, then the closed components
+    order = {IngoingEndpoint: 0, OutgoingEndpoint: 1, Endpoint: 0}
+    vertex_endpoints = sorted((ep for v in k.vertices if is_vertex(v) for ep in k.endpoints[v]),
+                              key=lambda ep: order[type(ep)])
+    other_endpoints = sorted((ep for ep in k.endpoints if not is_vertex(ep.node)),
+                             key=lambda ep: (order[type(ep)], type(ep.node).__name__, ep.node, ep.position))
+
+    result = []
+    visited = set()
+    for ep in vertex_endpoints + other_endpoints:
+        if ep in visited:
+            continue
+        path = path_from_endpoint(k, ep, join_bivalent_vertices=join_bivalent_vertices)
+        visited.update(path)
+        if all(key in ep.attr and ep.attr[key] == value for ep in path for key, value in endpoint_attributes.items()):
+            result.append(path)
+    return result
+
+
+def overstrands(k: Diagram) -> list[set[Endpoint]]:
+    """Return the overstrands, i.e. the parts of the diagram between two consecutive undercrossings (or vertices).
+
+    An overstrand is given by the set of its endpoints. The overstrands are the generators of the Wirtinger
+    presentation.
+    """
+    dsu = DisjointSetUnion(k.endpoints)
+    for node, inst in k.nodes.items():
+        if isinstance(inst, (Crossing, VirtualCrossing)):
+            endpoints = k.endpoints[node]
+            dsu[endpoints[1]] = endpoints[3]
+            if isinstance(inst, VirtualCrossing):
+                dsu[endpoints[0]] = endpoints[2]
+    for ep1, ep2 in k.arcs:
+        dsu[ep1] = ep2
+    return dsu.classes()
+
+
+def open_arc(k: Diagram, arc: Collection[Endpoint], inplace: bool = False) -> Diagram:
+    """Cut an arc. Both of its ends become leaves, e.g. a knot becomes a knotoid.
+
+    If ``inplace`` is True, change ``k``, otherwise return a copy.
+    """
+    if not inplace:
+        k = k.copy()
+    ep1, ep2 = _ordered_arc(k, arc)
+    leaf2, leaf1 = multiple_unique_new_node_names(k, 2)
+    k.add_vertices_from((leaf2, leaf1), degree=1)
+    k.set_arc((ep1, type(ep2)(leaf1, 0, **ep2.attr)))
+    k.set_arc((ep2, type(ep1)(leaf2, 0, **ep1.attr)))
+    return k
+
+
+# Adjacency
+
+
+def is_adjacent(k: Diagram, obj1: Hashable | Endpoint | Arc, obj2: Hashable | Endpoint | Arc) -> bool:
+    """Return True if two objects of the same type are adjacent.
+
+    Nodes are adjacent if they are connected by an arc, endpoints are adjacent if they are at the same node, and arcs
+    are adjacent if they have a common node.
+    """
+    if obj1 in k.nodes and obj2 in k.nodes:
+        return any(ep.node == obj2 for ep in k.nodes[obj1])
+    if obj1 in k.endpoints and obj2 in k.endpoints:
+        return obj1.node == obj2.node
+    if obj1 in k.arcs and obj2 in k.arcs:
+        return not {ep.node for ep in obj1}.isdisjoint(ep.node for ep in obj2)
+    return False
+
+
+def is_incident(k: Diagram, obj1: Hashable | Endpoint | Arc, obj2: Hashable | Endpoint | Arc) -> bool:
+    """Return True if one object lies on the other, i.e. a node on an arc, an endpoint at a node or on an arc."""
+    if obj1 in k.arcs:
+        obj1, obj2 = obj2, obj1
+    if obj2 in k.arcs:
+        return any(obj1 in (ep, ep.node) for ep in obj2)
+    if obj1 in k.endpoints:
+        obj1, obj2 = obj2, obj1
+    return obj1 in k.nodes and obj2 in k.endpoints and obj2.node == obj1

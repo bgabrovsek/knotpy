@@ -1,13 +1,6 @@
-# knotpy/algorithms/remove.py
+"""Remove arcs, loops, unknots, and vertices of degree 0 and 2."""
 
-"""
-Utilities for removing structure from planar diagrams:
-- empty nodes
-- a specific arc
-- all loops
-- unknots
-- bivalent (degree-2) vertices
-"""
+from __future__ import annotations
 
 __all__ = [
     "remove_empty_nodes",
@@ -20,176 +13,101 @@ __all__ = [
 __version__ = "1.0"
 __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
-from knotpy.classes.planardiagram import PlanarDiagram
-from knotpy.algorithms.topology import loops
-from knotpy.algorithms.topology import _is_vertex_an_unknot  # used intentionally
+from collections.abc import Hashable
+
+from knotpy.algorithms.topology import _is_vertex_an_unknot, loops
+from knotpy.classes.endpoint import Arc
+from knotpy.classes.node import Vertex
+from knotpy.classes.planardiagram import Diagram
 
 
-def remove_empty_nodes(k: PlanarDiagram, inplace: bool = True) -> PlanarDiagram:
-    """Remove all nodes with degree 0.
-
-    Args:
-        k: Diagram to clean.
-        inplace: If False, operate on a copy.
-
-    Returns:
-        The mutated diagram (or the new copy if ``inplace=False``).
-    """
+def remove_empty_nodes(k: Diagram, inplace: bool = True) -> Diagram:
+    """Remove all nodes of degree 0. If not ``inplace``, return a copy."""
     if not inplace:
         k = k.copy()
-
-    for n in list(k.nodes):
-        if not k.nodes[n]:
-            k.remove_node(n)
+    for node in list(k.nodes):
+        if k.degree(node) == 0:
+            k.remove_node(node)
     return k
 
 
-def remove_arc(k: PlanarDiagram, arc_for_removing: frozenset, inplace: bool = True) -> PlanarDiagram:
-    """Remove a single arc.
-
-    Args:
-        k: Diagram to modify.
-        arc_for_removing: The arc to remove (conventionally a ``frozenset`` of two endpoints).
-        inplace: If False, operate on a copy.
-
-    Returns:
-        The mutated diagram (or the new copy if ``inplace=False``).
-    """
+def remove_arc(k: Diagram, arc_for_removing: Arc, inplace: bool = True) -> Diagram:
+    """Remove an arc and the name of the diagram. If not ``inplace``, return a copy."""
     if not inplace:
         k = k.copy()
-
-    # Clear human name if present (canonical naming may change after removal)
-    if "name" in k.attr:
-        del k.attr["name"]
-
-    k.remove_arc(arc_for_removing=arc_for_removing)
+    k.attr.pop("name", None)
+    k.remove_arc(arc_for_removing)
     return k
 
 
-def remove_loops(k: PlanarDiagram) -> int:
-    """Remove all loops (arcs whose endpoints share the same node).
-
-    Operates in place.
-
-    Args:
-        k: Diagram to modify.
-
-    Returns:
-        The number of removed loops.
-    """
+def remove_loops(k: Diagram) -> int:
+    """Remove all loops in place and return the number of removed loops. The name of the diagram is also removed."""
+    k.attr.pop("name", None)
     count = 0
-    # Repeatedly query loops; remove one by one
-    while (ls := loops(k)):
-        k.remove_arc(ls[0])
+    while arcs := loops(k):
+        k.remove_arc(arcs[0])  # the positions of other endpoints can change
         count += 1
-
-    if "name" in k.attr:
-        del k.attr["name"]
-
     return count
 
 
-def remove_unknots(k: PlanarDiagram, max_unknots: int | None = None) -> int:
-    """Remove disjoint unknots (degree-2 looped vertices) from the diagram.
+def remove_unknots(k: Diagram, max_unknots: int | None = None) -> int:
+    """Remove disjoint unknots (bivalent vertices with a loop) in place and return the number of removed unknots.
 
     Args:
-        k: Diagram to modify (in place).
-        max_unknots: If provided, remove at most this many unknots.
-
-    Returns:
-        Number of removed unknots.
+        k: Diagram, changed in place.
+        max_unknots: If given, remove at most this many unknots.
     """
-    vertices = [v for v in k.vertices if _is_vertex_an_unknot(k, v)]
-    if max_unknots is not None:
-        vertices = vertices[:max_unknots]
-
-    for v in vertices:
+    unknots = [v for v in k.vertices if _is_vertex_an_unknot(k, v)][:max_unknots]
+    for v in unknots:
         k.remove_node(v, remove_incident_endpoints=True)
+    return len(unknots)
 
-    return len(vertices)
 
-
-def remove_bivalent_vertex(k: PlanarDiagram, node, keep_if_unknot: bool = True) -> None:
-    """Remove a degree-2 vertex by splicing its incident edges.
-
-    If both incident arcs form a trivial loop at the same vertex and
-    ``keep_if_unknot`` is True, the vertex is kept.
+def remove_bivalent_vertex(k: Diagram, node: Hashable, keep_if_unknot: bool = True) -> None:
+    """Remove a bivalent vertex and join its two arcs into one.
 
     Args:
-        k: Diagram to modify (in place).
-        node: The degree-2 vertex to remove.
-        keep_if_unknot: Preserve the vertex if it is the center of an unknot.
+        k: Diagram, changed in place.
+        node: Vertex of degree 2.
+        keep_if_unknot: If True, a vertex with a loop (an unknot) is not removed.
 
     Raises:
-        ValueError: If ``node`` is not degree-2.
+        ValueError: If the node is not a bivalent vertex or if its arcs do not have compatible orientations.
     """
-    if k.degree(node) != 2:
+    if not isinstance(k.nodes[node], Vertex) or k.degree(node) != 2:
         raise ValueError(f"Node {node} is not a bivalent vertex.")
 
-    ep_a, ep_b = k.nodes[node]
-
-    # keep trivial loop (optional)
-    if keep_if_unknot and ep_a.node == ep_b.node == node:
+    if _is_vertex_an_unknot(k, node):
+        if not keep_if_unknot:
+            k.remove_node(node, remove_incident_endpoints=True)
         return
 
-    # splice
-    k.set_endpoint(ep_a, ep_b)
-    k.set_endpoint(ep_b, ep_a)
+    ep1, ep2 = k.nodes[node]
+    if k.is_oriented() and type(ep1) is type(ep2):
+        raise ValueError(f"The arcs at the vertex {node} do not have compatible orientations.")
+
+    k.set_arc((ep1, ep2))
     k.remove_node(node, remove_incident_endpoints=False)
 
 
-def remove_bivalent_vertices(k: PlanarDiagram, match_attributes: bool = False) -> int:
-    """Remove all degree-2 vertices by splicing their incident edges.
+def remove_bivalent_vertices(k: Diagram, match_attributes: bool = False) -> int:
+    """Remove all bivalent vertices in place and return the number of removed vertices.
+
+    Unknots and vertices where the orientations of both arcs are not compatible are not removed.
 
     Args:
-        k: Diagram to modify (in place).
-        match_attributes: If True, only remove a bivalent vertex when the
-            four adjacent/incident endpoints have matching attributes in pairs
-            (i.e., compatible to splice). If False, remove regardless of attrs.
-
-    Returns:
-        The number of removed bivalent vertices.
-
-    Notes:
-        - Loops are never spliced here.
-        - For oriented diagrams, vertices whose two outward endpoints have the
-          same direction are skipped (incoherent pairing).
+        k: Diagram, changed in place.
+        match_attributes: If True, remove only vertices whose arcs have equal attributes (e.g., color).
     """
-    if not hasattr(k, "vertices"):
-        raise TypeError(f"Cannot remove bivalent vertices from type {type(k)}.")
-
-    removed = 0
-    candidates = {node for node in k.vertices if len(k.nodes[node]) == 2}
-
-    while candidates:
-        node = candidates.pop()
-
-        # incident endpoints at node
-        b0 = k.endpoint_from_pair((node, 0))
-        a0 = k.twin(b0)
-        b1 = k.endpoint_from_pair((node, 1))
-        a1 = k.twin(b1)
-
-        # keep loops intact
-        if b0.node == a0.node or b1.node == a1.node:
+    count = 0
+    for node in [v for v in k.vertices if k.degree(v) == 2]:
+        if _is_vertex_an_unknot(k, node):
             continue
-
-        # oriented: skip incoherent pairing
-        if k.is_oriented() and (type(a0) is type(a1)):
+        ep1, ep2 = k.nodes[node]
+        if k.is_oriented() and type(ep1) is type(ep2):
             continue
-
-        # attribute compatibility gate (only remove if they match when requested)
-        if match_attributes and not (b0.attr == a0.attr == b1.attr == a1.attr):
+        if match_attributes and not ep1.attr == ep2.attr == k.twin(ep1).attr == k.twin(ep2).attr:
             continue
-
-        # splice a0 <-> a1
-        k.nodes[a0.node][a0.position] = a1
-        k.nodes[a1.node][a1.position] = a0
-        k.remove_node(node_for_removing=node, remove_incident_endpoints=False)
-        removed += 1
-
-    return removed
-
-
-if __name__ == "__main__":
-    pass
+        remove_bivalent_vertex(k, node)
+        count += 1
+    return count

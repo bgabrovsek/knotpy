@@ -1,167 +1,97 @@
-# knotpy/algorithms/subdivide.py
+"""Subdivide arcs by bivalent vertices or crossings."""
 
-from knotpy.classes.planardiagram import PlanarDiagram
-from knotpy.classes.node import Vertex
-from knotpy.classes.endpoint import Endpoint
+from __future__ import annotations
+
+__all__ = ["subdivide_arc", "subdivide_endpoint", "subdivide_endpoint_by_crossing", "subdivide_arcs_around_node"]
+__version__ = "0.1"
+__author__ = "Boštjan Gabrovšek"
+
+from collections.abc import Collection, Hashable
+from typing import Any
+
 from knotpy.algorithms.naming import unique_new_node_name
+from knotpy.classes.endpoint import Endpoint, IngoingEndpoint
+from knotpy.classes.node import Vertex
+from knotpy.classes.planardiagram import Diagram
+
+
+def _ordered_arc(k: Diagram, arc: Collection[Endpoint | tuple[Hashable, int]]) -> tuple[Endpoint, Endpoint]:
+    """Return the endpoints of an arc in a fixed order.
+
+    The order of a pair is kept. The endpoints of a (frozen)set are sorted by nodes and positions, in an oriented
+    diagram, the outgoing endpoint is the first one.
+    """
+    endpoints = [k.endpoint_from_pair(ep) for ep in arc]
+    if isinstance(arc, (set, frozenset)):
+        endpoints.sort(key=lambda ep: (type(ep) is IngoingEndpoint, type(ep.node).__name__, ep.node, ep.position))
+    ep1, ep2 = endpoints
+    return ep1, ep2
 
 
 def subdivide_arc(
-    k: PlanarDiagram,
-    arc,  # typically: frozenset[{(node, pos), (node, pos)}] but tuples/lists also work
-    new_node_name: str | None = None,
-    **attr,
-) -> str:
-    """Subdivide an arc by inserting a new 2-valent vertex.
-
-    If ``arc`` is not a set (e.g., tuple/list), the new node is inserted between
-    the two endpoints given. Order does not matter.
+    k: Diagram,
+    arc: Collection[Endpoint | tuple[Hashable, int]],
+    new_node_name: Hashable | None = None,
+    **attr: Any,
+) -> Hashable:
+    """Subdivide an arc by a new bivalent vertex and return the name of the vertex.
 
     Args:
-        k: Planar diagram to modify (in place).
-        arc: Two endpoints defining the arc to subdivide. Usually a
-            ``frozenset`` of two endpoints, but tuples/lists also work.
-            Each endpoint can be a pair ``(node, position)`` or an ``Endpoint``.
-        new_node_name: Optional explicit name for the new node.
-        **attr: Extra attributes to apply to the newly created endpoints.
-
-    Returns:
-        The name of the newly created node.
+        k: Diagram, changed in place.
+        arc: Two endpoints. If they are given as a list or tuple, the first one is adjacent to the position 0 of the
+            new vertex and the second one to the position 1.
+        new_node_name: Name of the vertex. If None, a new name is generated.
+        **attr: Attributes added to the endpoints of both new arcs.
     """
-    endpoint_a, endpoint_b = arc
-
-    endpoint_a = k.endpoint_from_pair(endpoint_a)
-    endpoint_b = k.endpoint_from_pair(endpoint_b)
-
-    a_attr = endpoint_a.attr | attr
-    b_attr = endpoint_b.attr | attr
-
+    ep1, ep2 = _ordered_arc(k, arc)
     if new_node_name is None:
         new_node_name = unique_new_node_name(k)
 
     k.add_node(node_for_adding=new_node_name, create_using=Vertex, degree=2)
-
-    # Connect new node position 0 to endpoint_a; update both directions
-    k.set_endpoint(
-        endpoint_for_setting=(new_node_name, 0),
-        adjacent_endpoint=(endpoint_a.node, endpoint_a.position),
-        create_using=type(endpoint_a),
-        **b_attr,
-    )
-    k.set_endpoint(
-        endpoint_for_setting=(endpoint_a.node, endpoint_a.position),
-        adjacent_endpoint=(new_node_name, 0),
-        create_using=type(endpoint_b),
-        **a_attr,
-    )
-
-    # Connect new node position 1 to endpoint_b; update both directions
-    k.set_endpoint(
-        endpoint_for_setting=(new_node_name, 1),
-        adjacent_endpoint=(endpoint_b.node, endpoint_b.position),
-        create_using=type(endpoint_b),
-        **b_attr,
-    )
-    k.set_endpoint(
-        endpoint_for_setting=(endpoint_b.node, endpoint_b.position),
-        adjacent_endpoint=(new_node_name, 1),
-        create_using=type(endpoint_a),
-        **a_attr,
-    )
-
+    k.set_arc((ep1, type(ep2)(new_node_name, 0, **ep2.attr)), **attr)
+    k.set_arc((ep2, type(ep1)(new_node_name, 1, **ep1.attr)), **attr)
     return new_node_name
 
 
-def subdivide_endpoint(k: PlanarDiagram, endpoint: Endpoint | tuple, **attr) -> str:
-    """Subdivide an endpoint by inserting a new 2-valent vertex on its incident arc.
+def subdivide_endpoint(k: Diagram, endpoint: Endpoint | tuple[Hashable, int], **attr: Any) -> Hashable:
+    """Subdivide the arc at an endpoint by a new bivalent vertex and return the name of the vertex.
 
-    The created node will have the given ``endpoint`` at position 0, and its twin at
-    position 1 (via a call to :func:`subdivide_arc`).
+    The endpoint is adjacent to the position 0 of the new vertex and its twin to the position 1.
 
     Args:
-        k: Planar diagram to modify (in place).
-        endpoint: An ``Endpoint`` instance or a pair ``(node, position)``.
-        **attr: Extra attributes to apply to the newly created endpoints.
-
-    Returns:
-        The name of the newly created node.
+        k: Diagram, changed in place.
+        endpoint: Endpoint or pair (node, position).
+        **attr: Attributes added to the endpoints of both new arcs.
     """
-    return subdivide_arc(k, [endpoint, k.twin(endpoint)], new_node_name=None, **attr)
+    return subdivide_arc(k, (endpoint, k.twin(endpoint)), **attr)
 
 
 def subdivide_endpoint_by_crossing(
-    k: PlanarDiagram,
-    endpoint: Endpoint | tuple,
-    crossing_position: int,
-    **attr,
-) -> str:
-    """Insert a new crossing on the arc incident to ``endpoint``.
+    k: Diagram, endpoint: Endpoint | tuple[Hashable, int], crossing_position: int, **attr: Any
+) -> Hashable:
+    """Insert a new crossing on the arc at an endpoint and return the name of the crossing.
 
-    The new crossing connects at ``crossing_position`` and its opposite position
-    (``+2 mod 4``) to the twin. This is a specialized subdivision producing a 4-valent
-    crossing instead of a 2-valent vertex.
+    The diagram is not valid until the other two endpoints of the crossing are set.
 
     Args:
-        k: Planar diagram to modify (in place).
-        endpoint: An ``Endpoint`` instance or a pair ``(node, position)``.
-        crossing_position: Position (0..3), normalized mod 4, where the endpoint is attached.
-        **attr: Attributes for the new crossing.
-
-    Returns:
-        The name of the newly created crossing node.
+        k: Diagram, changed in place.
+        endpoint: Endpoint or pair (node, position).
+        crossing_position: Position (modulo 4) at the crossing that is adjacent to the endpoint. The twin of the
+            endpoint is adjacent to the opposite position. If even, the arc goes under.
+        **attr: Attributes of the crossing.
     """
-    endpoint = k.endpoint_from_pair(endpoint)
-    twin_endpoint = k.twin(endpoint)
-
-    new_node_name = unique_new_node_name(k)
-    crossing_position = crossing_position % 4
-
-    k.add_crossing(crossing_for_adding=new_node_name, **attr)
-
-    # Connect crossing_position with endpoint; and its opposite with twin
-    k.set_endpoint(
-        endpoint_for_setting=(new_node_name, crossing_position),
-        adjacent_endpoint=(endpoint.node, endpoint.position),
-        create_using=type(twin_endpoint),
-        **twin_endpoint.attr,
-    )
-    k.set_endpoint(
-        endpoint_for_setting=(endpoint.node, endpoint.position),
-        adjacent_endpoint=(new_node_name, crossing_position),
-        create_using=type(endpoint),
-        **endpoint.attr,
-    )
-
-    k.set_endpoint(
-        endpoint_for_setting=(new_node_name, (crossing_position + 2) % 4),
-        adjacent_endpoint=(twin_endpoint.node, twin_endpoint.position),
-        create_using=type(twin_endpoint),
-        **twin_endpoint.attr,
-    )
-    k.set_endpoint(
-        endpoint_for_setting=(twin_endpoint.node, twin_endpoint.position),
-        adjacent_endpoint=(new_node_name, (crossing_position + 2) % 4),
-        create_using=type(endpoint),
-        **endpoint.attr,
-    )
-
-    return new_node_name
+    ep = k.endpoint_from_pair(endpoint)
+    twin = k.twin(ep)
+    crossing = unique_new_node_name(k)
+    k.add_crossing(crossing, **attr)
+    k.set_arc((ep, type(twin)(crossing, crossing_position % 4, **twin.attr)))
+    k.set_arc((twin, type(ep)(crossing, (crossing_position + 2) % 4, **ep.attr)))
+    return crossing
 
 
-def subdivide_arcs_around_node(k: PlanarDiagram, node) -> list[str]:
-    """Subdivide all arcs incident to ``node`` (in place).
+def subdivide_arcs_around_node(k: Diagram, node: Hashable) -> list[Hashable]:
+    """Subdivide the arc at every endpoint of a node by a bivalent vertex and return the names of the vertices.
 
-    For each incident endpoint at ``node``, insert a new 2-valent vertex on that arc.
-
-    Args:
-        k: Planar diagram to modify (in place).
-        node: Node label whose incident arcs will be subdivided.
-
-    Returns:
-        A list of newly created node names, one per incident arc.
+    A loop is subdivided by two vertices.
     """
-    return [subdivide_endpoint(k, endpoint=ep) for ep in k.nodes[node]]
-
-
-if __name__ == "__main__":
-    pass
+    return [subdivide_endpoint(k, endpoint=ep) for ep in list(k.nodes[node])]

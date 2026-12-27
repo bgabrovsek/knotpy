@@ -1,10 +1,4 @@
-# knotpy/algorithms/closure.py
-"""
-Closure of an open knot (knotoid).
-
-Provides underpass, overpass, and double-sided (over+under) closures by routing a path
-through faces in the dual planar diagram.
-"""
+"""Closures of knotoids, i.e. of diagrams with two open ends."""
 
 from __future__ import annotations
 
@@ -13,201 +7,117 @@ __version__ = "0.1"
 __author__ = "Boštjan Gabrovšek"
 
 from collections import deque
+from collections.abc import Hashable
 
-from knotpy.classes.planardiagram import PlanarDiagram
 from knotpy.algorithms.duality import dual_planar_diagram
-from knotpy.algorithms.remove import remove_bivalent_vertex
 from knotpy.algorithms.naming import unique_new_node_name
+from knotpy.algorithms.remove import remove_bivalent_vertex
+from knotpy.classes.endpoint import Endpoint
+from knotpy.classes.planardiagram import Diagram
 
 
-def _bfs_shortest_path(graph: PlanarDiagram, start, goal):
-    """
-    Find the shortest path in a graph using the Breadth-First Search (BFS) algorithm.
-
-    This function explores paths in a graph layer by layer starting from the `start` node to
-    find the shortest possible path to the `goal` node. The function returns the shortest
-    path if one exists. If no path exists between `start` and `goal`, the function returns None.
-
-    Args:
-        graph (PlanarDiagram): The graph structure to search, where nodes and connections are
-            defined as per the PlanarDiagram class or equivalent structure.
-        start: The starting node for the search.
-        goal: The target node to find the shortest path to.
-
-    Returns:
-        list: A list representing the nodes in the shortest path from `start` to `goal`,
-            including both endpoints. If no path exists, returns None.
-    """
-    # Queue for exploring nodes and tracking paths
+def _bfs_shortest_path(graph: Diagram, start: Hashable, goal: Hashable) -> list | None:
+    """Return the nodes of a shortest path between two nodes, or None if there is no path."""
     queue = deque([[start]])
-    visited = set()
-
+    visited = {start}
     while queue:
-        # Get the current path and node
         path = queue.popleft()
-        node = path[-1]
-
-        # Check if the goal is reached
-        if node == goal:
-            return path  # This is the shortest path
-
-        # If the node hasn't been visited yet, explore its neighbors
-        if node not in visited:
-            visited.add(node)
-            for neighbor in graph.nodes[node]:
-                new_path = list(path)
-                new_path.append(neighbor.node)
-                queue.append(new_path)
-
-    return None  # Return None if no path exists between start and goal
-
-
-def _face_intersection_arc(k: PlanarDiagram, f, g):
-    """Return the oriented arc shared by consecutive faces ``f`` and ``g``.
-
-    If face ``f`` contains arc ``(A, B)``, face ``g`` should contain ``(B, A)``.
-    The returned pair is oriented so that the first endpoint is CCW with respect to ``f``.
-    """
-    for i in range(len(f)):
-        f_pair = (f[i], f[(i + 1) % len(f)])
-        for j in range(len(g)):
-            g_pair = (g[j], g[(j + 1) % len(g)])
-            if (
-                f_pair[0].node == g_pair[1].node
-                and f_pair[1].node == g_pair[0].node
-                and (f_pair[1].position + 1) % k.degree(f_pair[1].node) == g_pair[0].position
-            ):
-                return f_pair[1], g_pair[1]
+        if path[-1] == goal:
+            return path
+        for ep in graph.nodes[path[-1]]:
+            if ep.node not in visited:
+                visited.add(ep.node)
+                queue.append([*path, ep.node])
     return None
 
 
-def _underpass_closure(k: PlanarDiagram, A, B, arcs):
-    """Perform an underpass closure from leaf ``A`` to leaf ``B`` along ``arcs``."""
-    k = k.copy()
-    previous_open_endpoint = (A, 1)
-    for ep_f, ep_g in arcs:
-        crossing = unique_new_node_name(k)
-        k.add_crossing(crossing_for_adding=crossing)
-        k.set_arc((previous_open_endpoint, (crossing, 0)))
-        k.set_arc((ep_f, (crossing, 3)))
-        k.set_arc((ep_g, (crossing, 1)))
-        previous_open_endpoint = (crossing, 2)
-    k.set_arc((previous_open_endpoint, (B, 1)))
+def _shortest_path_between_ends(k: Diagram) -> tuple[Hashable, Hashable, list[tuple[Endpoint, Endpoint]]]:
+    """Return the two leaves A and B, and the arcs crossed by a shortest path from A to B.
 
-    if k.degree(A) != 2 or k.degree(B) != 2:
-        raise ValueError("The leaves should have degree 2 after underpass closure.")
-    remove_bivalent_vertex(k, A)
-    remove_bivalent_vertex(k, B)
-    return k
-
-
-def _overpass_closure(k: PlanarDiagram, A, B, arcs):
-    """Perform an overpass closure from leaf ``A`` to leaf ``B`` along ``arcs``."""
-    k = k.copy()
-    previous_open_endpoint = (A, 1)
-    for ep_f, ep_g in arcs:
-        crossing = unique_new_node_name(k)
-        k.add_crossing(crossing_for_adding=crossing)
-        k.set_arc((previous_open_endpoint, (crossing, 1)))
-        k.set_arc((ep_f, (crossing, 0)))
-        k.set_arc((ep_g, (crossing, 2)))
-        previous_open_endpoint = (crossing, 3)
-    k.set_arc((previous_open_endpoint, (B, 1)))
-
-    if k.degree(A) != 2 or k.degree(B) != 2:
-        raise ValueError("The leaves should have degree 2 after overpass closure.")
-    remove_bivalent_vertex(k, A)
-    remove_bivalent_vertex(k, B)
-    return k
-
-
-def _over_and_under_closure(k: PlanarDiagram, A, B, arcs):
-    """Perform a double-sided closure: one overpass and one underpass from ``A`` to ``B``."""
-    k = k.copy()
-    previous_open_endpoint_over = (A, 1)
-    previous_open_endpoint_under = (A, 2)
-    for ep_f, ep_g in arcs:
-        crossing_over = unique_new_node_name(k)
-        k.add_crossing(crossing_for_adding=crossing_over)
-        crossing_under = unique_new_node_name(k)
-        k.add_crossing(crossing_for_adding=crossing_under)
-
-        k.set_arc((previous_open_endpoint_over, (crossing_over, 1)))
-        k.set_arc((previous_open_endpoint_under, (crossing_under, 0)))
-
-        k.set_arc((ep_g, (crossing_over, 2)))
-        k.set_arc((ep_f, (crossing_under, 3)))
-        k.set_arc(((crossing_over, 0), (crossing_under, 1)))
-
-        previous_open_endpoint_over = (crossing_over, 3)
-        previous_open_endpoint_under = (crossing_under, 2)
-
-    k.set_arc((previous_open_endpoint_over, (B, 2)))
-    k.set_arc((previous_open_endpoint_under, (B, 1)))
-
-    if k.degree(A) != 3 or k.degree(B) != 3:
-        raise ValueError("The leaves should have degree 3 after double-sided closure.")
-    return k
-
-def open_end_distance(k: PlanarDiagram):
-    # returns distance between two open endpoints (leaf) - number of intersecting arcs for the closure, f-distance (?) for knotoids.
+    An arc is given by the pair of its endpoints, the first one belongs to the face that the path leaves.
+    """
     leafs = [v for v in k.vertices if k.degree(v) == 1]
     if len(leafs) != 2:
         raise ValueError("Can only close a diagram with exactly two leaves.")
-    A, B = leafs
 
     dual = dual_planar_diagram(k)
+    face_a, face_b = (next(face for face in dual.nodes if k.endpoints[leaf, 0] in face) for leaf in leafs)
+    if (path := _bfs_shortest_path(dual, face_a, face_b)) is None:
+        raise ValueError("The two leaves are not in the same component.")
 
-    A_ep = k.endpoint_from_pair((A, 0))
-    B_ep = k.endpoint_from_pair((B, 0))
-    A_face = next(f for f in dual.vertices if A_ep in f)
-    B_face = next(f for f in dual.vertices if B_ep in f)
+    arcs = []
+    for face, next_face in zip(path, path[1:]):
+        ep = next(ep for ep in face[1:] + face[:1] if k.twin(ep) in next_face)
+        arcs.append((ep, k.twin(ep)))
+    return *leafs, arcs
 
-    path = _bfs_shortest_path(dual, A_face, B_face)
-    return len(path)
 
-def closure(k: PlanarDiagram, over: bool = False, under: bool = False) -> PlanarDiagram:
-    """Close a knotoid by routing through the dual graph between its two degree-1 vertices.
+def open_end_distance(k: Diagram) -> int:
+    """Return the minimal number of arcs crossed by a path between the two open ends.
 
-    You must choose at least one of ``over`` or ``under``. If both are True, a double-sided
-    closure is performed (one overpass and one underpass).
-
-    Args:
-        k: Planar diagram with exactly two leaves (degree-1 vertices).
-        over: Use overpass closure.
-        under: Use underpass closure.
-
-    Returns:
-        A new ``PlanarDiagram`` with the chosen closure applied.
+    The distance is 0 if the ends lie in the same region. In this case, the knotoid is of knot-type.
 
     Raises:
-        ValueError: If neither over nor under is selected.
         ValueError: If the diagram does not have exactly two leaves.
     """
-    if not under and not over:
+    return len(_shortest_path_between_ends(k)[2])
+
+
+def _close(k: Diagram, strands: tuple[bool, ...]) -> Diagram:
+    """Connect the two leaves by parallel strands, True is an overpass and False an underpass.
+
+    The leaves become vertices of degree ``len(strands) + 1``.
+    """
+    start, end, arcs = _shortest_path_between_ends(k)
+    k = k.copy()
+
+    # in an oriented diagram, the strands leave the leaf at which the knotoid ends
+    outgoing = type(k.endpoints[start, 0]).reverse_type()
+    ingoing = outgoing.reverse_type()
+
+    open_ends = [outgoing(start, i + 1) for i in range(len(strands))]
+    for ep, twin in arcs:
+        open_arc_end = twin  # the arc is subdivided from twin to ep
+        for i, over in enumerate(strands):
+            crossing = unique_new_node_name(k)
+            k.add_crossing(crossing)
+            position = 1 if over else 0  # the strand enters here and leaves at the opposite position
+            k.set_arc((open_ends[i], ingoing(crossing, position)))
+            k.set_arc((open_arc_end, type(ep)(crossing, position + 1, **ep.attr)))
+            open_ends[i] = outgoing(crossing, position + 2)
+            open_arc_end = type(twin)(crossing, (position + 3) % 4, **twin.attr)
+        k.set_arc((open_arc_end, ep))
+
+    for i, open_end in enumerate(open_ends):
+        k.set_arc((open_end, ingoing(end, len(strands) - i)))
+
+    if len(strands) == 1:
+        remove_bivalent_vertex(k, start)
+        remove_bivalent_vertex(k, end)
+    return k
+
+
+def closure(k: Diagram, over: bool = False, under: bool = False) -> Diagram:
+    """Close a knotoid, i.e. connect its two open ends by a path with the minimal number of crossings.
+
+    If both ``over`` and ``under`` are True, the ends are connected by both an overpass and an underpass, and the
+    result is a theta curve.
+
+    Args:
+        k: Diagram with exactly two leaves (vertices of degree 1).
+        over: If True, the path goes over the other arcs.
+        under: If True, the path goes under the other arcs.
+
+    Raises:
+        ValueError: If neither ``over`` nor ``under`` is True, or if the diagram does not have exactly two leaves.
+
+    Example:
+        >>> import knotpy as kp
+        >>> k = kp.knot("3_1")
+        >>> knotoid = kp.open_arc(k, k.arcs["a", 0])
+        >>> kp.canonical(kp.closure(knotoid, under=True)) == k
+        True
+    """
+    if not over and not under:
         raise ValueError("Select at least one closure type: over=True or under=True.")
-
-    leafs = [v for v in k.vertices if k.degree(v) == 1]
-    if len(leafs) != 2:
-        raise ValueError("Can only close a diagram with exactly two leaves.")
-    A, B = leafs
-
-    dual = dual_planar_diagram(k)
-
-    A_ep = k.endpoint_from_pair((A, 0))
-    B_ep = k.endpoint_from_pair((B, 0))
-    A_face = next(f for f in dual.vertices if A_ep in f)
-    B_face = next(f for f in dual.vertices if B_ep in f)
-
-    path = _bfs_shortest_path(dual, A_face, B_face)
-    arcs = [_face_intersection_arc(k, f, g) for f, g in zip(path, path[1:])]
-
-    if over and under:
-        return _over_and_under_closure(k, A, B, arcs)
-    if over:
-        return _overpass_closure(k, A, B, arcs)
-    return _underpass_closure(k, A, B, arcs)
-
-
-if __name__ == "__main__":
-    pass
+    return _close(k, strands=(True,) * over + (False,) * under)

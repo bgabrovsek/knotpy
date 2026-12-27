@@ -1,61 +1,38 @@
-# knotpy/algorithms/degree_sequence.py
+"""Degree sequences and neighbour sequences."""
 
-"""
-Degree and neighborhood growth sequences for planar diagrams.
-"""
+from __future__ import annotations
 
 __all__ = ["degree_sequence", "neighbour_sequence"]
 __version__ = "1.0"
 __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
-from knotpy.classes.planardiagram import PlanarDiagram
+from collections.abc import Hashable
+
+from knotpy.classes.planardiagram import Diagram
 from knotpy.utils.set_utils import LeveledSet
 
 
-def degree_sequence(k: PlanarDiagram) -> tuple[int, ...]:
-    """
-    Return the sorted degree sequence of all nodes.
-
-    Args:
-        k: Unoriented planar diagram.
-
-    Returns:
-        Tuple of node degrees in nondecreasing order.
-    """
-    return tuple(sorted(k.degree(v) for v in k.nodes))
+def degree_sequence(k: Diagram) -> tuple[int, ...]:
+    """Return the sorted degrees of all nodes."""
+    return tuple(sorted(k.degree(node) for node in k.nodes))
 
 
-def neighbour_sequence(k: PlanarDiagram, node) -> tuple[int, ...]:
-    """
-    Return the BFS layer sizes starting from ``node``.
-
-    This is the “neighbor sequence” used in canonicalization: perform a BFS
-    from ``node`` and record how many *new* nodes appear at each distance.
-
-    Args:
-        k: Unoriented planar diagram.
-        node: Starting node.
-
-    Returns:
-        Tuple where the i-th entry is the number of nodes at distance i from
-        ``node`` (i ≥ 1). The 0-th layer (the start) is not included.
+def neighbour_sequence(k: Diagram, node: Hashable) -> tuple[int, ...]:
+    """Return the number of nodes at distances 0, 1, 2, ... from a node.
 
     Raises:
-        KeyError: If ``node`` is not present in the diagram.
+        KeyError: If the node does not exist.
+
+    Example:
+        >>> import knotpy as kp
+        >>> kp.neighbour_sequence(kp.knot("4_1"), "a")
+        (1, 3)
     """
     if node not in k.nodes:
         raise KeyError(f"Node {node!r} not found in the diagram.")
 
-    seq = LeveledSet([node])
-
-    # Build successive BFS layers until the last layer is empty.
-    while not seq.is_level_empty(-1):
-        seq.new_level()
-        seq.extend(ep.node for v in seq.iter_level(-2) for ep in k.nodes[v])
-
-    # Drop the last (empty) layer count.
-    return seq.level_sizes()[:-1]
-
-
-if __name__ == "__main__":
-    pass
+    levels = LeveledSet([node])
+    while not levels.is_level_empty(-1):
+        levels.new_level()
+        levels.extend(ep.node for v in levels.iter_level(-2) for ep in k.nodes[v])
+    return levels.level_sizes()[:-1]

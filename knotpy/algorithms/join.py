@@ -1,153 +1,80 @@
-# knotpy/algorithms/join.py
+"""Join two diagrams by a bridge or by a crossing."""
 
-"""
-Join diagrams by a bridge or by introducing a crossing.
-"""
+from __future__ import annotations
 
 __all__ = ["bridge_join", "crossing_join"]
 __version__ = "1.0"
 __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
+from collections.abc import Collection
 
-from knotpy.classes.endpoint import Endpoint, IngoingEndpoint, OutgoingEndpoint, Arc
-from knotpy.classes.node import Vertex, Crossing
-from knotpy.classes.planardiagram import Diagram, PlanarDiagram, OrientedPlanarDiagram
 from knotpy.algorithms.disjoint_union import disjoint_union
 from knotpy.algorithms.naming import unique_new_node_name
+from knotpy.algorithms.subdivide import _ordered_arc, subdivide_arc
+from knotpy.classes.endpoint import Arc, Endpoint, IngoingEndpoint, OutgoingEndpoint
+from knotpy.classes.planardiagram import Diagram
 
 
+def _disjoint_union_with_arcs(
+    a: Diagram, b: Diagram, arcs: Collection[Arc] | None
+) -> tuple[Diagram, tuple[Endpoint, Endpoint], tuple[Endpoint, Endpoint]]:
+    """Return the disjoint union of two diagrams and the endpoints of the given arcs (one from each diagram).
 
-def _unpack_arc(arc: Arc) -> tuple[Endpoint, Endpoint]:
-    """Return the two endpoints from a frozenset arc."""
-    ep1, ep2 = tuple(arc)
-    return ep1, ep2
-
-
-def bridge_join(a: Diagram, b: Diagram, arcs: tuple | None) -> Diagram:
-    """
-    Join two diagrams by inserting a length-1 bridge (a degree-3 vertex on each side, linked together).
-
-    Args:
-        a, b: Two diagrams of the same type.
-        arcs: A pair of arcs (one from `a`, one from `b`) as frozensets of two endpoints.
-              If None, the first available arc from each diagram is used.
-
-    Returns:
-        A new diagram of the same type that is the bridged join of `a` and `b`.
-
-    Raises:
-        TypeError: If `a` and `b` are not of the same diagram type.
+    If the arcs are not given, take the arcs at the first endpoints of the diagrams.
     """
     if type(a) is not type(b):
         raise TypeError("The two diagrams must be of the same type.")
 
-    # pick arcs
     if arcs is None:
-        arc_a, arc_b = next(iter(a.arcs)), next(iter(b.arcs))
-    else:
-        arc_a, arc_b = arcs
+        arcs = [k.arcs[next(iter(k.endpoints))] for k in (a, b)]
 
-    ep_a_1, ep_a_2 = _unpack_arc(arc_a)
-    ep_b_1, ep_b_2 = _unpack_arc(arc_b)
-
-    ab, relabel_dicts = disjoint_union(a, b, return_relabel_dicts=True)
-    map_a, map_b = relabel_dicts
-
-    def relabel_from_a(ep: Endpoint) -> tuple:
-        return map_a[ep.node], ep.position
-
-    def relabel_from_b(ep: Endpoint) -> tuple:
-        return map_b[ep.node], ep.position
-
-    # internal bridge vertices
-    va = unique_new_node_name(ab)
-    vb = unique_new_node_name(ab)
-    ab.add_node(node_for_adding=va, create_using=Vertex, degree=3)
-    ab.add_node(node_for_adding=vb, create_using=Vertex, degree=3)
-
-    # connect A's arc to va
-    ab.set_endpoint((va, 0), relabel_from_a(ep_a_1), create_using=type(ep_a_1), **ep_a_1.attr)
-    ab.set_endpoint(relabel_from_a(ep_a_1), (va, 0), create_using=type(ep_a_2), **ep_a_2.attr)
-    ab.set_endpoint((va, 1), relabel_from_a(ep_a_2), create_using=type(ep_a_2), **ep_a_2.attr)
-    ab.set_endpoint(relabel_from_a(ep_a_2), (va, 1), create_using=type(ep_a_1), **ep_a_1.attr)
-
-    # connect B's arc to vb
-    ab.set_endpoint((vb, 0), relabel_from_b(ep_b_1), create_using=type(ep_b_1), **ep_b_1.attr)
-    ab.set_endpoint(relabel_from_b(ep_b_1), (vb, 0), create_using=type(ep_b_2), **ep_b_2.attr)
-    ab.set_endpoint((vb, 1), relabel_from_b(ep_b_2), create_using=type(ep_b_2), **ep_b_2.attr)
-    ab.set_endpoint(relabel_from_b(ep_b_2), (vb, 1), create_using=type(ep_b_1), **ep_b_1.attr)
-
-    # bridge between va and vb (respect orientation if present)
-    is_oriented = ab.is_oriented()
-    typ_in = IngoingEndpoint if is_oriented else Endpoint
-    typ_out = OutgoingEndpoint if is_oriented else Endpoint
-
-    ab.set_endpoint((va, 2), (vb, 2), create_using=typ_in)
-    ab.set_endpoint((vb, 2), (va, 2), create_using=typ_out)
-
-    # framing
-    if a.framing is not None or b.framing is not None:
-        ab.framing = (a.framing or 0) + (b.framing or 0)
-
-    return ab
+    union, relabel_dicts = disjoint_union(a, b, return_relabel_dicts=True)
+    arc_a, arc_b = (
+        tuple(union.endpoints[relabel[ep.node], ep.position] for ep in _ordered_arc(k, arc))
+        for k, arc, relabel in zip((a, b), arcs, relabel_dicts)
+    )
+    return union, arc_a, arc_b
 
 
-def crossing_join(a: Diagram, b: Diagram, arcs: tuple | None) -> Diagram:
-    """
-    Join two diagrams by a *cut crossing* (twisted connected sum).
+def bridge_join(a: Diagram, b: Diagram, arcs: Collection[Arc] | None = None) -> Diagram:
+    """Join two diagrams by a bridge, i.e. an arc that connects two new vertices of degree 3.
 
     Args:
-        a:
-        b:
-        arcs: A pair of arcs (one from `a`, one from `b`) as frozensets of two endpoints.
-              If None, the first available arc from each diagram is used.
-
-    Returns:
-        A new diagram with a new crossing that joins the two inputs along the chosen arcs.
+        a: First diagram. In the oriented case, the bridge is directed from ``a`` to ``b``.
+        b: Second diagram, of the same type.
+        arcs: Arc of ``a`` and arc of ``b`` where the bridge is attached. If None, the first arcs are used.
 
     Raises:
-        TypeError: If `a` and `b` are not of the same diagram type.
+        TypeError: If the diagrams are not of the same type.
     """
-    if type(a) is not type(b):
-        raise TypeError("The two diagrams must be of the same type.")
-
-    # pick arcs
-    if arcs is None:
-        arc_a, arc_b = next(iter(a.arcs)), next(iter(b.arcs))
+    k, arc_a, arc_b = _disjoint_union_with_arcs(a, b, arcs)
+    vertex_a = subdivide_arc(k, arc_a)
+    vertex_b = subdivide_arc(k, arc_b)
+    if k.is_oriented():
+        k.set_arc((OutgoingEndpoint(vertex_a, 2), IngoingEndpoint(vertex_b, 2)))
     else:
-        arc_a, arc_b = arcs
+        k.set_arc(((vertex_a, 2), (vertex_b, 2)))
+    return k
 
-    ep_a_1, ep_a_2 = _unpack_arc(arc_a)
-    ep_b_1, ep_b_2 = _unpack_arc(arc_b)
 
-    ab, relabel_dicts = disjoint_union(a, b, return_relabel_dicts=True)
-    map_a, map_b = relabel_dicts
+def crossing_join(a: Diagram, b: Diagram, arcs: Collection[Arc] | None = None) -> Diagram:
+    """Join two diagrams by a crossing, i.e. a connected sum with a half twist.
 
-    def relabel_from_a(ep: Endpoint) -> tuple:
-        return map_a[ep.node], ep.position
+    Args:
+        a: First diagram.
+        b: Second diagram, of the same type.
+        arcs: Arc of ``a`` and arc of ``b`` that are cut and joined at the crossing. If None, the first arcs
+            are used.
 
-    def relabel_from_b(ep: Endpoint) -> tuple:
-        return map_b[ep.node], ep.position
+    Raises:
+        TypeError: If the diagrams are not of the same type.
+    """
+    k, (a1, a2), (b1, b2) = _disjoint_union_with_arcs(a, b, arcs)
+    if k.is_oriented() and type(a1) is type(b1):
+        b1, b2 = b2, b1
 
-    # add the crossing
-    c = unique_new_node_name(ab)
-    ab.add_crossing(crossing_for_adding=c)
-
-    # For oriented diagrams, ensure we connect opposite directions from the two arcs.
-    if ab.is_oriented() and (type(ep_a_1) == type(ep_b_1)):  # both ingoing or both outgoing → flip B
-        ep_b_1, ep_b_2 = ep_b_2, ep_b_1
-
-    # connect crossing half-edges: (0,1) for arc_a; (2,3) for arc_b
-    ab.set_endpoint((c, 0), relabel_from_a(ep_a_1), create_using=type(ep_a_1), **ep_a_1.attr)
-    ab.set_endpoint(relabel_from_a(ep_a_1), (c, 0), create_using=type(ep_a_2), **ep_a_2.attr)
-
-    ab.set_endpoint((c, 1), relabel_from_a(ep_a_2), create_using=type(ep_a_2), **ep_a_2.attr)
-    ab.set_endpoint(relabel_from_a(ep_a_2), (c, 1), create_using=type(ep_a_1), **ep_a_1.attr)
-
-    ab.set_endpoint((c, 2), relabel_from_b(ep_b_1), create_using=type(ep_b_1), **ep_b_1.attr)
-    ab.set_endpoint(relabel_from_b(ep_b_1), (c, 2), create_using=type(ep_b_2), **ep_b_2.attr)
-
-    ab.set_endpoint((c, 3), relabel_from_b(ep_b_2), create_using=type(ep_b_2), **ep_b_2.attr)
-    ab.set_endpoint(relabel_from_b(ep_b_2), (c, 3), create_using=type(ep_b_1), **ep_b_1.attr)
-
-    return ab
+    crossing = unique_new_node_name(k)
+    k.add_crossing(crossing)
+    for position, (ep, twin) in enumerate(((a1, a2), (a2, a1), (b1, b2), (b2, b1))):
+        k.set_arc((ep, type(twin)(crossing, position, **twin.attr)))
+    return k

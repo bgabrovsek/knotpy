@@ -1,71 +1,49 @@
-# knotpy/algorithms/cycles.py
+"""Cycles in graphs."""
 
-"""
-Enumerate simple cycles of a given length.
-"""
+from __future__ import annotations
 
 __all__ = ["cycles"]
 __version__ = "1.0"
 __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
-from knotpy.classes.planardiagram import PlanarDiagram
+from knotpy.classes.planardiagram import Diagram
 
 
-def cycles(g: PlanarDiagram, n: int) -> set[tuple]:
-    """
-    Return all simple cycles of length ``n`` in the diagram.
+def cycles(k: Diagram, n: int) -> set[tuple]:
+    """Return all simple cycles of length n, given by tuples of nodes.
 
-    Cycles are reported in a canonical form: among all rotations and the reversed
-    cycle’s rotations, the lexicographically smallest tuple is kept. This avoids
-    duplicates caused by different starting points or direction.
+    From all rotations and the reverse of a cycle, only the lexicographically smallest tuple is returned. The cycles
+    of length 1 are loops, the cycles of length 2 are nodes connected by at least two arcs. Crossings are treated
+    as vertices.
 
-    Args:
-        g: Unoriented planar diagram.
-        n: Target cycle length (must be ≥ 1).
+    Raises:
+        ValueError: If n < 1.
 
-    Returns:
-        A set of node-tuples, each tuple representing a simple cycle of length ``n``.
+    Example:
+        >>> import knotpy as kp
+        >>> sorted(cycles(kp.from_knotpy_notation("a=V(b0 b1 c0) b=V(a0 a1 c1) c=V(a2 b2)"), 2))
+        [('a', 'b')]
     """
     if n < 1:
         raise ValueError("Length must be at least 1")
 
-    # Precompute neighbors (by node only; ignore endpoint positions)
-    neighbors: dict = {v: [adj.node for adj in g.nodes[v]] for v in g.nodes}
+    neighbours = {node: [ep.node for ep in k.nodes[node]] for node in k.nodes}
+    result = set()
 
-    found: set[tuple] = set()
-
-    def dfs(path: list, visited: set) -> None:
-        curr = path[-1]
-        start = path[0]
-
+    def extend(path: list) -> None:
         if len(path) == n:
-            # close the cycle if there is an edge back to start
-            if start in neighbors[curr]:
-                can = _min_lex_rotation(tuple(path))
-                found.add(can)
+            # for n = 2, two different arcs are needed
+            if neighbours[path[-1]].count(path[0]) >= (2 if n == 2 else 1):
+                result.add(_min_lex_rotation(tuple(path)))
             return
+        for node in set(neighbours[path[-1]]) - set(path):
+            extend([*path, node])
 
-        for nb in neighbors[curr]:
-            if nb in visited:
-                continue
-            dfs(path + [nb], visited | {nb})
-
-    for v in g.nodes:
-        dfs([v], {v})
-
-    return found
+    for node in k.nodes:
+        extend([node])
+    return result
 
 
 def _min_lex_rotation(cycle: tuple) -> tuple:
-    """
-    Canonical representative of a cycle under rotation and reversal.
-    """
-    L = len(cycle)
-    rots = [cycle[i:] + cycle[:i] for i in range(L)]
-    rev = tuple(reversed(cycle))
-    rev_rots = [rev[i:] + rev[:i] for i in range(L)]
-    return min(rots + rev_rots)
-
-
-if __name__ == "__main__":
-    pass
+    """Return the smallest of all rotations of a cycle and its reverse."""
+    return min(c[i:] + c[:i] for c in (cycle, cycle[::-1]) for i in range(len(cycle)))

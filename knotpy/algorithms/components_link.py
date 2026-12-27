@@ -1,70 +1,64 @@
-# knotpy/algorithms/component_link.py
-"""
-Link components represent distinct closed loops in a link diagram.
-
-A trefoil knot has one component, while the Hopf link has two.
-"""
+"""Components of links, e.g. the trefoil knot has one component and the Hopf link has two."""
 
 from __future__ import annotations
 
-__all__ = ["number_of_link_components", "link_components_endpoints"]
+__all__ = ["number_of_link_components", "link_components_endpoints", "enumerate_link_components"]
 __version__ = "0.1"
 __author__ = "Boštjan Gabrovšek"
 
-from itertools import combinations
-
+from knotpy.classes.endpoint import Endpoint
+from knotpy.classes.node import Crossing, VirtualCrossing
 from knotpy.classes.planardiagram import Diagram
-from knotpy.classes.node import Crossing
 from knotpy.utils.disjoint_union_set import DisjointSetUnion
 
 
 def number_of_link_components(k: Diagram) -> int:
-    """Return the number of link components in a planar diagram.
+    """Return the number of components of a link. The edges that meet at a vertex belong to the same component.
 
-    For example, a trefoil knot has 1 component, while the Hopf link
-    has 2 components.
+    Example:
+        >>> import knotpy as kp
+        >>> kp.number_of_link_components(kp.knot("3_1")), kp.number_of_link_components(kp.link("L2a_1"))
+        (1, 2)
     """
-    return len(list(link_components_endpoints(k)))
+    return len(link_components_endpoints(k))
 
 
-def link_components_endpoints(k: Diagram) -> list[set]:
-    """Return sets of endpoints belonging to the same link component.
-
-    Endpoints are grouped into the same component if they are connected
-    through arcs or at nodes in the diagram.
-    """
+def link_components_endpoints(k: Diagram) -> list[set[Endpoint]]:
+    """Return the sets of endpoints that belong to the same component."""
     dsu = DisjointSetUnion(k.endpoints)
 
-    # endpoints from arcs are on the same component
     for ep1, ep2 in k.arcs:
         dsu[ep1] = ep2
 
-    # endpoints from crossings and other nodes
-    for node, obj in k.nodes.items():
-        if isinstance(obj, Crossing):
-            dsu[obj[0]] = obj[2]
-            dsu[obj[1]] = obj[3]
+    for inst in k.nodes.values():
+        if isinstance(inst, (Crossing, VirtualCrossing)):
+            dsu[inst[0]] = inst[2]
+            dsu[inst[1]] = inst[3]
         else:
-            for ep0, ep1 in combinations(obj, r=2):
-                dsu[ep0] = ep1
+            for ep in inst:
+                dsu[inst[0]] = ep
 
-    return list(dsu)
+    return dsu.classes()
 
-def enumerate_link_components(k: Diagram, keyword="component", start=0, inplace=False) -> Diagram:
-    """Mark link components in a diagram."""
 
+def enumerate_link_components(k: Diagram, keyword: str = "component", start: int = 0, inplace: bool = False) -> Diagram:
+    """Number the components and store the number as an attribute of the endpoints.
+
+    The components are sorted by length, starting with the longest one.
+
+    Args:
+        k: Diagram.
+        keyword: Name of the attribute.
+        start: Number of the first component.
+        inplace: If True, change ``k``, otherwise return a copy.
+    """
     if not inplace:
         k = k.copy()
 
-    # canonically sort components
-    lce = [tuple(sorted(s)) for s in link_components_endpoints(k)]
-    lce = sorted(lce, key=lambda seq: (-len(seq), seq))
-    for i, component in enumerate(lce, start=start):
+    components = [sorted(component) for component in link_components_endpoints(k)]
+    components.sort(key=lambda component: (-len(component), component))
+    for i, component in enumerate(components, start=start):
         for ep in component:
-            k.nodes[ep].attr[keyword] = i
+            ep.attr[keyword] = i
 
     return k
-
-
-if __name__ == "__main__":
-    pass

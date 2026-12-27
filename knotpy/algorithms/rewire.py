@@ -1,167 +1,90 @@
-# knotpy/algorithms/rewire.py
+"""Move endpoints of a diagram to other positions. All functions change the diagram in place."""
 
-from knotpy.classes.planardiagram import PlanarDiagram, OrientedPlanarDiagram
-from knotpy.algorithms.subdivide import subdivide_endpoint
-from knotpy.algorithms.insert import insert_new_leaf
-from knotpy.algorithms.remove import remove_bivalent_vertex
+from __future__ import annotations
+
+__all__ = ["pull_and_plug_endpoint", "replug_endpoint", "swap_endpoints", "permute_node"]
+__version__ = "0.1"
+__author__ = "Boštjan Gabrovšek"
+
+from collections.abc import Hashable, Sequence
+
+from knotpy.algorithms.insert import _insert_positions
 from knotpy.classes.endpoint import Endpoint
-from knotpy.classes.node import Crossing
+from knotpy.classes.node import Vertex
+from knotpy.classes.planardiagram import Diagram
+
+
+def _moved(ep: Endpoint, node: Hashable, position: int) -> Endpoint:
+    """Return the endpoint with the same type and attributes at another position."""
+    return type(ep)(node, position, **ep.attr)
 
 
 def pull_and_plug_endpoint(
-    k: PlanarDiagram | OrientedPlanarDiagram,
-    source_endpoint: Endpoint | tuple,
-    destination_endpoint: Endpoint | tuple,
+    k: Diagram,
+    source_endpoint: Endpoint | tuple[Hashable, int],
+    destination_endpoint: Endpoint | tuple[Hashable, int],
 ) -> None:
-    """Pull out one endpoint and plug it somewhere else.
+    """Remove an endpoint from a vertex and insert it at a position of a vertex.
 
-    This splits the source arc, creates a leaf at the destination, connects them,
-    and removes temporary bivalent vertices. Operates in place.
+    The endpoints that follow the source are shifted back by one position, and the endpoints at and after the
+    destination are shifted forward by one position.
 
     Args:
-        k: Diagram to modify.
-        source_endpoint: Endpoint or (node, position) to pull out.
-        destination_endpoint: Endpoint or (node, position) where it is plugged.
+        k: Diagram, changed in place.
+        source_endpoint: Endpoint or pair (node, position) to move.
+        destination_endpoint: Endpoint or pair (node, position), the new position (before the source is removed).
+
+    Raises:
+        ValueError: If one of the nodes is not a vertex.
     """
-    adjacent_endpoint = k.twin(source_endpoint)
-    src_node, src_pos = source_endpoint
-    dst_node, dst_pos = destination_endpoint
+    source_node, source_position = source_endpoint
+    node, position = destination_endpoint
+    if not isinstance(k.nodes[source_node], Vertex) or not isinstance(k.nodes[node], Vertex):
+        raise ValueError("Can only move endpoints between vertices.")
 
-    # get attributes
-    src_attr = k.endpoint_from_pair(source_endpoint).attr
-    adj_attr = adjacent_endpoint.attr
-
-    bi_node = subdivide_endpoint(k, source_endpoint)  # split the initial arc
-    leaf_node = insert_new_leaf(k, destination_endpoint)  # insert new leaf node at destination
-
-    # set leaf attributes
-    k.endpoint_from_pair((leaf_node, 0)).attr.update(adj_attr)
-    k.endpoint_from_pair((dst_node, dst_pos)).attr.update(src_attr)
-
-    endpoint_to_remove = k.twin((bi_node, 0))
-
-    # connect the new stubs
-    k.set_endpoint(endpoint_for_setting=(bi_node, 0), adjacent_endpoint=(leaf_node, 1), **adj_attr)
-    k.set_endpoint(endpoint_for_setting=(leaf_node, 1), adjacent_endpoint=(bi_node, 0), **src_attr)
-
-    # remove old source side and clean up
-    k.remove_endpoint(endpoint_to_remove)
-    remove_bivalent_vertex(k, bi_node)
-    remove_bivalent_vertex(k, leaf_node)
+    _insert_positions(k, node, position)
+    if source_node == node and source_position >= position:
+        source_position += 1
+    replug_endpoint(k, (source_node, source_position), (node, position))
 
 
 def replug_endpoint(
-    k: PlanarDiagram | OrientedPlanarDiagram,
-    source_endpoint: Endpoint | tuple,
-    destination_endpoint: Endpoint | tuple,
+    k: Diagram,
+    source_endpoint: Endpoint | tuple[Hashable, int],
+    destination_endpoint: Endpoint | tuple[Hashable, int],
 ) -> None:
-    """Unplug an endpoint and overwrite the destination slot.
-
-    Does not insert at the destination (overwrites). Operates in place.
+    """Remove an endpoint from a node and put it in the place of another endpoint, which is overwritten.
 
     Args:
-        k: Diagram to modify.
-        source_endpoint: Endpoint or (node, position) to unplug.
-        destination_endpoint: Endpoint or (node, position) to overwrite.
+        k: Diagram, changed in place.
+        source_endpoint: Endpoint or pair (node, position) to move.
+        destination_endpoint: Endpoint or pair (node, position), usually an empty position.
 
     Raises:
-        ValueError: If unplugging from a crossing (would create 3-valent crossing).
+        ValueError: If the source is an endpoint of a crossing, since a crossing must have degree 4.
     """
-    src_node, src_pos = source_endpoint
-    dst_node, dst_pos = destination_endpoint
-
-    src_ep = k.endpoints[(src_node, src_pos)]
-    adj_ep = k.nodes[src_node][src_pos]
-
-    if isinstance(k.nodes[src_node], Crossing):
+    source_node, source_position = source_endpoint
+    if not isinstance(k.nodes[source_node], Vertex):
         raise ValueError("Cannot unplug endpoint from crossing (this would yield a 3-valent crossing).")
 
-    k.set_endpoint(
-        endpoint_for_setting=(dst_node, dst_pos),
-        adjacent_endpoint=adj_ep,
-        create_using=type(src_ep),
-        **src_ep.attr,
-    )
-    k.set_endpoint(
-        endpoint_for_setting=adj_ep,
-        adjacent_endpoint=(dst_node, dst_pos),
-        create_using=type(adj_ep),
-        **adj_ep.attr,
-    )
-
-    k.remove_endpoint(src_ep)
+    ep = k.endpoints[source_node, source_position]
+    k.set_arc((_moved(ep, *destination_endpoint), k.twin(ep)))
+    k.nodes[source_node][source_position] = None
+    k.remove_endpoint((source_node, source_position))
 
 
 def swap_endpoints(
-    k: PlanarDiagram | OrientedPlanarDiagram,
-    ep1: Endpoint | tuple,
-    ep2: Endpoint | tuple,
+    k: Diagram, ep1: Endpoint | tuple[Hashable, int], ep2: Endpoint | tuple[Hashable, int]
 ) -> None:
-    """Swap two endpoints in place (no insertion/removal).
-
-    Args:
-        k: Diagram to modify.
-        ep1: Endpoint or (node, position).
-        ep2: Endpoint or (node, position).
-    """
-    if not isinstance(ep1, Endpoint):
-        ep1 = k.endpoint_from_pair(ep1)
-    if not isinstance(ep2, Endpoint):
-        ep2 = k.endpoint_from_pair(ep2)
-
-    twin1 = k.twin(ep1)
-    twin2 = k.twin(ep2)
-
-    k.set_endpoint(endpoint_for_setting=ep1, adjacent_endpoint=twin2)
-    k.set_endpoint(endpoint_for_setting=twin2, adjacent_endpoint=ep1)
-
-    k.set_endpoint(endpoint_for_setting=ep2, adjacent_endpoint=twin1)
-    k.set_endpoint(endpoint_for_setting=twin1, adjacent_endpoint=ep2)
+    """Swap the positions of two endpoints. If they are the endpoints of the same arc, nothing changes."""
+    ep1, ep2 = k.endpoints[tuple(ep1)], k.endpoints[tuple(ep2)]
+    twin1, twin2 = k.twin(ep1), k.twin(ep2)
+    if tuple(twin1) == tuple(ep2) or tuple(ep1) == tuple(ep2):
+        return
+    k.set_arc((_moved(ep1, *ep2), twin1))
+    k.set_arc((_moved(ep2, *ep1), twin2))
 
 
-def permute_node(
-    k: PlanarDiagram | OrientedPlanarDiagram,
-    node,
-    permutation: dict | list | tuple,
-) -> None:
-    """Permute the endpoint indices of a node.
-
-    Example:
-        permutation = {0: 0, 1: 2, 2: 3, 3: 1} maps [a, b, c, d] -> [a, d, b, c].
-
-    Args:
-        k: Diagram to modify.
-        node: Node label.
-        permutation: Mapping or sequence giving new index for each old index.
-    """
-    adj_endpoints = [adj_ep for adj_ep in k.nodes[node]]  # snapshot
-    node_endpoint_inst = [k.twin(adj_ep) for adj_ep in adj_endpoints]
-
-    for pos, adj_ep in enumerate(adj_endpoints):
-        if adj_ep.node != node:  # no loop
-            # set adjacent
-            k.set_endpoint(
-                endpoint_for_setting=(node, permutation[pos]),
-                adjacent_endpoint=(adj_ep.node, adj_ep.position),
-                create_using=type(adj_ep),
-                **adj_ep.attr,
-            )
-            # set self
-            k.set_endpoint(
-                endpoint_for_setting=adj_ep,
-                adjacent_endpoint=(node, permutation[pos]),
-                create_using=type(node_endpoint_inst[pos]),
-                **node_endpoint_inst[pos].attr,
-            )
-        else:
-            # loop case
-            k.set_endpoint(
-                endpoint_for_setting=(node, permutation[pos]),
-                adjacent_endpoint=(adj_ep.node, permutation[adj_ep.position]),
-                create_using=type(adj_ep),
-                **adj_ep.attr,
-            )
-
-
-if __name__ == "__main__":
-    pass
+def permute_node(k: Diagram, node: Hashable, permutation: dict[int, int] | Sequence[int]) -> None:
+    """Permute the endpoints of a node, see :meth:`PlanarDiagram.permute_node`."""
+    k.permute_node(node, permutation)

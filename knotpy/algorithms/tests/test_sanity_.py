@@ -1,6 +1,6 @@
 import pytest
 
-from knotpy.algorithms.sanity import sanity_check
+from knotpy.algorithms.sanity import sanity_check, sanity_check_raise_exception
 from knotpy.classes.planardiagram import PlanarDiagram, OrientedPlanarDiagram
 from knotpy.classes.endpoint import OutgoingEndpoint
 
@@ -17,12 +17,13 @@ def test_sanity_valid_diagram():
 
 def test_sanity_raises_on_none_endpoints():
     """
-    Adding a vertex with unassigned endpoints should trigger a 'None endpoint' error.
+    A diagram with unassigned endpoints is not valid.
     """
     k = PlanarDiagram()
     k.add_vertex("v", degree=2)  # leaves two None endpoints
-    with pytest.raises(AttributeError, match="'NoneType' object has no attribute 'node'"):
-        sanity_check(k)
+    assert not sanity_check(k)
+    with pytest.raises(ValueError, match="not connected"):
+        sanity_check_raise_exception(k)
 
 
 def test_sanity_raises_on_oriented_arc_with_same_direction():

@@ -1,262 +1,191 @@
+"""Arc cut-sets and cut-nodes.
+
+An arc cut-set is a set of arcs whose removal disconnects the diagram, e.g. cut-sets with two arcs detect connected
+sums and cut-sets with four arcs detect tangle decompositions and flypes.
 """
-This module provides tools for identifying and analyzing (arc) cut sets in planar diagrams.
 
-Ana arc cut set in a graph or diagram is a set of edges (arcs) that, when removed,
-disconnects the graph into two or more disjoint components.
-These functions are designed to work with planar diagram representations,
-allowing the detection of such critical subsets of arcs and vertices.
-
-
-
-We need arc cut sets for these operations:
-- detecting connected sus
-- detecting 3-sums
-- tangle decomposition & flyping
-"""
+from __future__ import annotations
 
 __all__ = ["arc_cut_sets", "cut_nodes", "find_arc_cut_set", "cut_decomposition", "cut_nodes_components"]
-__version__ = '0.1'
-__author__ = 'Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>'
+__version__ = "0.1"
+__author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
-from collections import Counter
-from itertools import combinations
 import warnings
+from collections import Counter
+from collections.abc import Collection, Hashable, Iterator, Sequence
+from itertools import combinations
 
-from knotpy.classes.planardiagram import PlanarDiagram, OrientedPlanarDiagram
-from knotpy.algorithms.naming import multiple_unique_new_node_names
-from knotpy.utils.disjoint_union_set import DisjointSetUnion
 from knotpy.algorithms.disjoint_union import disjoint_union_decomposition
+from knotpy.algorithms.naming import multiple_unique_new_node_names
+from knotpy.classes.endpoint import Arc, Endpoint
+from knotpy.classes.planardiagram import Diagram
+from knotpy.utils.disjoint_union_set import DisjointSetUnion
 
 
-
-def _is_arc_cut_set(k: PlanarDiagram, arcs, minimum_partition_nodes=1, return_partition=False) -> bool | tuple[bool, list]:
-    """
-    Determines whether removing a given set of arcs disconnects the planar diagram.
+def _is_arc_cut_set(
+    k: Diagram, arcs: Collection[Arc], minimum_partition_nodes: int = 1, return_partition: bool = False
+) -> bool | tuple[bool, list[set[Hashable]]]:
+    """Return True if the removal of the arcs increases the number of components by one.
 
     Args:
-        k (PlanarDiagram): The planar diagram being analyzed.
-        arcs: A collection of arcs that are being tested as a potential arc-cut-set.
-        minimum_partition_nodes (int): The minimum number of nodes required in each
-            partition for the cut-set to be valid.
-        return_partition (bool, optional): Whether to return the partitions resulting
-            after removing the arcs if the arcs form a valid arc-cut-set. Defaults to False.
-
-    Returns:
-        bool | tuple[bool, Any]: If `return_partition` is False, returns a boolean indicating
-        whether the given arcs form a valid arc-cut-set. If `return_partition` is True, returns
-        a tuple where the first element is the boolean result, and the second element represents
-        the partition (list of sets of nodes) resulting after removing the arcs.
+        k: Diagram.
+        arcs: Collection of arcs (frozensets).
+        minimum_partition_nodes: Components with fewer nodes are not counted.
+        return_partition: If True, return also the list of sets of nodes of the components after the removal.
     """
-
-    # Get partition before cutting out arcs.
-    dsu = DisjointSetUnion(k.nodes)  # before cutting out arcs
-    dsu_ = DisjointSetUnion(k.nodes)  # after cutting out arcs
+    before = DisjointSetUnion(k.nodes)
+    after = DisjointSetUnion(k.nodes)
     for arc in k.arcs:
         ep1, ep2 = arc
-        dsu[ep1.node] = ep2.node
+        before[ep1.node] = ep2.node
         if arc not in arcs:
-            dsu_[ep1.node] = ep2.node
+            after[ep1.node] = ep2.node
 
-    partition = dsu.classes()
-    partition_ = dsu_.classes()
+    partition = after.classes()
+    number_before, number_after = (
+        sum(len(nodes) >= minimum_partition_nodes for nodes in classes) for classes in (before.classes(), partition)
+    )
+    is_cut_set = number_after == number_before + 1
+    return (is_cut_set, partition) if return_partition else is_cut_set
 
-    # Get partition after cutting out arcs.
-    cut_set_ok = sum(len(p) >= minimum_partition_nodes for p in partition_) == sum(len(p) >= minimum_partition_nodes for p in partition) + 1
 
-    return cut_set_ok if not return_partition else (cut_set_ok, partition_)
+def _ccw_ordered_endpoints(k: Diagram, arcs: Sequence[Arc], partition: list[set[Hashable]]) -> list[list[Endpoint]]:
+    """Return two lists of endpoints of a cut-set, one for each part, in the CCW order around the part."""
+    # endpoints in one part mapped to the twins in the other part
+    twins = [dict((ep1, ep2) if ep1.node in part else (ep2, ep1) for ep1, ep2 in arcs) for part in partition]
+    ccw_next = [{}, {}]
+
+    for face in k.faces:
+        endpoints0 = [ep for ep in face if ep in twins[0]]
+        endpoints1 = [ep for ep in face if ep in twins[1]]
+        if not endpoints0 and not endpoints1:
+            continue
+        if len(endpoints0) != 1 or len(endpoints1) != 1:
+            raise ValueError("Face does not contain exactly one endpoint from each part.")
+        (ep0,), (ep1,) = endpoints0, endpoints1
+        ccw_next[0][ep0] = twins[1][ep1]
+        ccw_next[1][ep1] = twins[0][ep0]
+
+    paths = []
+    for next_endpoint in ccw_next:
+        path = [next(iter(next_endpoint))]
+        while len(path) < len(next_endpoint):
+            path.append(next_endpoint[path[-1]])
+        paths.append(path)
+    return paths
 
 
-def _arc_cut_set_iterator(k: PlanarDiagram | OrientedPlanarDiagram, order: int, minimum_partition_nodes=1, return_partition=False, return_ccw_ordered_endpoints=False):
-    """
-    Computes the arc cut sets for a given planar diagram or oriented planar
-    diagram. An arc cut sets is a set of arcs that, when removed, disconnects the diagram.
-
-    Args:
-        k: A PlanarDiagram or OrientedPlanarDiagram instance of the diagram for which the arc cut sets are to be computed.
-        order: An integer representing the order of the cut. The order defines the number of arcs of the arc cut sets.
-        minimum_partition_nodes: An integer specifying the minimum number of
-            nodes required in each partition generated by the cuts. Default is 1.
-        return_partition: If True, also returns the partitions resulting after removing the arcs. Default is False.
-        return_ccw_ordered_endpoints: If True, the arcs are put in CCW order of the cut (slower), otherwise they are unordered (faster). Default is False.
-
-    Returns:
-        List: A list of arc cut sets computed based on the input parameters.
-    """
-
-    # Loop through all possible combinations of edges and select those which are cut the diagram.
+def _arc_cut_set_iterator(
+    k: Diagram,
+    order: int,
+    minimum_partition_nodes: int = 1,
+    return_partition: bool = False,
+    return_ccw_ordered_endpoints: bool = False,
+) -> Iterator:
+    """Iterate over arc cut-sets, see :func:`arc_cut_sets`."""
     for arcs in combinations(k.arcs, order):
-
-        is_cut_set_good, partition = _is_arc_cut_set(k, arcs, minimum_partition_nodes=minimum_partition_nodes, return_partition=True)
-
-        if not is_cut_set_good:
+        is_cut_set, partition = _is_arc_cut_set(k, arcs, minimum_partition_nodes, return_partition=True)
+        if not is_cut_set:
             continue
 
-        # Check that no smaller subset of arcs is a cut-set
-        if any(_is_arc_cut_set(k, sub_arcs, minimum_partition_nodes=minimum_partition_nodes, return_partition=False) for sub_arcs in combinations(arcs, order - 1)):
+        # skip if a smaller subset is already a cut-set
+        if any(_is_arc_cut_set(k, subset, minimum_partition_nodes) for subset in combinations(arcs, order - 1)):
             continue
 
-
-        if return_partition and len(partition) != 2:
+        if (return_partition or return_ccw_ordered_endpoints) and len(partition) != 2:
             warnings.warn("Arc cut-set yielded more than two partitions, which is not yet supported.")
             continue
 
-        #print("Arc-cut-set", k, "arcs", arcs)
-        #print("arc-cut-set", arcs)
-
-        # Return the ccw order of the cuts, i.e. a list of endpoints from the 0the partition and the 1st partition, respectively.
+        result = [arcs]
+        if return_partition:
+            result.append(partition)
         if return_ccw_ordered_endpoints:
-
-            # Two dicts, where keys are endpoints in the corresponding partition, values are endpoints other partition.
-            twins = [dict((ep1, ep2) if ep1.node in p else (ep2, ep1) for ep1, ep2 in arcs) for p in partition]
-            partition_endpoints = [set(twins[0].keys()), set(twins[1].keys())]
-
-            # shows which endpoint is ccw next to which endpoint in every partition
-            ccw_next = [dict(), dict()]
-
-            """For each face in the cut set, find if there are any endpoint from our arcs. If there are,
-            there should be two - one from each partition. And these two endpoints are "next" to each other. 
-            If there are not, then we can just skip this face."""
-            for face in k.faces:
-                face_set = set(face)
-                ep0_in_face = partition_endpoints[0] & face_set
-                ep1_in_face = partition_endpoints[1] & face_set
-
-                if not ep0_in_face and not ep1_in_face:
-                    continue
-
-                if len(ep0_in_face) != 1 or len(ep1_in_face) != 1:
-                    raise ValueError("Face does not contains exactly one endpoint")
-
-                ep0, = ep0_in_face
-                ep1, = ep1_in_face
-                ccw_next[0][ep0] = twins[1][ep1]
-                ccw_next[1][ep1] = twins[0][ep0]
-
-            # start generating the path (we knot what elements are ccw next to each other)
-            paths = [[next(iter(ccw_next[0]))], [next(iter(ccw_next[1]))]]
-
-            while len(paths[0]) < len(ccw_next[0]):
-                paths[0].append(ccw_next[0][paths[0][-1]])
-                paths[1].append(ccw_next[1][paths[1][-1]])
-
-            yield (arcs, partition, paths) if return_partition else (arcs, paths)
-
-        else:
-            yield (arcs, partition) if return_partition else arcs
+            result.append(_ccw_ordered_endpoints(k, arcs, partition))
+        yield tuple(result) if len(result) > 1 else arcs
 
 
+def arc_cut_sets(
+    k: Diagram,
+    order: int,
+    minimum_partition_nodes: int = 1,
+    return_partition: bool = False,
+    return_ccw_ordered_endpoints: bool = False,
+) -> list:
+    """Return all minimal arc cut-sets with a given number of arcs.
 
-def arc_cut_sets(k: PlanarDiagram | OrientedPlanarDiagram, order: int, minimum_partition_nodes=1, return_partition=False, return_ccw_ordered_endpoints=False):
-    """
-    Computes the arc cut sets for a given planar diagram or oriented planar
-    diagram. An arc cut sets is a set of arcs that, when removed, disconnects the diagram.
+    A cut-set is minimal if no smaller subset of arcs is a cut-set.
 
     Args:
-        k: A PlanarDiagram or OrientedPlanarDiagram instance of the diagram for which the arc cut sets are to be computed.
-        order: An integer representing the order of the cut. The order defines the number of arcs of the arc cut sets.
-        minimum_partition_nodes: An integer specifying the minimum number of
-            nodes required in each partition generated by the cuts. Default is 1.
-        return_partition: If True, also returns the partitions resulting after removing the arcs. Default is False.
-        return_ccw_ordered_endpoints: If True, the arcs are put in CCW order of the cut (slower), otherwise they are unordered (faster). Default is False.
+        k: Diagram.
+        order: Number of arcs in a cut-set.
+        minimum_partition_nodes: Minimal number of nodes in each of the parts.
+        return_partition: If True, return also the list of the two sets of nodes.
+        return_ccw_ordered_endpoints: If True, return also two lists of endpoints of the cut-set, one for each part,
+            in the CCW order around the part.
 
     Returns:
-        List: A list of arc cut sets computed based on the input parameters.
+        List of cut-sets (tuples of arcs) or, if additional data is returned, a list of tuples
+        (cut-set, partition), (cut-set, endpoints) or (cut-set, partition, endpoints).
     """
+    return list(
+        _arc_cut_set_iterator(k, order, minimum_partition_nodes, return_partition, return_ccw_ordered_endpoints)
+    )
 
-    return list(_arc_cut_set_iterator(k, order, minimum_partition_nodes=minimum_partition_nodes, return_partition=return_partition, return_ccw_ordered_endpoints=return_ccw_ordered_endpoints))
 
+def find_arc_cut_set(k: Diagram, order: int, minimum_partition_nodes: int = 1) -> tuple[Arc, ...] | None:
+    """Return one minimal arc cut-set with a given number of arcs, or None if it does not exist.
 
-def find_arc_cut_set(k: PlanarDiagram | OrientedPlanarDiagram, order: int, minimum_partition_nodes=1):
+    See :func:`arc_cut_sets` for the arguments.
     """
-    Find one arc cut set of size `order` in a planar diagram.
+    return next(_arc_cut_set_iterator(k, order, minimum_partition_nodes), None)
+
+
+def cut_decomposition(
+    k: Diagram, cut_path: Sequence[Endpoint | tuple[Hashable, int]], vertex_marker: str = "cut"
+) -> list[Diagram]:
+    """Cut the arcs at the given endpoints and return the parts of the diagram.
+
+    The two ends of each cut arc become new leaves. The first part contains the first endpoint of ``cut_path``.
 
     Args:
-        k: The planar diagram or oriented planar diagram to analyze.
-        order: The number of arcs in the desired cut set.
-        minimum_partition_nodes: The minimum required number of nodes in each resulting partition.
-            Defaults to 1.
-
-    Returns:
-        A tuple containing the selected arcs if an arc cut set satisfying the criteria is found,
-        or None if no such set exists.
+        k: Diagram.
+        cut_path: Endpoints of an arc cut-set that belong to the same part.
+        vertex_marker: Name of the attribute of the new leaves. The leaves at the i-th cut arc have the value i.
     """
-
-    try:
-        return next(_arc_cut_set_iterator(k=k, order=order, minimum_partition_nodes=minimum_partition_nodes, return_partition=False, return_ccw_ordered_endpoints=False))
-    except StopIteration:
-        return None
-
-
-def cut_decomposition(k: PlanarDiagram | OrientedPlanarDiagram, cut_path: tuple | list, vertex_maker="cut") -> list:
-
-    """Cuts the diagram into two parts by cutting each arc with an endpoint in the cut path. The first component of
-    the cut contains the nodes from the cut path.
-
-    """
-
     k = k.copy()
+    leaves = multiple_unique_new_node_names(k, 2 * len(cut_path))
+    k.add_vertices_from(leaves, degree=1)
 
-    # Create 2*n new nodes (leafs of the endpoints created by the cut path)
-    cut_nodes = multiple_unique_new_node_names(k, len(cut_path) * 2)
-    k.add_vertices_from(cut_nodes, degree=1)
+    for i, pair in enumerate(cut_path):
+        ep = k.endpoint_from_pair(pair)
+        twin = k.twin(ep)
+        leaf, twin_leaf = leaves[2 * i], leaves[2 * i + 1]
+        k.set_arc((ep, type(twin)(leaf, 0, **twin.attr)))
+        k.set_arc((twin, type(ep)(twin_leaf, 0, **ep.attr)))
+        k.nodes[leaf].attr[vertex_marker] = k.nodes[twin_leaf].attr[vertex_marker] = i
 
-    # split arcs to the new vertices
-    for i, endpoint in enumerate(cut_path):
-        twin = k.twin(endpoint)
-
-        k.set_endpoint(endpoint, (cut_nodes[2 * i], 0), create_using=type(twin), **twin.attr)
-        k.set_endpoint((cut_nodes[2 * i], 0), endpoint, create_using=type(endpoint), **endpoint.attr)
-        k.nodes[cut_nodes[2 * i]].attr[vertex_maker] = i
-        k.set_endpoint(twin, (cut_nodes[2 * i + 1], 0), create_using=type(endpoint), **endpoint.attr)
-        k.set_endpoint((cut_nodes[2 * i + 1], 0), twin, create_using=type(twin), **twin.attr)
-        k.nodes[cut_nodes[2 * i + 1]].attr[vertex_maker] = i
-
-    decomposition = disjoint_union_decomposition(k)
-    decomposition.sort(key=lambda _: cut_path[0].node not in _.nodes)
-
-    return decomposition
+    first_node, _ = cut_path[0]
+    return sorted(disjoint_union_decomposition(k), key=lambda part: first_node not in part.nodes)
 
 
-
-def cut_nodes(k: PlanarDiagram) -> set:
-    """
-    Identify the cut vertices (articulation nodes) in a planar diagram.
-    
-    A cut vertex is a node whose removal increases the number of connected components in the diagram. 
-    In the context of this function, it detects nodes that belong to multiple faces in the planar diagram.
-    
-    Args:
-        k (PlanarDiagram): The planar diagram to analyze.
-    
-    Returns:
-        set: A set of nodes that are cut vertices (articulation points) in the diagram.
-    """
+def cut_nodes(k: Diagram) -> set[Hashable]:
+    """Return the nodes that appear more than once in a face, i.e. cut-nodes and nodes with a loop or a kink."""
     nodes = set()
-    for f in k.faces:
-        # keep nodes that repeat twice or more in a face
-        counts = Counter(ep.node for ep in f)
-        nodes |= {node for node, count in counts.items() if count >= 2}
-
+    for face in k.faces:
+        nodes.update(node for node, count in Counter(ep.node for ep in face).items() if count > 1)
     return nodes
 
 
-def cut_nodes_components(k: PlanarDiagram, node=None) -> set | dict | list:
-        """Returns a dictionary where keys are nodes and values are partitions of nodes when we cut at the node.
-        If node is given, then only returns the partition of nodes if we remove the node.
-        """
+def cut_nodes_components(k: Diagram, node: Hashable | None = None) -> list[set] | dict[Hashable, list[set]]:
+    """Return the partition of the other nodes into components after ``node`` is removed.
 
-        from knotpy.utils.disjoint_union_set import DisjointSetUnion
-
-        if node is not None:
-            node_dsu = DisjointSetUnion(set(k.nodes) - {node})
-            for ep1, ep2 in k.arcs:
-                if ep1.node != node and ep2.node != node:
-                    node_dsu[ep1.node] = ep2.node
-            return node_dsu.classes()
-
+    If ``node`` is None, return a dictionary with the partitions for all nodes.
+    """
+    if node is None:
         return {n: cut_nodes_components(k, n) for n in k.nodes}
 
-
-
-if __name__ == "__main__":
-    pass
+    dsu = DisjointSetUnion(n for n in k.nodes if n != node)
+    for ep1, ep2 in k.arcs:
+        if node not in (ep1.node, ep2.node):
+            dsu[ep1.node] = ep2.node
+    return dsu.classes()

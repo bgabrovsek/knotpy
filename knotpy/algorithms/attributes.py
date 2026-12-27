@@ -1,11 +1,9 @@
-# knotpy/algorithms/attributes.py
+"""Clear attributes of diagrams, nodes, and endpoints.
 
+All functions change the diagrams in place and accept a diagram or a (nested) list, set, or tuple of diagrams.
 """
-Utilities for clearing attributes on diagrams (node, endpoint, and diagram-level attributes).
 
-These helpers work both on a single diagram and on collections (list, set, tuple)
-of diagrams. Attribute selection can be a single string or an iterable of strings.
-"""
+from __future__ import annotations
 
 __all__ = [
     "clear_node_attributes",
@@ -20,164 +18,102 @@ __all__ = [
 __version__ = "0.3"
 __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
-from knotpy.classes.planardiagram import (
-    PlanarDiagram,
-    OrientedPlanarDiagram,
-    Diagram,             # type alias: PlanarDiagram | OrientedPlanarDiagram
-    DiagramCollection,   # type alias: list[Diagram] | set[Diagram] | tuple[Diagram, ...]
-)
+from collections.abc import Callable, Collection, Iterable, Iterator
+from typing import Any
+
+from knotpy.classes.planardiagram import Diagram, DiagramCollection, PlanarDiagram
 
 
-def _as_attr_list(attr) -> list[str] | None:
-    """Normalize `attr` to a list of strings (or None)."""
-    if attr is None:
-        return None
-    if isinstance(attr, (list, set, tuple)):
-        return [str(a) for a in attr]
-    return [str(attr)]
-
-
-def _iter_diagrams(obj: Diagram | DiagramCollection):
-    """Yield diagrams from a diagram or a collection of diagrams."""
-    if isinstance(obj, (list, set, tuple)):
-        for d in obj:
-            yield from _iter_diagrams(d)
+def _iter_diagrams(k: Diagram | DiagramCollection) -> Iterator[Diagram]:
+    """Iterate over the diagrams of a (nested) collection."""
+    if isinstance(k, (list, set, frozenset, tuple)):
+        for element in k:
+            yield from _iter_diagrams(element)
+    elif isinstance(k, PlanarDiagram):
+        yield k
     else:
-        yield obj
+        raise TypeError(f"k should be a PlanarDiagram, got {type(k)}")
 
 
-def clear_node_attributes(k: Diagram | DiagramCollection, attr: str | list[str] | set[str] | tuple[str, ...] | None = None) -> None:
-    """Clear node attributes.
-
-    Args:
-        k: A diagram or a collection of diagrams.
-        attr: Attribute name or iterable of names to remove. If None, clear all node attrs.
-
-    Raises:
-        TypeError: If any element is not a PlanarDiagram/OrientedPlanarDiagram.
-    """
-    attrs = _as_attr_list(attr)
-    for d in _iter_diagrams(k):
-        if not isinstance(d, (PlanarDiagram, OrientedPlanarDiagram)):
-            raise TypeError(f"k should be a PlanarDiagram, got {type(d)}")
-        for node in d.nodes:
-            if attrs is None:
-                d.nodes[node].attr.clear()
-            else:
-                for key in attrs:
-                    d.nodes[node].attr.pop(key, None)
+def _node_attributes(k: Diagram | DiagramCollection) -> Iterator[dict]:
+    return (diagram.nodes[node].attr for diagram in _iter_diagrams(k) for node in diagram.nodes)
 
 
-def clear_endpoint_attributes(k: Diagram | DiagramCollection, attr: str | list[str] | set[str] | tuple[str, ...] | None = None) -> None:
-    """Clear endpoint attributes.
-
-    Args:
-        k: A diagram or a collection of diagrams.
-        attr: Attribute name or iterable of names to remove. If None, clear all endpoint attrs.
-    """
-    attrs = _as_attr_list(attr)
-    for d in _iter_diagrams(k):
-        for ep in d.endpoints:
-            ep_attr = d.nodes[ep.node][ep.position].attr
-            if attrs is None:
-                ep_attr.clear()
-            else:
-                for key in attrs:
-                    ep_attr.pop(key, None)
+def _endpoint_attributes(k: Diagram | DiagramCollection) -> Iterator[dict]:
+    return (ep.attr for diagram in _iter_diagrams(k) for ep in diagram.endpoints)
 
 
-def clear_diagram_attributes(k: Diagram | DiagramCollection, attr: str | list[str] | set[str] | tuple[str, ...] | None = None) -> None:
-    """Clear diagram-level attributes.
-
-    Args:
-        k: A diagram or a collection of diagrams.
-        attr: Attribute name or iterable of names to remove. If None, clear all diagram attrs.
-    """
-    attrs = _as_attr_list(attr)
-    for d in _iter_diagrams(k):
-        if attrs is None:
-            d.attr.clear()
-        else:
-            for key in attrs:
-                d.attr.pop(key, None)
+def _diagram_attributes(k: Diagram | DiagramCollection) -> Iterator[dict]:
+    return (diagram.attr for diagram in _iter_diagrams(k))
 
 
-def clear_attributes(k: Diagram | DiagramCollection, exceptions: list | tuple | set = ()) -> None:
-    """Clear all attributes (nodes, endpoints, diagram-level).
-    exceptions only refer to diagram attributes"""
-    clear_node_attributes(k, exceptions)
-    clear_endpoint_attributes(k, exceptions)
-
-    for d in _iter_diagrams(k):
-        old_diagram_attr = {}
-        for e in exceptions:
-            if e in d.attr:
-                old_diagram_attr[e] = d.attr[e]
-
-        clear_diagram_attributes(d, exceptions)
-        d.attr.update(old_diagram_attr)
+def _is_temporary(key: object) -> bool:
+    """Return True if the name of the attribute starts with an underscore."""
+    return isinstance(key, str) and key.startswith("_")
 
 
-def clear_temporary_node_attributes(k: Diagram | DiagramCollection, attr: str | list[str] | set[str] | tuple[str, ...] | None = None) -> None:
-    """Clear temporary node attributes (keys starting with '_').
+def _clear(
+    attributes: Iterable[dict], attr: str | Collection[str] | None, only_if: Callable[[Any], bool] = lambda key: True
+) -> None:
+    """Remove the keys ``attr`` (all keys if None) that satisfy the condition from every dictionary."""
+    if attr is not None and not isinstance(attr, (list, set, frozenset, tuple)):
+        attr = (attr,)
+    for dictionary in attributes:
+        for key in list(dictionary) if attr is None else attr:
+            if only_if(key):
+                dictionary.pop(key, None)
+
+
+def clear_node_attributes(k: Diagram | DiagramCollection, attr: str | Collection[str] | None = None) -> None:
+    """Remove the attribute(s) ``attr`` from all nodes. If None, remove all attributes."""
+    _clear(_node_attributes(k), attr)
+
+
+def clear_endpoint_attributes(k: Diagram | DiagramCollection, attr: str | Collection[str] | None = None) -> None:
+    """Remove the attribute(s) ``attr`` from all endpoints. If None, remove all attributes."""
+    _clear(_endpoint_attributes(k), attr)
+
+
+def clear_diagram_attributes(k: Diagram | DiagramCollection, attr: str | Collection[str] | None = None) -> None:
+    """Remove the attribute(s) ``attr`` of the diagram. If None, remove all attributes, also the name and framing."""
+    _clear(_diagram_attributes(k), attr)
+
+
+def clear_attributes(k: Diagram | DiagramCollection, exceptions: str | Collection[str] = ()) -> None:
+    """Remove all attributes of the nodes, endpoints, and the diagram.
 
     Args:
-        k: A diagram or a collection of diagrams.
-        attr: Optional specific temporary key(s) to remove (must start with '_').
-              If None, remove all temporary node keys.
+        k: Diagram or a collection of diagrams.
+        exceptions: Attributes of the diagram to keep, e.g. ``["name", "framing"]``.
     """
-    attrs = _as_attr_list(attr)
-    for d in _iter_diagrams(k):
-        if attrs is None:
-            for node in d.nodes:
-                for key in list(d.nodes[node].attr):
-                    if isinstance(key, str) and key.startswith("_"):
-                        d.nodes[node].attr.pop(key, None)
-        else:
-            for node in d.nodes:
-                for key in attrs:
-                    if isinstance(key, str) and key.startswith("_"):
-                        d.nodes[node].attr.pop(key, None)
+    if isinstance(exceptions, str):
+        exceptions = (exceptions,)
+    clear_node_attributes(k)
+    clear_endpoint_attributes(k)
+    _clear(_diagram_attributes(k), None, only_if=lambda key: key not in exceptions)
 
 
-def clear_temporary_endpoint_attributes(k: Diagram | DiagramCollection, attr: str | list[str] | set[str] | tuple[str, ...] | None = None) -> None:
-    """Clear temporary endpoint attributes (keys starting with '_')."""
-    attrs = _as_attr_list(attr)
-    for d in _iter_diagrams(k):
-        if attrs is None:
-            for ep in d.endpoints:
-                ep_attr = d.nodes[ep.node][ep.position].attr
-                for key in list(ep_attr):
-                    if isinstance(key, str) and key.startswith("_"):
-                        ep_attr.pop(key, None)
-        else:
-            for ep in d.endpoints:
-                ep_attr = d.nodes[ep.node][ep.position].attr
-                for key in attrs:
-                    if isinstance(key, str) and key.startswith("_"):
-                        ep_attr.pop(key, None)
+def clear_temporary_node_attributes(k: Diagram | DiagramCollection, attr: str | Collection[str] | None = None) -> None:
+    """Remove temporary attributes (those starting with "_") from all nodes, or only the ones given by ``attr``."""
+    _clear(_node_attributes(k), attr, only_if=_is_temporary)
 
 
-def clear_temporary_diagram_attributes(k: Diagram | DiagramCollection, attr: str | list[str] | set[str] | tuple[str, ...] | None = None) -> None:
-    """Clear temporary diagram-level attributes (keys starting with '_')."""
-    attrs = _as_attr_list(attr)
-    for d in _iter_diagrams(k):
-        if attrs is None:
-            for key in list(d.attr):
-                if isinstance(key, str) and key.startswith("_"):
-                    d.attr.pop(key, None)
-        else:
-            for key in attrs:
-                if isinstance(key, str) and key.startswith("_"):
-                    d.attr.pop(key, None)
+def clear_temporary_endpoint_attributes(
+    k: Diagram | DiagramCollection, attr: str | Collection[str] | None = None
+) -> None:
+    """Remove temporary attributes (those starting with "_") from all endpoints, or only the ones given by ``attr``."""
+    _clear(_endpoint_attributes(k), attr, only_if=_is_temporary)
+
+
+def clear_temporary_diagram_attributes(
+    k: Diagram | DiagramCollection, attr: str | Collection[str] | None = None
+) -> None:
+    """Remove temporary attributes (those starting with "_") of the diagram, or only the ones given by ``attr``."""
+    _clear(_diagram_attributes(k), attr, only_if=_is_temporary)
 
 
 def clear_temporary_attributes(k: Diagram | DiagramCollection) -> None:
-    """Clear all temporary attributes (keys starting with '_') at all levels."""
+    """Remove temporary attributes (those starting with "_") of the nodes, endpoints, and the diagram."""
     clear_temporary_node_attributes(k)
     clear_temporary_endpoint_attributes(k)
     clear_temporary_diagram_attributes(k)
-
-
-if __name__ == "__main__":
-    pass

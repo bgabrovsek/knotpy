@@ -276,16 +276,15 @@ class FaceView(NodeView):
 
     def __iter__(self) -> Iterator[tuple[Endpoint, ...]]:
         """Iterate over all faces."""
-        unused_endpoints: set[Endpoint] = set(chain(*self._nodes.values()))
-        while unused_endpoints:
-            ep = unused_endpoints.pop()
+        visited: set[Endpoint] = set()
+        for ep in chain(*self._nodes.values()):
+            if ep in visited:
+                continue
             face = []
-            while True:
+            while ep not in visited:
+                visited.add(ep)
                 face.append(ep)
                 ep = self._nodes[ep.node][(ep.position - 1) % len(self._nodes[ep.node])]
-                if ep not in unused_endpoints:
-                    break
-                unused_endpoints.remove(ep)
             yield tuple(face)
 
     def __contains__(self, face: object) -> bool:

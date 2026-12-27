@@ -1,253 +1,153 @@
-# knotpy/algorithms/canonical.py
+"""Canonical form of a diagram, i.e. a unique choice of node names and positions of endpoints."""
 
-"""
-Putting a diagram into its canonical form.
-
-Given a `PlanarDiagram`, this module computes a canonical representative by
-relabeling nodes via a CCW BFS strategy from carefully chosen starting endpoints
-(min-degree nodes with a minimal neighbor sequence). Disjoint components are
-canonicalized independently and reassembled in canonical order.
-"""
+from __future__ import annotations
 
 __all__ = ["canonical", "canonical_generator"]
 __version__ = "1.0"
 __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
-from collections.abc import Iterable
-from queue import Queue
-from string import ascii_letters
+from collections import deque
+from collections.abc import Callable, Hashable, Iterable, Iterator
+from typing import Any
 
-from knotpy.classes.planardiagram import PlanarDiagram
-from knotpy.classes.node import Crossing
 from knotpy.algorithms.degree_sequence import neighbour_sequence
-from knotpy.algorithms.disjoint_union import number_of_disjoint_components, disjoint_union_decomposition, disjoint_union
-from knotpy.algorithms.rewire import permute_node
+from knotpy.algorithms.disjoint_union import (
+    disjoint_union,
+    disjoint_union_decomposition,
+    number_of_disjoint_components,
+)
+from knotpy.algorithms.naming import generate_node_names
+from knotpy.classes.node import Crossing
+from knotpy.classes.planardiagram import Diagram, DiagramCollection, PlanarDiagram
 
 
-def _under_endpoints_of_node(k: PlanarDiagram, node):
-    """Endpoints to start from: under-endpoints for crossings; all for vertices."""
-    if isinstance(k.nodes[node], Crossing):
-        return [(node, 0), (node, 2)]
-    return [(node, pos) for pos in range(k.degree(node))]
+def _starting_endpoints(k: Diagram, node: Hashable) -> list[tuple]:
+    """Return the under-endpoints of a crossing or all endpoints of any other node."""
+    positions = (0, 2) if isinstance(k.nodes[node], Crossing) else range(k.degree(node))
+    return [(node, position) for position in positions]
 
 
-def _min_elements_by(items, key):
-    """
-    Return elements with minimal key value.
-
-    Args:
-        items: Iterable of items.
-        key: Callable mapping item -> comparable value.
-
-    Returns:
-        list: Items whose key(item) is minimal.
-    """
-    items = list(items)
-    if not items:
-        return []
-    keyed = [(item, key(item)) for item in items]
-    m = min(v for _, v in keyed)
-    return [item for item, v in keyed if v == m]
+def _minimal_elements(items: Iterable, key: Callable[[Any], Any]) -> list:
+    """Return all items with the minimal value of ``key``."""
+    keys = {item: key(item) for item in items}
+    minimum = min(keys.values())
+    return [item for item, value in keys.items() if value == minimum]
 
 
-def _ccw_expand_node_names(k: PlanarDiagram, endpoint, node_names: list[str]):
-    """
-    Label nodes by CCW BFS starting from a given endpoint.
+def _ccw_expand_node_names(k: Diagram, endpoint: tuple, node_names: list[str]) -> tuple[dict, dict]:
+    """Name the nodes in the order of a breadth-first search, where the endpoints of a node are visited in CCW order.
 
     Args:
-        k: Planar diagram.
-        endpoint: Tuple (node, position) to start from.
-        node_names: Ordered list of new node names.
+        k: Diagram.
+        endpoint: Pair (node, position) where the search starts.
+        node_names: New names, in the order in which they are given to the nodes.
 
     Returns:
-        tuple[dict, dict]: (node_relabel, node_first_position)
-            node_relabel maps old node -> new name.
-            node_first_position maps new name -> first position visited.
+        Dictionaries {old name: new name} and {new name: position of the first visited endpoint}.
     """
-    node_relabel: dict = {}  # keys are old node names, values ar enew node names
-    node_first_position: dict = {}
-    q = Queue()
-    q.put(endpoint)
+    relabel = {}
+    first_position = {}
+    queue = deque([endpoint])
 
-    while not q.empty():
-        v, pos = q.get()
+    while queue:
+        node, position = queue.popleft()
+        if node not in relabel:
+            name = node_names[len(relabel)]
+            relabel[node] = name
+            first_position[name] = position
+            degree = k.degree(node)
+            queue.extend((node, (position + i) % degree) for i in range(1, degree))
 
-        if v not in node_relabel:
-            new_name = node_names[len(node_relabel)]
-            node_relabel[v] = new_name
-            node_first_position[new_name] = pos
-            deg = k.degree(v)
-            # push CCW-ordered positions at v
-            for rpos in range(1, deg):
-                q.put((v, (pos + rpos) % deg))
+        adjacent = k.nodes[node][position] if k.degree(node) else None
+        if adjacent is not None and adjacent.node not in relabel:
+            queue.append((adjacent.node, adjacent.position))
 
-        # traverse to adjacent endpoint
-        adj_v, adj_pos = k.nodes[v][pos]
-        if adj_v not in node_relabel:
-            q.put((adj_v, adj_pos))
-
-    return node_relabel, node_first_position
+    return relabel, first_position
 
 
-def canonical_generator(diagrams: Iterable[PlanarDiagram]):
-    """Yield canonical forms for a stream of diagrams."""
+def canonical_generator(diagrams: Iterable[Diagram]) -> Iterator[Diagram]:
+    """Yield the canonical forms of diagrams."""
     if not isinstance(diagrams, Iterable):
         raise TypeError("Input must be an iterable.")
-    for d in diagrams:
-        yield canonical(d)
+    for k in diagrams:
+        yield canonical(k)
 
 
-def canonical(k: PlanarDiagram | set | list | tuple | Iterable[PlanarDiagram]) -> PlanarDiagram | set | list | tuple:
-    """
-    Compute the canonical form of an *unoriented* planar diagram.
+def canonical(k: Diagram | DiagramCollection | Iterable[Diagram]) -> Diagram | DiagramCollection:
+    """Return the canonical form of a diagram.
 
-    Strategy:
-      1) If the diagram is disconnected, canonicalize each component and
-         reassemble in canonical order.
-      2) Choose starting endpoints among nodes with minimal degree and
-         minimal neighbor-sequence; run CCW BFS to produce a relabeling.
-      3) For each start, relabel, then canonically permute node endpoints so
-         the first visited position becomes canonical; keep the lexicographically
-         minimal diagram among all starts.
+    Two diagrams have the same canonical form if they differ only by the names of the nodes and the choice of the
+    first endpoint at each node. The nodes are named a, b, c, ... in the order of a breadth-first search, where the
+    endpoints of a node are visited in CCW order. The search starts at the endpoints of nodes of minimal degree
+    (and minimal :func:`neighbour_sequence`), and the minimal diagram obtained in this way is returned. Disjoint
+    components are put into canonical form separately and sorted.
 
-    Warning:
-        Canonical form may be ambiguous for diagrams containing degree-2 vertices.
+    The canonical form may be ambiguous for diagrams with bivalent vertices.
 
     Args:
-        k: A `PlanarDiagram` or a collection (set/list/tuple/iterable) thereof.
+        k: Diagram or a collection of diagrams. For a list, tuple or (frozen)set, the same type of collection is
+            returned, for any other iterable, a list is returned.
 
-    Returns:
-        The canonical `PlanarDiagram`, or a collection with each element canonicalized.
+    Raises:
+        TypeError: If ``k`` is not a diagram or a collection of diagrams.
 
     Example:
         >>> import knotpy as kp
         >>> k = kp.from_pd_notation("[1,4,2,5], [3,6,4,1], [5,2,6,3]")
         >>> k
         Diagram a → X(b3 b2 c1 c0), b → X(c3 c2 a1 a0), c → X(a3 a2 b1 b0)
-        >>> k_canonical = kp.canonical(k)
-        >>> k_canonical
+        >>> kp.canonical(k)
         Diagram a → X(b3 b2 c3 c2), b → X(c1 c0 a1 a0), c → X(b1 b0 a3 a2)
-        >>> k_canonical == kp.knot("3_1")
+        >>> kp.canonical(k) == kp.canonical(kp.mirror(kp.knot("3_1")))
         True
-
-    Raises:
-        TypeError: If a non-diagram is provided.
-        ValueError: If the input diagram is not connected when expected.
     """
-
-    _COPY_ATTRIBUTES = True
-
-    from knotpy.algorithms.naming import number_to_alpha
-
-    # Handle collections
-    if isinstance(k, (set, list, tuple)):
-        return type(k)(canonical(d) for d in k)
-    if isinstance(k, Iterable) and not isinstance(k, PlanarDiagram):
-        return [canonical(d) for d in k]
-
+    if isinstance(k, (set, frozenset, list, tuple)):
+        return type(k)(canonical(diagram) for diagram in k)
     if not isinstance(k, PlanarDiagram):
+        if isinstance(k, Iterable):
+            return [canonical(diagram) for diagram in k]
         raise TypeError(f"Cannot put a {type(k)} instance into canonical form.")
 
     if len(k) == 0:
         return k.copy()
 
-    # Node name supply: a,b,...,z,A,...,Z,aa,ab,...
-    if len(k) <= len(ascii_letters):
-        letters = list(ascii_letters[: len(k)])
-    else:
-        letters = [number_to_alpha(i) for i in range(len(k))]
-    letter_rank = {letter: rank for rank, letter in enumerate(letters)}
+    if number_of_disjoint_components(k) > 1:
+        result = disjoint_union(*sorted(canonical(component) for component in disjoint_union_decomposition(k)))
+        result.attr = dict(k.attr)
+        return result
 
-    # Disconnected case: canonicalize components and merge canonically
-    if number_of_disjoint_components(k) >= 2:
-        old_name = getattr(k, "name", None)
-        comps = [canonical(c) for c in disjoint_union_decomposition(k)]
-        ds = disjoint_union(*sorted(comps))
-        ds.name = old_name
-        return ds
+    nodes = _minimal_elements(k.nodes, key=k.degree)
+    nodes = _minimal_elements(nodes, key=lambda node: neighbour_sequence(k, node))
 
-    # Candidates: nodes with minimal degree, then minimal neighbor sequence
-    minimal_nodes = _min_elements_by(k.nodes, k.degree)
-    minimal_nodes = _min_elements_by(minimal_nodes, lambda n: neighbour_sequence(k, n))
-
-    # Start from under-endpoints of candidate nodes
-    start_eps = [ep for n in minimal_nodes for ep in _under_endpoints_of_node(k, n)]
-
+    node_names = generate_node_names(len(k))
     best = None
+    for node in nodes:
+        for endpoint in _starting_endpoints(k, node) or [(node, 0)]:
+            relabel, first_position = _ccw_expand_node_names(k, endpoint, node_names)
 
-    for ep_start in start_eps:
-        node_relabel, node_first_pos = _ccw_expand_node_names(k, ep_start, letters)
+            candidate = k.copy()
+            candidate._nodes = {
+                name: type(k.nodes[old_name])(
+                    [type(ep)(relabel[ep.node], ep.position, **ep.attr) for ep in k.nodes[old_name]],
+                    degree=k.degree(old_name),
+                    **k.nodes[old_name].attr,
+                )
+                for old_name, name in relabel.items()  # in the order of the new names
+            }
+            _permute_to_first_positions(candidate, first_position)
 
-        if len(node_relabel) != len(k):
-            raise ValueError("Cannot put a non-connected graph into canonical form.")
-
-        # Relabel nodes and endpoints
-        new_g = k.copy()
-        new_g._nodes = {
-            node_relabel[old_node]: type(old_inst)(
-                [
-                    type(ep)(node_relabel[ep.node], ep.position, **(ep.attr if _COPY_ATTRIBUTES else {}))
-                    for ep in old_inst._inc
-                ]
-            )
-            for old_node, old_inst in sorted(
-                k._nodes.items(), key=lambda item: letter_rank[node_relabel[item[0]]]
-            )
-        }
-
-        _canonically_permute_nodes_with_given_first_positions(new_g, node_first_pos)
-
-        if best is None or new_g < best:
-            best = new_g
+            if best is None or candidate < best:
+                best = candidate
 
     return best
 
 
-def _canonically_permute_nodes_with_given_first_positions(k: PlanarDiagram, node_first_position: dict) -> None:
-    """
-    Permute endpoints in-place so the first visited position is canonical.
-
-    For crossings: if first_pos == 3, use the 180° rotation permutation [2,3,0,1].
-    For vertices: rotate so that `first_pos` moves to 0.
-    """
-    for node in k.nodes:
-        first_pos = node_first_position[node]
-
-        if first_pos == 0 or (isinstance(k.nodes[node], Crossing) and first_pos == 3):
-            continue
-
+def _permute_to_first_positions(k: Diagram, first_position: dict) -> None:
+    """Rotate the nodes, so that the first visited endpoint is at the position 0 (or 3 if it is an over-endpoint)."""
+    for node, position in first_position.items():
         if isinstance(k.nodes[node], Crossing):
-            permutation = [2, 3, 0, 1]
-        else:
-            deg = k.degree(node)
-            permutation = [(i - first_pos) % deg for i in range(deg)]
-
-        permute_node(k, node, permutation)
-
-
-# (Unused helper retained for reference; keep if other code imports it.)
-def _canonically_permute_nodes(k: PlanarDiagram) -> None:
-    """
-    Uniquely permute endpoints per node so the smallest neighbor appears first.
-
-    Note:
-        This is for unoriented diagrams only.
-    """
-    if k.is_oriented():
-        raise NotImplementedError("Canonical permutation not implemented for oriented diagrams.")
-
-    for node in sorted(k.nodes):
-        deg = k.degree(node)
-        neighbors = [ep.node for ep in k.nodes[node]]
-
-        if isinstance(k.nodes[node], Crossing):
-            idx = 0 if neighbors < (neighbors[2:] + neighbors[:2]) else 2
-        else:
-            rotations = [neighbors[i:] + neighbors[:i] for i in range(deg)]
-            idx = rotations.index(min(rotations))
-
-        permute_node(k, node, {i: (i - idx) % deg for i in range(deg)})
-
-
-if __name__ == "__main__":
-    pass
+            if position in (1, 2):
+                k.permute_node(node, (2, 3, 0, 1))
+        elif position != 0:
+            degree = k.degree(node)
+            k.permute_node(node, [(i - position) % degree for i in range(degree)])
