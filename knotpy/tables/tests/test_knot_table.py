@@ -1,5 +1,3 @@
-from setuptools.command.build_py import assert_relative
-
 from knotpy.tables.name import clean_name, parse_name, safe_clean_and_parse_name
 import knotpy as kp
 
@@ -212,22 +210,3 @@ def test_symmetry_identification():
 
     k = kp.knot("culprit")
     assert kp.identify(k) == "0_1"
-
-if __name__ == "__main__":
-
-    print([k.name for k in kp.knots(range(11)) if kp.symmetry_type(k) == "chiral"])
-    # Run test
-    test_symmetry_identification()
-    exit()
-    test_oriented()
-    test_unoriented()
-
-    test_unknot()
-    test_clean_name()
-    test_parse_name()
-    test_knot_symmetry()
-    test_knot_symmetry_count()
-    test_safe_parse_name()
-    test_precomputed_homflypt()
-    test_identify()
-    test_same_polys()

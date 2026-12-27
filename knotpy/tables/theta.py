@@ -1,13 +1,13 @@
-"""
-Module for accessing the table of theta curves and handcuffs and their precomputed Yamada polynomials.
+"""Table of theta curves and handcuffs with up to 7 crossings, their Yamada polynomials, and identification of diagrams.
 
-The table has the prime theta curves and handcuffs with up to seven crossings, together with the
-trivial ones (T0_1 and H0_1), as enumerated in
-[H. Moriuchi, A table of theta-curves and handcuff graphs with up to seven crossings,
-Adv. Stud. Pure Math. 55 (2009), 281-290].
+The table has the prime theta curves and handcuffs, together with the trivial ones (``T0_1`` and ``H0_1``), from
+[H. Moriuchi, A table of theta-curves and handcuff graphs with up to seven crossings, Adv. Stud. Pure Math. 55 (2009),
+281-290].
 
-Names: "T3_1" (or "+T3_1") is the diagram in the table and "-T3_1" (or "T3_1*") its mirror image.
+The name ``T3_1`` (or ``+T3_1``) is the diagram in the table and ``-T3_1`` (or ``T3_1*``) is its mirror image.
 """
+
+from __future__ import annotations
 
 __all__ = [
     "theta", "thetas", "theta_generator",
@@ -15,383 +15,265 @@ __all__ = [
     "thetas_and_handcuffs", "theta_and_handcuff_generator",
     "theta_precomputed_yamada",
 ]
-__version__ = "0.1"
-__author__ = "Boštjan Gabrovšek"
+__version__ = "1.0"
+__author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
+from collections.abc import Iterable, Iterator
+from functools import cache
 from pathlib import Path
-from functools import partial
 
-from knotpy.utils.dict_utils import LazyDict
-from knotpy.tables.invariant_reader import load_invariant_table
-from knotpy.classes.planardiagram import PlanarDiagram, OrientedPlanarDiagram
-from knotpy.tables.name import clean_name, parse_name, _named
-from knotpy.classes.freezing import lock, unfreeze
+import sympy as sp
+
 from knotpy.algorithms.canonical import canonical
-from knotpy.algorithms.symmetry import mirror as mirror_diagram, flip
 from knotpy.algorithms.orientation import unorient
 from knotpy.algorithms.remove import remove_bivalent_vertices
+from knotpy.algorithms.symmetry import flip, mirror as mirror_diagram
 from knotpy.algorithms.topology import is_handcuff, is_theta_curve
+from knotpy.classes.freezing import lock, unfreeze
+from knotpy.classes.planardiagram import Diagram, PlanarDiagram
 from knotpy.reidemeister.simplify import simplify_decreasing, simplify_non_increasing
-from knotpy.tables.invariant_reader import _eval_diagram_symmetry_dict, _eval_poly
+from knotpy.tables._utils import _named, _without_attributes
+from knotpy.tables.invariant_reader import _eval_diagram_symmetry_dict, _eval_poly, _lazy_table
+from knotpy.tables.name import _base_name, clean_name, parse_name
 
 _DATA_DIR = Path(__file__).parent / "data"
 
-# Lazily populated storages
-_theta_curve_table: LazyDict | dict = {}
-_theta_curve_yamada_table: LazyDict | dict = {}
-_tables_loaded = False
-
-# Reverse index per crossing number: canonical diagram -> (table name, is mirror), built lazily
-_theta_diagram_index: dict[int, dict] = {}
+# {name: {"diagram": diagram, "symmetry": "chiral" or "amphicheiral"}}, the names are lowercase, e.g. "t3_1"
+_theta_table = _lazy_table(_DATA_DIR / "thetas.csv.gz", _eval_diagram_symmetry_dict)
+# {name: normalized Yamada polynomial}
+_theta_precomputed_yamada = _lazy_table(_DATA_DIR / "thetas_yamada.csv.gz", _eval_poly, "yamada")
 
 
-def _load_theta_curve_table() -> None:
-    """Load theta/handcuff tables lazily (called once)."""
-    global _theta_curve_table, _theta_curve_yamada_table, _tables_loaded
-    if _tables_loaded:
-        return
-
-    _theta_curve_table = LazyDict(
-        load_function=partial(
-            load_invariant_table,
-            filename=_DATA_DIR / "thetas.csv.gz",
-            evaluate=False,
-        ),
-        eval_function=_eval_diagram_symmetry_dict,
-    )
-
-    _theta_curve_yamada_table = LazyDict(
-        load_function=partial(
-            load_invariant_table,
-            filename=_DATA_DIR / "thetas_yamada.csv.gz",
-            evaluate=False,
-            only_field_name="yamada",
-        ),
-        eval_function=_eval_poly,
-    )
-
-    _tables_loaded = True
-
-
-def _ensure_loaded() -> None:
-    """Guard to ensure tables are available before any public call."""
-    if not _tables_loaded:
-        _load_theta_curve_table()
-
-
-def _table_name(name: str) -> str:
-    """Return the lowercase key used by the theta/handcuff CSV tables."""
-    return name.lower()
-
-
-def _public_name(name: str) -> str:
-    """Return a table key using the public uppercase T/H prefix."""
-    return name[0].upper() + name[1:]
+def _public_name(table_name: str) -> str:
+    """Return the name with an uppercase prefix, e.g. "T3_1" for "t3_1"."""
+    return table_name[0].upper() + table_name[1:]
 
 
 def _crossing_number(name: str) -> int:
-    """Extract the crossing number from a normalized table key."""
+    """Return the number of crossings from the name."""
     return int(name[1:name.index("_")])
 
 
-def _available_crossings(type_letter: str) -> set[int]:
-    """Return crossing numbers present for the requested spatial-graph type."""
-    return {
-        _crossing_number(name)
-        for name in _theta_curve_table
-        if name[0].upper() == type_letter
-    }
+# Access to the table
 
+def theta(name: str) -> PlanarDiagram:
+    """Return the diagram of a theta curve or handcuff with the given name.
 
-def theta(name: str) -> PlanarDiagram | OrientedPlanarDiagram:
+    The mirror image is ``-T3_1`` or ``T3_1*``.
+
+    Raises:
+        ValueError: If the name is not valid or is not in the table, or if the graph is equal to its mirror image and
+            has the sign ``-``.
+        NotImplementedError: If there is an orientation, e.g. ``T3_1+-``.
+
+    Example:
+        >>> theta("T3_1")
+        Diagram named T3_1 a → V(b0 c0 d3), b → V(a0 d2 e3), c → X(a1 e2 e1 d0), d → X(c3 e0 b1 a2), e → X(d1 c2 c1 b2)
     """
-    Return a theta (or handcuff) diagram by name.
-
-    Supports names like ``T4_1`` or ``H3_1`` (optionally with mirror/orientation,
-    where mirror is supported but oriented is not).
-    """
-    _ensure_loaded()
-
-    requested_sign = ""
-    name = name.strip()
-    if name[:1] in "+-":
-        requested_sign, name = name[0], name[1:]
-
-    name = clean_name(name)
-    type_name, number_of_crossings, alt_type, index, mirror, orientation = parse_name(name)
-
-    # type checks (preserve original behavior/messages)
-    if type_name != "theta" and type_name != "handcuff":
-        raise ValueError(f"A {type_name} was requested, but only theta curves are supported.")
+    requested_name = name.strip()
+    sign = requested_name[0] if requested_name[:1] in ("+", "-") else ""
+    *parts, mirror, orientation = parse_name(clean_name(requested_name[len(sign):]))
+    if parts[0] not in ("theta", "handcuff"):
+        raise ValueError(f"A {parts[0]} was requested, but only theta curves and handcuffs are supported.")
     if orientation:
         raise NotImplementedError("Oriented theta curves not supported yet")
-    if requested_sign and mirror:
+    if sign and mirror:
         raise ValueError("Use either a leading sign or '*', not both")
 
-    type_letter = {"theta": "T", "handcuff": "H"}[type_name]
-    base_name = f"{type_letter}{number_of_crossings}{'' if not alt_type else alt_type}_{index}"
-    table_name = _table_name(base_name)
-
-    if table_name not in _theta_curve_table:
+    base_name = _base_name(*parts)
+    if base_name.lower() not in _theta_table:
         raise ValueError(f"Theta curve {name} not found in the theta table")
+    entry = _theta_table[base_name.lower()]
+    if sign == "-" and entry["symmetry"] != "chiral":
+        raise ValueError(f"{base_name} is amphicheiral and has no distinct '-' mirror")
 
-    theta_dict = _theta_curve_table[table_name]
-    result = unfreeze(theta_dict["diagram"], inplace=False)
-
-    if requested_sign == "-":
-        if theta_dict["symmetry"] != "chiral":
-            raise ValueError(f"{base_name} is amphicheiral and has no distinct '-' mirror")
-        return _named(canonical(mirror_diagram(result, inplace=False)), "-" + base_name)
-
-    if mirror:
-        return _named(canonical(mirror_diagram(result, inplace=False)), base_name + "*")
-
-    return _named(result, ("+" if requested_sign == "+" else "") + base_name)
+    k = entry["diagram"]
+    k = canonical(mirror_diagram(k, inplace=False)) if mirror or sign == "-" else unfreeze(k, inplace=False)
+    return _named(k, sign + base_name + ("*" if mirror else ""))
 
 
-def _spatial_graph_generator(
-    type_letter: str,
-    crossings=None,
-    mirror: bool = False,
-    oriented: bool = False,
-):
-    """Yield theta curves or handcuffs, optionally including distinct mirrors."""
-    _ensure_loaded()
-
+def _generator(
+    prefix: str, crossings: int | Iterable[int] | None, mirror: bool, oriented: bool
+) -> Iterator[PlanarDiagram]:
+    """Iterate over the diagrams with the given prefix, "T" or "H"."""
     if oriented:
         raise NotImplementedError("Oriented theta curves and handcuffs are not supported yet")
+    if crossings is not None:
+        crossings = {crossings} if isinstance(crossings, int) else set(crossings)
+        if any(n < 0 for n in crossings):
+            raise ValueError("Spatial graphs with negative crossing numbers are not supported")
 
-    available_crossings = _available_crossings(type_letter)
-    selected_crossings = (
-        available_crossings
-        if crossings is None
-        else ({crossings} if isinstance(crossings, int) else set(crossings))
-    )
-
-    if any(n < 0 for n in selected_crossings):
-        raise ValueError("Spatial graphs with negative crossing numbers are not supported")
-
-    for table_name in _theta_curve_table:
-        if table_name[0].upper() != type_letter:
+    for name in map(_public_name, _theta_table):
+        if name[0] != prefix or (crossings is not None and _crossing_number(name) not in crossings):
             continue
-        if _crossing_number(table_name) not in selected_crossings:
-            continue
-
-        entry = _theta_curve_table[table_name]
-        base_name = _public_name(table_name)
-        diagram = unfreeze(entry["diagram"], inplace=False)
-
-        if not mirror:
-            yield _named(diagram, base_name)
-            continue
-
-        yield _named(diagram, "+" + base_name)
-
-        symmetry = entry["symmetry"]
-        if symmetry == "chiral":
-            mirrored = canonical(mirror_diagram(diagram, inplace=False))
-            yield _named(mirrored, "-" + base_name)
-        elif symmetry != "amphicheiral":
-            raise ValueError(f"Invalid symmetry {symmetry!r} for {base_name}")
+        yield theta(("+" if mirror else "") + name)
+        if mirror and _theta_table[name.lower()]["symmetry"] == "chiral":
+            yield theta("-" + name)
 
 
-def theta_generator(crossings=None, mirror: bool = False, oriented: bool = False):
-    """
-    Yield theta curves with the given number(s) of crossings.
+def theta_generator(
+    crossings: int | Iterable[int] | None = None, mirror: bool = False, oriented: bool = False
+) -> Iterator[PlanarDiagram]:
+    """Iterate over the theta curves with the given number(s) of crossings, see :func:`thetas`."""
+    yield from _generator("T", crossings, mirror, oriented)
+
+
+def thetas(
+    crossings: int | Iterable[int] | None = None, mirror: bool = False, oriented: bool = False
+) -> list[PlanarDiagram]:
+    """Return the list of theta curves with the given number(s) of crossings.
 
     Args:
-        crossings: int or iterable of int. If None, all supported crossings are used.
-        mirror: Include mirrors of chiral theta curves. Base diagrams are named
-            ``+T...`` and their mirrors ``-T...``.
-        oriented: Not supported.
+        crossings: Number(s) of crossings. If None, all theta curves from the table (up to 7 crossings) are returned.
+        mirror: If True, include the mirror images of chiral theta curves. The names are then ``+T3_1`` and ``-T3_1``.
+        oriented: Not implemented.
+
+    Example:
+        >>> [k.name for k in thetas([0, 3], mirror=True)]
+        ['+T0_1', '+T3_1', '-T3_1']
     """
-    yield from _spatial_graph_generator(
-        "T", crossings=crossings, mirror=mirror, oriented=oriented
-    )
+    return list(theta_generator(crossings, mirror, oriented))
 
 
-def thetas(crossings=None, mirror: bool = False, oriented: bool = False) -> list:
-    """Return a list of theta curves for the requested crossings."""
-    return list(theta_generator(crossings=crossings, mirror=mirror, oriented=oriented))
-
-
-def handcuff(name: str) -> PlanarDiagram | OrientedPlanarDiagram:
-    """Alias for theta(name) when the name denotes a handcuff."""
+def handcuff(name: str) -> PlanarDiagram:
+    """Return the diagram of a handcuff with the given name, see :func:`theta`."""
     return theta(name)
 
 
-def handcuff_generator(crossings=None, mirror: bool = False, oriented: bool = False):
-    """
-    Yield handcuff links with the given number(s) of crossings.
-
-    Args:
-        crossings: int or iterable of int. If None, all supported crossings are used.
-        mirror: Include mirrors of chiral handcuffs. Base diagrams are named
-            ``+H...`` and their mirrors ``-H...``.
-        oriented: Not supported.
-    """
-    yield from _spatial_graph_generator(
-        "H", crossings=crossings, mirror=mirror, oriented=oriented
-    )
+def handcuff_generator(
+    crossings: int | Iterable[int] | None = None, mirror: bool = False, oriented: bool = False
+) -> Iterator[PlanarDiagram]:
+    """Iterate over the handcuffs with the given number(s) of crossings, see :func:`thetas`."""
+    yield from _generator("H", crossings, mirror, oriented)
 
 
-def handcuffs(crossings=None, mirror: bool = False, oriented: bool = False) -> list:
-    """Return a list of handcuff links for the requested crossings."""
-    return list(handcuff_generator(crossings=crossings, mirror=mirror, oriented=oriented))
+def handcuffs(
+    crossings: int | Iterable[int] | None = None, mirror: bool = False, oriented: bool = False
+) -> list[PlanarDiagram]:
+    """Return the list of handcuffs with the given number(s) of crossings, see :func:`thetas`."""
+    return list(handcuff_generator(crossings, mirror, oriented))
 
 
-def theta_and_handcuff_generator(crossings=None, mirror: bool = False, oriented: bool = False):
-    """Yield theta curves, then handcuffs, with the given number(s) of crossings.
-
-    The arguments are the same as in ``theta_generator`` and ``handcuff_generator``.
-    """
+def theta_and_handcuff_generator(
+    crossings: int | Iterable[int] | None = None, mirror: bool = False, oriented: bool = False
+) -> Iterator[PlanarDiagram]:
+    """Iterate over the theta curves and then the handcuffs, see :func:`thetas`."""
     if crossings is not None and not isinstance(crossings, int):
-        crossings = set(crossings)  # used twice, so it must not be an exhausted iterator
-    yield from theta_generator(crossings=crossings, mirror=mirror, oriented=oriented)
-    yield from handcuff_generator(crossings=crossings, mirror=mirror, oriented=oriented)
+        crossings = set(crossings)  # used twice, and it can be an iterator
+    yield from theta_generator(crossings, mirror, oriented)
+    yield from handcuff_generator(crossings, mirror, oriented)
 
 
-def thetas_and_handcuffs(crossings=None, mirror: bool = False, oriented: bool = False) -> list:
-    """Return a list of theta curves and handcuffs for the requested crossings."""
-    return list(theta_and_handcuff_generator(crossings=crossings, mirror=mirror, oriented=oriented))
+def thetas_and_handcuffs(
+    crossings: int | Iterable[int] | None = None, mirror: bool = False, oriented: bool = False
+) -> list[PlanarDiagram]:
+    """Return the list of theta curves and handcuffs with the given number(s) of crossings, see :func:`thetas`."""
+    return list(theta_and_handcuff_generator(crossings, mirror, oriented))
 
 
-def _lookup_key(k: PlanarDiagram) -> PlanarDiagram:
-    """Return the canonical diagram of ``k`` in the form used as the key of the diagram index."""
-    result = canonical(k)
-    # Absent and zero framing are equal diagrams but have different hashes.
-    result.attr["framing"] = result.framing or 0
-    return lock(result)
+# Identification
 
-
-def _plain_diagram(k: PlanarDiagram | OrientedPlanarDiagram) -> PlanarDiagram:
-    """Return an unoriented copy without colors, name, framing and bivalent vertices."""
-    k = unorient(k) if k.is_oriented() else k.copy()
-    k = unfreeze(k, inplace=False)
-    k.attr.clear()
-    for node in k.nodes:
-        k.nodes[node].attr.clear()
-    for endpoint in k.endpoints:
-        endpoint.attr.clear()
+def _plain_diagram(k: Diagram) -> PlanarDiagram:
+    """Return an unoriented copy without attributes and bivalent vertices."""
+    k = _without_attributes(unorient(k) if k.is_oriented() else k)
     remove_bivalent_vertices(k)
     return k
 
 
-def _load_theta_diagram_index(number_of_crossings: int) -> dict:
-    """Index the table diagrams with the given number of crossings, and their mirrors.
+@cache
+def _theta_diagram_index(number_of_crossings: int) -> dict[PlanarDiagram, tuple[str, bool]]:
+    """Return the dictionary {canonical diagram: (table name, is mirror)}.
 
-    Each diagram is also stored as seen from the other side of the plane (``flip``), which is the
-    same spatial graph. A mirror of an amphicheiral entry is indexed as the entry itself.
+    Each diagram is also given as seen from the other side of the plane (:func:`flip`), which is the same spatial
+    graph. The mirror image of an amphicheiral graph is the graph itself.
     """
-    _ensure_loaded()
-    if number_of_crossings not in _theta_diagram_index:
-        index = {}
-        for table_name in _theta_curve_table:
-            if _crossing_number(table_name) != number_of_crossings:
-                continue
-            entry = _theta_curve_table[table_name]
-            diagram = _plain_diagram(entry["diagram"])
-            mirrored = mirror_diagram(diagram, inplace=False)
-            chiral = entry["symmetry"] == "chiral"
-            for variant, is_mirror in ((diagram, False), (mirrored, chiral)):
-                for side in (variant, flip(variant, inplace=False)):
-                    index.setdefault(_lookup_key(side), (table_name, is_mirror))
-        _theta_diagram_index[number_of_crossings] = index
-    return _theta_diagram_index[number_of_crossings]
+    index: dict[PlanarDiagram, tuple[str, bool]] = {}
+    for name in _theta_table:
+        if _crossing_number(name) != number_of_crossings:
+            continue
+        entry = _theta_table[name]
+        k = _plain_diagram(entry["diagram"])
+        for variant, is_mirror in ((k, False), (mirror_diagram(k, inplace=False), entry["symmetry"] == "chiral")):
+            for side in (variant, flip(variant, inplace=False)):
+                index.setdefault(lock(canonical(side)), (name, is_mirror))
+    return index
 
 
 def _lookup_theta_diagram(k: PlanarDiagram) -> tuple[str, bool] | None:
-    """Return (table name, is mirror) if the plain diagram ``k`` is in the table, else None."""
-    return _load_theta_diagram_index(k.number_of_crossings).get(_lookup_key(k))
+    """Return (table name, is mirror) of a plain diagram, or None if it is not in the table."""
+    return _theta_diagram_index(k.number_of_crossings).get(lock(canonical(k)))
 
 
-def _yamada_of_mirror(polynomial):
+def _yamada_of_mirror(polynomial: sp.Expr) -> sp.Expr:
     """Return the normalized Yamada polynomial of the mirror image."""
-    from knotpy.invariants.yamada import yamada_mirror
+    from knotpy.invariants.yamada import yamada_mirror  # avoids a circular import
+
     return yamada_mirror(polynomial) if polynomial != 0 else polynomial
 
 
-def theta_precomputed_yamada(k: str | PlanarDiagram | OrientedPlanarDiagram):
-    """Return the stored (normalized) Yamada polynomial of a theta curve or handcuff.
+def theta_precomputed_yamada(k: str | Diagram) -> sp.Expr | None:
+    """Return the normalized Yamada polynomial of a theta curve or handcuff from the table.
 
     Args:
-        k: A name, e.g. "T3_1", "-T3_1" or "H4_1*", or a diagram. A diagram is recognized by
-            its canonical form, not by its name, and is not simplified.
+        k: Name, e.g. ``T3_1`` or ``-T3_1``, or a diagram. A diagram is found by its canonical form (it is not
+            simplified), its name is ignored.
 
     Returns:
-        The Yamada polynomial, or None if the name or the diagram is not in the table.
+        The polynomial, or None if the graph is not in the table.
     """
     if isinstance(k, str):
         try:
             k = theta(k)
-        except ValueError:
+        except (ValueError, NotImplementedError):
             return None
-
-    if not (is_theta_curve(k) or is_handcuff(k)):
+    if not (is_theta_curve(k) or is_handcuff(k)) or (found := _lookup_theta_diagram(_plain_diagram(k))) is None:
         return None
-    if (found := _lookup_theta_diagram(_plain_diagram(k))) is None:
-        return None
-    table_name, is_mirror = found
-    polynomial = _theta_curve_yamada_table[table_name]
+    name, is_mirror = found
+    polynomial = _theta_precomputed_yamada[name]
     return _yamada_of_mirror(polynomial) if is_mirror else polynomial
 
 
-def _yamada_candidates(k: PlanarDiagram, type_letter: str) -> list[tuple[str, bool]]:
-    """Return (table name, is mirror) of the entries of the given type with the same Yamada polynomial."""
-    from knotpy.invariants.yamada import yamada
+def _yamada_candidates(k: PlanarDiagram, prefix: str) -> list[tuple[str, bool]]:
+    """Return the list of (table name, is mirror) with the same Yamada polynomial and at most as many crossings."""
+    from knotpy.invariants.yamada import yamada  # avoids a circular import
 
     polynomial = yamada(k)
     if polynomial == 0:
-        # Every handcuff whose loops can be separated by a sphere has a zero polynomial,
-        # so it says nothing about which one it is.
-        return []
+        return []  # all handcuffs with loops that can be separated by a sphere have this polynomial
 
     result = []
-    for table_name in _theta_curve_table:
-        if table_name[0].upper() != type_letter or _crossing_number(table_name) > k.number_of_crossings:
-            continue
-        stored = _theta_curve_yamada_table[table_name]
-        if stored == polynomial:
-            result.append((table_name, False))
-        elif stored != 0 and _yamada_of_mirror(stored) == polynomial:
-            result.append((table_name, True))
+    for name in _theta_table:
+        if name[0].upper() == prefix and _crossing_number(name) <= k.number_of_crossings:
+            table_polynomial = _theta_precomputed_yamada[name]
+            if table_polynomial == polynomial:
+                result.append((name, False))
+            elif _yamada_of_mirror(table_polynomial) == polynomial:
+                result.append((name, True))
     return result
 
 
-def _identify_theta(k: PlanarDiagram | OrientedPlanarDiagram) -> str | list | None:
-    """Identify a theta curve or a handcuff, e.g. "T3_1", or "-T3_1" for the mirror image.
+def _identify_theta(k: Diagram) -> str | list[str] | None:
+    """Return the name(s) of a theta curve or handcuff. The orientation and the attributes are ignored.
 
-    1. The canonical diagram, and then the simplified one, is looked up in the table.
-    2. Otherwise the entries (and mirrors) with the same Yamada polynomial are returned. Such a
-       match is not a proof: an untabulated graph (composite, or with more than seven crossings)
-       can share its polynomial with a table entry.
-
-    Orientation and colors are ignored. Returns a name, a list of names, or None.
+    The (simplified) diagram is searched in the table, and then by the Yamada polynomial. Such a name is not a proof,
+    since a graph that is not in the table (composite or with more than 7 crossings) can have the same polynomial.
     """
-    if is_theta_curve(k):
-        type_letter = "T"
-    elif is_handcuff(k):
-        type_letter = "H"
-    else:
+    if not (is_theta_curve(k) or is_handcuff(k)):
         return None
+    prefix = "T" if is_theta_curve(k) else "H"
 
-    _ensure_loaded()
     k = _plain_diagram(k)
     found = _lookup_theta_diagram(k)
     if found is None:
         k = simplify_decreasing(k, inplace=False)
         found = _lookup_theta_diagram(k)
+    candidates = [found] if found is not None else _yamada_candidates(k, prefix)
+    if not candidates:
+        # try also the R3 moves
+        found = _lookup_theta_diagram(_plain_diagram(simplify_non_increasing(k)))
+        candidates = [found] if found is not None else []
 
-    if found is not None:
-        candidates = [found]
-    else:
-        candidates = _yamada_candidates(k, type_letter)
-        if not candidates:
-            # The polynomial does not help, so also use R3 moves to reach a table diagram.
-            found = _lookup_theta_diagram(_plain_diagram(simplify_non_increasing(k)))
-            candidates = [found] if found is not None else []
-
-    names = [("-" if is_mirror else "") + _public_name(table_name) for table_name, is_mirror in candidates]
+    names = [("-" if is_mirror else "") + _public_name(name) for name, is_mirror in candidates]
     if not names:
         return None
     return names[0] if len(names) == 1 else names

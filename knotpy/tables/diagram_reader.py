@@ -1,17 +1,10 @@
-"""
-Module for reading, parsing, and handling planar diagram(s) data from various file formats.
+"""Read diagrams from text files.
+
+The first line of a file is the header, e.g. ``native notation``, each of the other lines is a diagram, or a set of
+diagrams separated by ``&``. Empty lines and comments, which start with ``#``, are ignored.
 """
 
 from __future__ import annotations
-
-import gzip
-import mmap
-import re
-from abc import ABC, abstractmethod
-from pathlib import Path
-from typing import Generator, Iterable, Iterator, List, Optional
-
-from knotpy.notation.dispatcher import from_notation_dispatcher
 
 __all__ = [
     "DiagramReader",
@@ -22,89 +15,62 @@ __all__ = [
     "diagram_set_reader",
     "load_diagram_sets",
 ]
-__version__ = "0.1"
-__author__ = "Boštjan Gabrovšek"
+__version__ = "1.0"
+__author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
+
+import gzip
+from abc import ABC, abstractmethod
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+from knotpy.classes.planardiagram import Diagram
+from knotpy.notation.dispatcher import from_notation_dispatcher
+from knotpy.tables._utils import _notation_name, _open_text, _strip_comment
 
 
 class _BaseDiagramReader(ABC):
+    """Iterator over the lines of a file, which is closed at the end of the ``with`` block.
+
+    Args:
+        filename: Name of the file, compressed if it ends with ``.gz``.
+        notation: Notation of the diagrams, see :func:`from_notation_dispatcher`. If None, it is given by the header.
+
+    Raises:
+        ValueError: If the notation is unknown, or if it is not given and the file has no header.
     """
-    Abstract base class for file readers.
 
-    - Handles file opening, closing, and resource management.
-    - Detects/uses the notation header on the first line, unless overridden.
-    """
+    def __init__(self, filename: str | Path, notation: str | None = None) -> None:
+        self.filename = Path(filename)
+        self._file = _open_text(self.filename, "r")
+        try:
+            self.from_notation = from_notation_dispatcher(notation or self._read_header())
+        except Exception:
+            self.close()
+            raise
 
-    def __init__(self, filename: str | Path, notation: Optional[str] = None) -> None:
-        """
-        Initialize the reader. If ``notation`` is provided, it overrides the file header.
-
-        Args:
-            filename: Path to the diagram file.
-            notation: Optional notation (e.g. ``"dowker"``, ``"gauss"``, ``"native"``).
-        """
-        filename = Path(filename)
-        self.filename: Path = filename
-        # Open text file (gzipped if ".gz")
-        self._file = (
-            gzip.open(self.filename, "rt", encoding="utf-8")
-            if filename.name.endswith(".gz")
-            else open(self.filename, "rt")
-        )
-        self.from_notation = None
-
-        if notation:
-            self.from_notation = from_notation_dispatcher(notation.lower())
-        else:
-            try:
-                self._initialize_format()  # Read from header if not provided
-            except Exception:
-                self.close()
-                raise
-
-    def _initialize_format(self) -> None:
-        """Read the first line to determine the diagram notation from the header."""
-        first_line = self._file.readline().strip()
-        if not first_line.endswith("notation"):
+    def _read_header(self) -> str:
+        """Read the first line and return the notation."""
+        header = self._file.readline().strip()
+        if not header.endswith("notation"):
             raise ValueError("Missing notation header")
-
-        notation = first_line.split(" ")[0].lower()
-        self.from_notation = from_notation_dispatcher(notation.lower())
+        return _notation_name(header)
 
     @abstractmethod
-    def _parse_line(self, line: str):
-        """Parse a single content line according to the detected/selected notation."""
-        raise NotImplementedError
+    def _parse_line(self, line: str) -> Any:
+        """Convert a (non-empty) line."""
 
-    def __iter__(self) -> Iterator:
-        """
-        Iterate lazily over parsed lines.
-
-        Skips the header if present and ignores empty/comment lines.
-        """
-        if self.from_notation is None:
-            raise RuntimeError("Diagram format could not be determined.")
-
-        first_line = True
-        while True:
-            line = self._file.readline()
-            if not line:
-                break  # EOF
-
-            if first_line and self.from_notation is not None:
-                first_line = False
-                if line.strip().endswith("notation"):
-                    continue  # skip header line
-
-            parsed_line = self._parse_line(line)
-
-            if parsed_line is not None:
-                yield parsed_line  # yield only valid parsed lines
+    def __iter__(self) -> Iterator[Any]:
+        for index, line in enumerate(self._file):
+            line = _strip_comment(line).strip()
+            # the header is still here if the notation is given as an argument
+            if line and not (index == 0 and line.endswith("notation")):
+                yield self._parse_line(line)
 
     def close(self) -> None:
-        """Close the underlying file handle."""
+        """Close the file."""
         self._file.close()
 
-    # Context manager protocol
     def __enter__(self):
         return self
 
@@ -113,170 +79,61 @@ class _BaseDiagramReader(ABC):
 
 
 class DiagramReader(_BaseDiagramReader):
-    """Reader that returns parsed diagrams (one per non-empty, non-comment line)."""
+    """Iterator over the diagrams in a file.
 
-    def _parse_line(self, line: str):
-        # Strip trailing comments and whitespace
-        line = line.split("#", 1)[0].strip()
-        if not line:
-            return None
+    Example:
+        >>> with DiagramReader("knots.txt") as reader:  # doctest: +SKIP
+        ...     for k in reader:
+        ...         print(k)
+    """
+
+    def _parse_line(self, line: str) -> Diagram:
         return self.from_notation(line)
 
 
-class LazyDiagramReader(_BaseDiagramReader):
-    """Reader that returns raw (unparsed) diagram strings."""
-
-    def _parse_line(self, line: str) -> Optional[str]:
-        line = line.split("#", 1)[0].strip()
-        if not line:
-            return None
-        return line
-
-
 class DiagramSetReader(_BaseDiagramReader):
-    """Reader that returns a list of parsed diagrams per line, split by ``" & "``."""
+    """Iterator over the sets (lists) of diagrams in a file, one set per line."""
 
-    def _parse_line(self, line: str):
-        line = line.split("#", 1)[0].strip()
-        if not line:
-            return None
-        return [self.from_notation(row.strip()) for row in line.split(" & ")]
+    def _parse_line(self, line: str) -> list[Diagram]:
+        return [self.from_notation(diagram.strip()) for diagram in line.split(" & ")]
 
 
-class LazyDiagramSetReader(_BaseDiagramReader):
-    """Reader that returns a list of raw (unparsed) diagram strings per line."""
-
-    def _parse_line(self, line: str):
-        line = line.split("#", 1)[0].strip()
-        if not line:
-            return None
-        return [row.strip() for row in line.split(" & ")]
-
-
-def diagram_reader(filename: str | Path, notation: Optional[str] = None):
-    """
-    Simplified iterator interface for reading single-diagram files.
-
-    Args:
-        filename: Path to the file.
-        notation: Optional notation (e.g. ``"dowker"``, ``"gauss"``). If ``None``,
-            it is read from the file header.
-
-    Yields:
-        Parsed diagram objects.
-    """
+def diagram_reader(filename: str | Path, notation: str | None = None) -> Iterator[Diagram]:
+    """Iterate over the diagrams in a file, see :func:`load_diagrams`."""
     with DiagramReader(filename, notation) as reader:
         yield from reader
 
 
-def diagram_set_reader(filename: str | Path, notation: Optional[str] = None):
-    """
-    Simplified iterator interface for reading diagram-set files (one set per line).
-
-    Args:
-        filename: Path to the file.
-        notation: Optional notation (e.g. ``"dowker"``, ``"gauss"``). If ``None``,
-            it is read from the file header.
-
-    Yields:
-        Lists of parsed diagram objects.
-    """
+def diagram_set_reader(filename: str | Path, notation: str | None = None) -> Iterator[list[Diagram]]:
+    """Iterate over the sets of diagrams in a file, see :func:`load_diagram_sets`."""
     with DiagramSetReader(filename, notation) as reader:
         yield from reader
 
 
-def load_diagrams(filename: str | Path, notation: Optional[str] = None) -> List:
-    """
-    Load all diagrams from a file at once (eager).
+def load_diagrams(filename: str | Path, notation: str | None = None) -> list[Diagram]:
+    """Return the diagrams from a file, e.g. saved by :func:`save_diagrams`.
 
     Args:
-        filename: Path to the file containing diagram data.
-        notation: Optional notation (e.g. ``"dowker"``, ``"gauss"``). If ``None``,
-            it is detected from the file header.
-
-    Returns:
-        A list of parsed diagram objects.
-    """
-    with DiagramReader(filename, notation) as reader:
-        return list(reader)
-
-
-def load_diagrams_as_dict(filename: str | Path, notation: Optional[str] = None, lazy: bool = False) -> dict:
-    """
-    Load all diagrams from a file into a dictionary keyed by name.
-
-    If ``lazy=True``, values are raw strings and names are extracted from the
-    string via a simple regex (``['name'='...']``). If ``lazy=False``, values
-    are parsed diagram objects and keys are taken from ``diagram.name``.
-
-    Args:
-        filename: Path to the file containing diagram data.
-        notation: Optional notation (ignored if ``lazy=True``). If ``None``, it
-            is detected from the file header.
-        lazy: If ``True``, return raw strings; otherwise return parsed diagrams.
-
-    Returns:
-        A dictionary mapping names to either raw strings or diagram objects.
+        filename: Name of the file, compressed if it ends with ``.gz``.
+        notation: Notation of the diagrams, e.g. ``"native"``, ``"pd"``, or ``"plantri"``. If None, it is given by the
+            header.
 
     Raises:
-        ValueError: If both ``notation`` is provided and ``lazy=True``.
+        ValueError: If the notation is unknown, or if it is not given and the file has no header.
     """
-
-    def _name_from_str(s: str) -> Optional[str]:
-        # Extract name from a trailing attribute like "['name'='...']"
-        if match := re.search(r"\['name'='([^']+)'\]", s):
-            return match.group(1)
-        return None
-
-    if notation is not None and lazy:
-        raise ValueError("Cannot specify notation and lazy=True at the same time")
-
-    if lazy:
-        with LazyDiagramReader(filename) as reader:
-            return {_name_from_str(diagram): diagram for diagram in reader}
-    else:
-        with DiagramReader(filename, notation) as reader:
-            return {diagram.name: diagram for diagram in reader}
+    return list(diagram_reader(filename, notation))
 
 
-def load_diagram_sets(filename: str | Path, notation: Optional[str] = None) -> List[list]:
+def load_diagram_sets(filename: str | Path, notation: str | None = None) -> list[list[Diagram]]:
+    """Return the sets (lists) of diagrams from a file, e.g. saved by :func:`save_diagram_sets`.
+
+    The arguments are the same as in :func:`load_diagrams`.
     """
-    Load all diagram sets from a file at once (eager).
-
-    Args:
-        filename: Path to the file containing diagram sets.
-        notation: Optional notation (e.g. ``"dowker"``, ``"gauss"``). If ``None``,
-            it is detected from the file header.
-
-    Returns:
-        A list of diagram sets, where each set is a list of parsed diagrams.
-    """
-    with DiagramSetReader(filename, notation) as reader:
-        return list(reader)
+    return list(diagram_set_reader(filename, notation))
 
 
 def count_lines(filename: str | Path) -> int:
-    """
-    Count the number of non-empty, non-comment lines in a text file efficiently.
-
-    Notes:
-        Uses ``mmap`` for speed on large files. A line is counted if, after
-        stripping whitespace, it is non-empty and does not begin with ``#``.
-
-    Args:
-        filename: Path to the text file.
-
-    Returns:
-        The number of relevant lines.
-    """
-    with open(filename, "r+b") as f:
-        with mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as mm:
-            return sum(
-                1
-                for line in iter(mm.readline, b"")
-                if (stripped := line.strip()) and not stripped.startswith(b"#")
-            )
-
-
-if __name__ == "__main__":
-    pass
+    """Return the number of lines, without empty lines and comments. The header counts as a line."""
+    opener = gzip.open if str(filename).endswith(".gz") else open
+    with opener(filename, "rb") as f:
+        return sum(1 for line in f if (stripped := line.strip()) and not stripped.startswith(b"#"))

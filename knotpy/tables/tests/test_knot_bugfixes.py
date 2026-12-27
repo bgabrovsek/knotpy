@@ -5,7 +5,6 @@ from knotpy.reidemeister.reidemeister_1 import choose_reidemeister_1_add_kink, r
 from knotpy.tables.knot import (
     knot_precomputed_homflypt,
     symmetry_type,
-    _knot_variations,
     _normalize_knot_name,
     _remove_symmetry_duplicates,
     _lookup_knot_diagram,
@@ -66,9 +65,7 @@ def test_identify_returns_normalized_names():
             for m in ["", "*"]:
                 oriented_name = s + name + m
                 result = kp.identify(kp.knot(oriented_name), with_color=False)
-                assert isinstance(result, str), (oriented_name, result)
-                assert result in _knot_variations(oriented_name), (oriented_name, result)
-                assert result == _normalize_knot_name(oriented_name)
+                assert result == _normalize_knot_name(oriented_name), (oriented_name, result)
 
 
 def test_normalize_knot_name():

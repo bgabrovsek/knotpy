@@ -6,7 +6,6 @@ import knotpy as kp
 from knotpy.invariants.homflypt import _homflypt_xyz_mirror
 from knotpy.tables.link import (
     _link_table,
-    _load_link_table,
     link_precomputed_homflypt,
 )
 
@@ -37,7 +36,6 @@ def _flip(signs):
     ],
 )
 def test_stored_orientations_reverse_and_mirror(base_name, crossings, components):
-    _load_link_table()
     names = [
         name for name in _link_table[crossings]
         if name.rstrip("+-") == base_name
@@ -75,7 +73,6 @@ def test_stored_orientations_reverse_and_mirror(base_name, crossings, components
     ],
 )
 def test_unoriented_uses_all_plus_and_its_mirror(base_name, crossings, components):
-    _load_link_table()
     all_plus = _link_table[crossings][base_name + "+" * components]
     expected = link_precomputed_homflypt(all_plus)
 

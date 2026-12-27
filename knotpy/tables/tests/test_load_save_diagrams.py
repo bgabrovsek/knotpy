@@ -48,7 +48,7 @@ def test_read_write_diagram_sets():
 
     save_diagram_sets(f"{_unique}_knot_sets.csv", knots)
     knots2 = load_diagram_sets(f"{_unique}_knot_sets.csv")
-    knots2= [set(kn) for kn in knots]
+    knots2 = [set(kn) for kn in knots2]
 
     assert knots == knots2
 

@@ -1,528 +1,329 @@
-"""
-The link table PD codes were obtained in
-[C. Livingston and A. H. Moore, KnotInfo: Table of Knot Invariants, knotinfo.org (e.g. August 4, 2025)]
+"""Table of links with up to 11 crossings, their HOMFLYPT polynomials, and identification of diagrams.
+
+The PD codes are from [C. Livingston and A. H. Moore, KnotInfo: Table of Knot Invariants, knotinfo.org, August 4, 2025].
+
+The table has, for a link with c components, the 2^(c-1) orientations with the first sign "+". Together with the
+reversed links and the mirror images, each link has 2^(c+1) names, and some of them are the same oriented link.
+
+A full classification of such symmetries is not known. Two names are in the same class if their canonical diagrams are
+equal. So different links are never in the same class, but equal links can be in different classes if they are not
+related by a symmetry of the diagram (e.g. only by a flype). The standard name of a class is preferably without a
+mirror, then with the first sign "+", and then the first one in the alphabetic order of the signs ("+" < "-").
 """
 
 from __future__ import annotations
 
 __all__ = ["link", "links", "links_generator", "link_precomputed_homflypt"]
-__version__ = "0.1"
-__author__ = "Boštjan Gabrovšek"
+__version__ = "1.0"
+__author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
 import re
+from collections.abc import Iterable, Iterator
+from functools import cache
 from pathlib import Path
-from functools import partial
 
-from knotpy.utils.dict_utils import LazyDict
-from knotpy.tables.invariant_reader import load_invariant_table
-from knotpy.classes.planardiagram import PlanarDiagram, OrientedPlanarDiagram, Diagram
-from knotpy.classes.freezing import lock, unfreeze
-from knotpy.algorithms.canonical import canonical
-from knotpy.algorithms.symmetry import mirror as mirror_diagram
-from knotpy.tables.invariant_reader import _eval_diagram, _eval_poly
-from knotpy.tables.name import safe_clean_and_parse_name, _named
-from knotpy.algorithms.orientation import unorient, reverse, orientations
-from knotpy.algorithms.components_link import number_of_link_components
-from knotpy.invariants.homflypt import homflypt, _homflypt_xyz_mirror
-from knotpy.reidemeister.simplify import simplify_decreasing
+import sympy as sp
+
 from knotpy._settings import settings
-
+from knotpy.algorithms.canonical import canonical
+from knotpy.algorithms.components_link import number_of_link_components
+from knotpy.algorithms.orientation import orientations, reverse, unorient
+from knotpy.algorithms.symmetry import mirror as mirror_diagram
+from knotpy.classes.freezing import lock, unfreeze
+from knotpy.classes.planardiagram import Diagram, OrientedPlanarDiagram
+from knotpy.invariants.homflypt import _homflypt_xyz_mirror, homflypt
+from knotpy.reidemeister.simplify import simplify_decreasing
+from knotpy.tables._utils import _named, _selected_crossings, _without_attributes
+from knotpy.tables.invariant_reader import _eval_diagram, _eval_poly, _lazy_table
+from knotpy.tables.name import _base_name, safe_clean_and_parse_name
 
 _DATA_DIR = Path(__file__).parent / "data"
-_LINK_TABLE_CROSSINGS = [2, 4, 5, 6, 7, 8, 9, 10, 11]
+_LINK_TABLE_CROSSINGS = (2, 4, 5, 6, 7, 8, 9, 10, 11)
 
-# Per-crossing lazy stores
-_link_table: list[dict] = [{} for _ in range(max(_LINK_TABLE_CROSSINGS) + 1)]
-_link_precomputed_homflypt: list[dict] = [{} for _ in range(max(_LINK_TABLE_CROSSINGS) + 1)]
-_link_precomputed_kauffman: list[dict] = [{} for _ in range(max(_LINK_TABLE_CROSSINGS) + 1)]
-_link_precomputed_multivariable_alexander: list[dict] = [{} for _ in range(max(_LINK_TABLE_CROSSINGS) + 1)]
-_link_precomputed_components: list[dict] = [{} for _ in range(max(_LINK_TABLE_CROSSINGS) + 1)]
-_unoriented_link_table: list[dict | None] = [None for _ in range(max(_LINK_TABLE_CROSSINGS) + 1)]
-_oriented_link_table: list[dict | None] = [None for _ in range(max(_LINK_TABLE_CROSSINGS) + 1)]
-
-_loaded_link_table = False
-
-def _load_link_table() -> None:
-    """Populate lazy tables for links and selected invariants."""
-    global _loaded_link_table
-    if _loaded_link_table:
-        return
-
-    for n in _LINK_TABLE_CROSSINGS:
-        _link_table[n] = LazyDict(
-            load_function=partial(
-                load_invariant_table, filename=_DATA_DIR / f"links_{n}.csv.gz", evaluate=False, only_field_name="native notation"
-            ),
-            eval_function=_eval_diagram,
-        )
-
-        _link_precomputed_homflypt[n] = LazyDict(
-            load_function=partial(
-                load_invariant_table, filename=_DATA_DIR / f"links_homflypt_{n}.csv.gz", evaluate=False, only_field_name="homflypt"
-            ),
-            eval_function=_eval_poly,
-        )
-
-        _link_precomputed_kauffman[n] = LazyDict(
-            load_function=partial(
-                load_invariant_table, filename=_DATA_DIR / f"links_kauffman_{n}.csv.gz", evaluate=False, only_field_name="kauffman"
-            ),
-            eval_function=_eval_poly,
-        )
-
-        _link_precomputed_multivariable_alexander[n] = LazyDict(
-            load_function=partial(
-                load_invariant_table,
-                filename=_DATA_DIR / f"links_multivariable_alexander_{n}.csv.gz", evaluate=False, only_field_name="alexander"
-            ),
-            eval_function=_eval_poly,
-        )
-
-        _link_precomputed_components[n] = LazyDict(
-            load_function=partial(
-                load_invariant_table, filename=_DATA_DIR / f"links_components_{n}.csv.gz", evaluate=False, only_field_name="components"
-            ),
-            eval_function=int  #_eval_components_dict,
-        )
-
-    _loaded_link_table = True
+# {number of crossings: {oriented name: diagram}}
+_link_table = {
+    n: _lazy_table(_DATA_DIR / f"links_{n}.csv.gz", _eval_diagram, "native notation") for n in _LINK_TABLE_CROSSINGS
+}
+# {number of crossings: {oriented name: HOMFLYPT polynomial in the variables x, y, z}}
+_link_precomputed_homflypt = {
+    n: _lazy_table(_DATA_DIR / f"links_homflypt_{n}.csv.gz", _eval_poly, "homflypt") for n in _LINK_TABLE_CROSSINGS
+}
 
 
-def _canonical_unoriented_link(k: Diagram) -> PlanarDiagram:
-    """Return an immutable canonical diagram suitable for the lookup index."""
-    result = canonical(unorient(k))
-    # Diagram equality treats absent framing and zero framing as equal, but
-    # Diagram.__hash__ distinguishes them. Normalize both index and query keys.
-    result.attr["framing"] = result.framing or 0
-    return lock(result)
-
-
-def _canonical_oriented_link(k: OrientedPlanarDiagram) -> OrientedPlanarDiagram:
-    """Return a hashable canonical oriented diagram for exact lookup."""
-    result = canonical(k)
-    result.attr["framing"] = result.framing or 0
-    return lock(result)
-
-
-def _without_endpoint_colors(k: Diagram) -> Diagram:
-    """Ignore display colors when comparing a link with the table."""
-    result = k.copy()
-    for endpoint in result.endpoints:
-        endpoint.attr.pop("color", None)
-    return result
-
-
-# ---------------------------------------------------------------------------
-# Orientation classes
-#
-# The tables store, for a link with c components, the 2^(c-1) orientations whose
-# first sign is "+". Full reversals and mirrors are not stored. Together with
-# them every link has 2^(c+1) oriented names (signs and an optional "*"), and
-# several of these names are often the same oriented link.
-#
-# A full classification of links up to reversal of components is not known, so
-# we make the best guess: two names are put in the same class when their
-# canonical oriented diagrams coincide. This never merges different links, but
-# it can leave equal links (related only by a non-diagrammatic isotopy, e.g. a
-# flype) in different classes. Each class is named by its standard
-# representative: preferably unmirrored, then with a leading "+", then the
-# lexicographically smallest sign string ("+" < "-").
-# ---------------------------------------------------------------------------
-
-_stored_orientations: list[dict | None] = [None for _ in range(max(_LINK_TABLE_CROSSINGS) + 1)]
-_orientation_classes: dict[str, dict[str, str]] = {}  # base name -> {oriented name: representative}
-_orientation_diagrams: dict[str, dict[str, OrientedPlanarDiagram]] = {}  # base -> {representative: diagram}
-_unoriented_amphicheiral: dict[str, bool] = {}  # base name -> L == L* (as unoriented diagrams)
-
+# Names
 
 def _flip(signs: str) -> str:
-    """Reverse every component, e.g. "+-+" -> "-+-"."""
-    return "".join("-" if sign == "+" else "+" for sign in signs)
+    """Reverse all components, e.g. "+-+" becomes "-+-"."""
+    return signs.translate(str.maketrans("+-", "-+"))
 
 
 def _split_link_name(name: str) -> tuple[str, bool, str]:
-    """Split a clean link name such as "L6a_4*+-+" into ("L6a_4", True, "+-+")."""
-    rest = name.rstrip("+-")
-    signs = name[len(rest):]
-    mirror = rest.endswith("*")
-    return rest.rstrip("*"), mirror, signs
+    """Split a standard name, e.g. "L6a_4*+-+" becomes ("L6a_4", True, "+-+")."""
+    base_name, star, signs = re.fullmatch(r"(.*?)(\*?)([+-]*)", name).groups()
+    return base_name, bool(star), signs
 
 
 def _crossings_of(name: str) -> int | None:
+    """Return the number of crossings from the name, e.g. 6 from "L6a_4"."""
     match = re.match(r"L(\d+)[an]_", name)
     return int(match.group(1)) if match else None
 
 
-def _load_stored_orientations(n: int) -> dict:
-    """Return {base name: [stored sign strings]} for the links with exactly n crossings.
+@cache
+def _stored_orientations(number_of_crossings: int) -> dict[str, list[str]]:
+    """Return the orientations {base name: list of signs} from the table.
 
-    Only rows whose name has n crossings are used, since the 11-crossing files also
-    contain all smaller links (with different orientations than the per-crossing files).
+    The file for 11 crossings also has the smaller links, which are ignored.
     """
-    _load_link_table()
-    if _stored_orientations[n] is not None:
-        return _stored_orientations[n]
-    stored = {}
-    for name in _link_table[n]:
+    stored: dict[str, list[str]] = {}
+    for name in _link_table[number_of_crossings]:
         base_name, _, signs = _split_link_name(name)
-        if _crossings_of(base_name) == n:
+        if _crossings_of(base_name) == number_of_crossings:
             stored.setdefault(base_name, []).append(signs)
-    _stored_orientations[n] = stored
     return stored
 
 
 def _stored_signs(base_name: str) -> list[str] | None:
+    """Return the orientations of a link from the table, or None if there is no such link."""
     n = _crossings_of(base_name)
-    if n not in _LINK_TABLE_CROSSINGS:
-        return None
-    return _load_stored_orientations(n).get(base_name)
+    return _stored_orientations(n).get(base_name) if n in _link_table else None
 
 
-def _representative_key(name: str):
-    _, mirror, signs = _split_link_name(name)
-    return mirror, signs.startswith("-"), signs
+# Diagrams and classes of names
+
+def _lookup_key(k: Diagram) -> Diagram:
+    """Return the canonical diagram as a key of a dictionary."""
+    return lock(canonical(_without_attributes(k)))
 
 
-def _oriented_variant_names(base_name: str) -> list[str]:
-    """All 2^(c+1) oriented names of a link, in a fixed order (stored, reversed, then mirrors)."""
-    stored = _stored_signs(base_name)
-    signs_list = stored + [_flip(signs) for signs in stored]
-    return [base_name + signs for signs in signs_list] + [base_name + "*" + signs for signs in signs_list]
+def _table_diagram(base_name: str, signs: str, mirror: bool = False) -> OrientedPlanarDiagram:
+    """Return the oriented diagram (not in the canonical form)."""
+    is_reversed = signs.startswith("-")
+    k = _link_table[_crossings_of(base_name)][base_name + (_flip(signs) if is_reversed else signs)]
+    if is_reversed:
+        k = reverse(k, inplace=False)
+    return mirror_diagram(k, inplace=False) if mirror else k
 
 
-def _load_orientation_classes(base_name: str) -> dict[str, str]:
-    """Group the oriented names of a link by canonical diagram (lazily, per link)."""
-    if base_name in _orientation_classes:
-        return _orientation_classes[base_name]
-
-    n = _crossings_of(base_name)
-    groups: dict = {}
+@cache
+def _orientation_classes(base_name: str) -> tuple[dict[str, str], dict[str, OrientedPlanarDiagram]]:
+    """Return the dictionaries {oriented name: standard name} and {standard name: diagram}."""
+    groups: dict[OrientedPlanarDiagram, list[str]] = {}
     for signs in _stored_signs(base_name):
-        diagram = _link_table[n][base_name + signs]
-        reversed_diagram = reverse(diagram, inplace=False)
-        for name, variant in (
-            (base_name + signs, diagram),
-            (base_name + _flip(signs), reversed_diagram),
-            (base_name + "*" + signs, mirror_diagram(diagram, inplace=False)),
-            (base_name + "*" + _flip(signs), mirror_diagram(reversed_diagram, inplace=False)),
-        ):
-            groups.setdefault(_canonical_oriented_link(variant), []).append(name)
+        for variant in (signs, _flip(signs)):
+            for mirror in (False, True):
+                k = _lookup_key(_table_diagram(base_name, variant, mirror))
+                groups.setdefault(k, []).append(base_name + ("*" if mirror else "") + variant)
 
     classes, diagrams = {}, {}
-    for diagram, names in groups.items():
-        representative = min(names, key=_representative_key)
-        diagrams[representative] = diagram
-        for name in names:
-            classes[name] = representative
+    for k, names in groups.items():
+        standard_name = min(names, key=lambda name: ("*" in name, name))  # note that "+" < "-"
+        diagrams[standard_name] = k
+        classes.update(dict.fromkeys(names, standard_name))
+    return classes, diagrams
 
-    _orientation_classes[base_name] = classes
-    _orientation_diagrams[base_name] = diagrams
-    return classes
+
+@cache
+def _unoriented_diagram(base_name: str, mirror: bool = False) -> Diagram:
+    """Return the canonical unoriented diagram."""
+    if mirror:
+        return _lookup_key(mirror_diagram(_unoriented_diagram(base_name), inplace=False))
+    return _lookup_key(unorient(_table_diagram(base_name, _stored_signs(base_name)[0])))
 
 
 def _is_unoriented_amphicheiral(base_name: str) -> bool:
-    """Is the unoriented link equal to its mirror (as canonical diagrams)?"""
-    if base_name not in _unoriented_amphicheiral:
-        n = _crossings_of(base_name)
-        signs = _stored_signs(base_name)[0]
-        diagram = _canonical_unoriented_link(_link_table[n][base_name + signs])
-        mirrored = _canonical_unoriented_link(mirror_diagram(diagram, inplace=False))
-        _unoriented_amphicheiral[base_name] = diagram == mirrored
-    return _unoriented_amphicheiral[base_name]
+    """Return True if the unoriented diagram is equal to its mirror image."""
+    return _unoriented_diagram(base_name) == _unoriented_diagram(base_name, mirror=True)
 
 
 def _normalize_link_name(name: str) -> str | None:
-    """Return the standard name of the link class ``name`` belongs to, or None if unknown.
+    """Return the standard name of the link, or None if the link is not in the table.
 
-    For example "L2a_1-+" -> "L2a_1+-", "L5a_1+-" -> "L5a_1++", and for an unoriented
-    link "L*" -> "L" if the link diagram is equal to its mirror.
+    For example, "L2a_1-+" becomes "L2a_1+-", and "L2a_1*" becomes "L2a_1", since the diagram is equal to its mirror
+    image.
     """
-    parsed = safe_clean_and_parse_name(name)
-    if parsed is None:
+    if (parsed := safe_clean_and_parse_name(name)) is None or parsed[0] != "link":
         return None
-    type_name, crossings, alt_type, index, mirror, orientation = parsed
-    if type_name != "link":
-        return None
-    base_name = f"L{crossings}{alt_type or ''}_{index}"
-    stored = _stored_signs(base_name)
-    if not stored:
+    *parts, mirror, orientation = parsed
+    base_name = _base_name(*parts)
+    if not (stored := _stored_signs(base_name)):
         return None
 
     if not orientation:
         return base_name + ("*" if mirror and not _is_unoriented_amphicheiral(base_name) else "")
     if len(orientation) != len(stored[0]):
         return None
-    return _load_orientation_classes(base_name)[base_name + ("*" if mirror else "") + orientation]
+    return _orientation_classes(base_name)[0][base_name + ("*" if mirror else "") + orientation]
 
 
-def _normalized_result(names) -> str | list | None:
-    """Normalize, remove duplicates and return None, a single name, or a sorted list."""
-    result = sorted({normalized for name in names if (normalized := _normalize_link_name(name)) is not None})
-    if not result:
-        return None
-    return result[0] if len(result) == 1 else result
+# Access to the table
 
+def link(name: str) -> Diagram:
+    """Return the diagram of a link with the given name.
 
-def _load_unoriented_link_table(n: int) -> dict:
-    """Index canonical unoriented diagrams (and mirrors) of n-crossing links by name."""
-    if _unoriented_link_table[n] is not None:
-        return _unoriented_link_table[n]
+    The orientations of the components and the mirror image can be given, e.g. ``L6a_4``, ``L6a_4*``, ``L6a_4-+-``, or
+    ``L6a_4*+--``. If there are fewer signs than components, the last sign is repeated. The diagram keeps the
+    given name, even if it is not the standard one, see :func:`identify`.
 
-    index = {}
-    for base_name, signs_list in _load_stored_orientations(n).items():
-        diagram = _canonical_unoriented_link(_link_table[n][base_name + signs_list[0]])
-        index.setdefault(diagram, base_name)
-        if not _is_unoriented_amphicheiral(base_name):
-            mirrored = _canonical_unoriented_link(mirror_diagram(diagram, inplace=False))
-            index.setdefault(mirrored, base_name + "*")
+    Raises:
+        ValueError: If the name is not valid or is not in the table.
 
-    _unoriented_link_table[n] = index
-    return index
-
-
-def _load_oriented_link_table(n: int) -> dict:
-    """Index canonical oriented diagrams of all orientations and mirrors by standard name."""
-    if _oriented_link_table[n] is not None:
-        return _oriented_link_table[n]
-
-    index = {}
-    for base_name in _load_stored_orientations(n):
-        _load_orientation_classes(base_name)
-        for representative, diagram in _orientation_diagrams[base_name].items():
-            index.setdefault(diagram, representative)
-
-    _oriented_link_table[n] = index
-    return index
-
-
-def _link_homflypt_candidates(k: Diagram) -> str | list | None:
-    """Find all table links whose xyz HOMFLYPT matches an input orientation."""
-    _load_link_table()
-    k = simplify_decreasing(_without_endpoint_colors(k), inplace=False)
-    components = number_of_link_components(k)
-    input_orientations = [k] if k.is_oriented() else orientations(k, up_to_reversal=False)
-    polynomials = {homflypt(oriented, "xyz") for oriented in input_orientations}
-
-    matches = []
-    for n in _LINK_TABLE_CROSSINGS:
-        if n > k.number_of_crossings:
-            break
-        for base_name, signs_list in _load_stored_orientations(n).items():
-            if len(signs_list[0]) != components:
-                continue
-            for signs in signs_list:
-                polynomial = _link_precomputed_homflypt[n][base_name + signs]
-                for suffix, found in (("", polynomial in polynomials),
-                                      ("*", _homflypt_xyz_mirror(polynomial) in polynomials)):
-                    if not found:
-                        continue
-                    if k.is_oriented():
-                        # HOMFLYPT does not see a global reversal
-                        matches += [base_name + suffix + signs, base_name + suffix + _flip(signs)]
-                    else:
-                        matches.append(base_name + suffix)
-
-    return _normalized_result(matches)
-
-
-def link_precomputed_homflypt(k: Diagram):
-    """Look up the xyz HOMFLYPT polynomial of a named link diagram.
-
-    The table stores orientations with a leading ``+``. Reversing every
-    component leaves HOMFLYPT unchanged, so a leading ``-`` uses the row with
-    all signs flipped. An unoriented input uses the all-plus row. In every
-    case, verify the actual diagram before trusting its name.
+    Example:
+        >>> link("L2a_1")
+        Diagram named L2a_1 a → X(b3 b2 b1 b0), b → X(a3 a2 a1 a0)
     """
-    if not settings.use_precomputed_invariants or not k.name:
-        return None
-
-    parsed = safe_clean_and_parse_name(k.name)
-    if parsed is None:
-        return None
-    type_name, crossings, alt_type, index, mirrored, orientation = parsed
-    if type_name != "link" or crossings not in _LINK_TABLE_CROSSINGS:
-        return None
-    if k.number_of_crossings != crossings:
-        return None
-
-    components = number_of_link_components(k)
-    if k.is_oriented():
-        if len(orientation) != components:
-            return None
-        reverse_all = orientation.startswith("-")
-        signs = (
-            "".join("-" if sign == "+" else "+" for sign in orientation)
-            if reverse_all else orientation
-        )
-    else:
-        reverse_all = False
-        signs = "+" * components
-
-    base_name = f"L{crossings}{alt_type or ''}_{index}"
-    stored_name = base_name + signs
-    _load_link_table()
-    if stored_name not in _link_table[crossings]:
-        return None
-    if stored_name not in _link_precomputed_homflypt[crossings]:
-        return None
-
-    candidate = _link_table[crossings][stored_name]
-    if reverse_all:
-        candidate = reverse(candidate, inplace=False)
-    if mirrored:
-        candidate = mirror_diagram(candidate, inplace=False)
-
-    if k.is_oriented():
-        if canonical(k) != canonical(candidate):
-            return None
-    elif _canonical_unoriented_link(k) != _canonical_unoriented_link(candidate):
-        return None
-
-    polynomial = _link_precomputed_homflypt[crossings][stored_name]
-    return _homflypt_xyz_mirror(polynomial) if mirrored else polynomial
-
-
-def link(name: str) -> PlanarDiagram | OrientedPlanarDiagram:
-    """Return the (unfrozen, canonical) diagram for a link by name.
-
-    The name may use any orientation and mirror, e.g. "L6a_4", "L6a_4*", "L6a_4-+-" or
-    "L6a_4*+--". Equivalent names give equal diagrams; the returned diagram keeps the
-    requested name (use ``identify`` to get the standard name).
-    """
-    _load_link_table()  # lazy load
-
-    if (res := safe_clean_and_parse_name(name)) is None:
+    if (parsed := safe_clean_and_parse_name(name)) is None:
         raise ValueError(f"Invalid link name: {name}")
+    *parts, mirror, orientation = parsed
+    type_name, crossings, *_ = parts
 
-    type_name, number_of_crossings, alt_type, index, mirror, orientation = res
-
-    # sanity on type
-    if type_name == "knot":
-        from knotpy.tables.knot import knot
-        return knot(name)
-    if type_name in {"theta", "handcuff"}:
-        from knotpy.tables.theta import theta
-        return theta(name)
     if type_name != "link":
-        raise ValueError(f"Invalid link type: {name}")
+        from knotpy.tables.knot import knot  # avoids a circular import
 
-    if number_of_crossings > max(_LINK_TABLE_CROSSINGS):
+        return knot(name)
+    if crossings > max(_LINK_TABLE_CROSSINGS):
         raise ValueError(f"Only links with up to {max(_LINK_TABLE_CROSSINGS)} crossings are supported (got: {name})")
-
-    base_name = f"L{number_of_crossings}{'' if not alt_type else alt_type}_{index}"
-    stored = _stored_signs(base_name)
-    if not stored:
+    base_name = _base_name(*parts)
+    if not (stored := _stored_signs(base_name)):
         raise ValueError(f"Link {name} not found in the link table")
-    number_of_components = len(stored[0])
-    mirror_suffix = "*" if mirror else ""
 
     if not orientation:
-        # unoriented: use the all-plus orientation
-        result = canonical(unorient(_link_table[number_of_crossings][base_name + stored[0]]))
-        if mirror:
-            result = canonical(mirror_diagram(result, inplace=False))
-        result.name = base_name + mirror_suffix
-        return result
-
-    if len(orientation) > number_of_components:
-        raise ValueError(f"Cannot find the link {base_name}{orientation} - the link {base_name} has only {number_of_components} components")
-    if len(orientation) < number_of_components:
-        orientation += orientation[-1] * (number_of_components - len(orientation))
-
-    is_reversed = orientation.startswith("-")
-    stored_signs = _flip(orientation) if is_reversed else orientation
-    if stored_signs not in stored:
-        raise ValueError(f"Link {name} not found in the link table")
-
-    result = unfreeze(_link_table[number_of_crossings][base_name + stored_signs], inplace=False)
-    if is_reversed:
-        result = reverse(result, inplace=False)
-    if mirror:
-        result = mirror_diagram(result, inplace=False)
-    result = canonical(result)
-    result.name = base_name + mirror_suffix + orientation
-    return result
+        k = _unoriented_diagram(base_name, mirror=True) if mirror else _unoriented_diagram(base_name)
+        k = unfreeze(k, inplace=False)
+    else:
+        number_of_components = len(stored[0])
+        if len(orientation) > number_of_components:
+            raise ValueError(f"The link {base_name} has only {number_of_components} components (got: {name})")
+        orientation = orientation.ljust(number_of_components, orientation[-1])
+        k = canonical(unfreeze(_table_diagram(base_name, orientation, mirror), inplace=False))
+    return _named(k, base_name + ("*" if mirror else "") + orientation)
 
 
 def links_generator(
-    crossings: int | list[int] | tuple[int, ...] | None = None,
-    mirror: bool = False,
-    oriented: bool = False,
-):
-    """Yield links with the given number(s) of crossings.
-
-    Every link (class) is yielded once, under its standard name. With ``oriented=True``
-    the different orientations of the components are yielded; orientations (and mirrors)
-    that give the same canonical diagram are yielded once.
-    """
-    _load_link_table()  # lazy load
-
-    if crossings is None:
-        crossings = _LINK_TABLE_CROSSINGS
-    crossings = [crossings] if isinstance(crossings, int) else list(crossings)
-
-    if any(n > max(_LINK_TABLE_CROSSINGS) for n in crossings):
-        over = min(n for n in crossings if n > max(_LINK_TABLE_CROSSINGS))
-        raise ValueError(
-            f"Only links with up to {max(_LINK_TABLE_CROSSINGS)} crossings are supported (got: {over})"
-        )
-    if any(n < 0 for n in crossings):
-        raise ValueError("Links with negative number of crossings are not supported")
-
-    for n in crossings:
-        if n not in _LINK_TABLE_CROSSINGS:
-            continue
-        for base_name in _load_stored_orientations(n):
+    crossings: int | Iterable[int] | None = None, mirror: bool = False, oriented: bool = False
+) -> Iterator[Diagram]:
+    """Iterate over the links with the given number(s) of crossings, see :func:`links`."""
+    for n in _selected_crossings(crossings, _LINK_TABLE_CROSSINGS, "links"):
+        for base_name, stored in _stored_orientations(n).items() if n in _link_table else ():
             if not oriented:
                 yield link(base_name)
                 if mirror and not _is_unoriented_amphicheiral(base_name):
                     yield link(base_name + "*")
-            else:
-                classes = _load_orientation_classes(base_name)
-                yielded = set()
-                for name in _oriented_variant_names(base_name):
-                    representative = classes[name]
-                    if representative in yielded or (not mirror and "*" in representative):
-                        continue
-                    yielded.add(representative)
-                    k = unfreeze(_orientation_diagrams[base_name][representative], inplace=False)
-                    k.name = representative
-                    yield k
+                continue
+
+            classes, diagrams = _orientation_classes(base_name)
+            all_signs = stored + [_flip(signs) for signs in stored]
+            names = [classes[base_name + suffix + signs] for suffix in ("", "*") for signs in all_signs]
+            for name in dict.fromkeys(names):
+                if mirror or "*" not in name:
+                    yield _named(unfreeze(diagrams[name], inplace=False), name)
 
 
-def links(crossings=None, mirror: bool = False, oriented: bool = False) -> list:
-    """Return a list of links with the given number(s) of crossings."""
-    return list(links_generator(crossings=crossings, mirror=mirror, oriented=oriented))
+def links(crossings: int | Iterable[int] | None = None, mirror: bool = False, oriented: bool = False) -> list[Diagram]:
+    """Return the list of links with the given number(s) of crossings.
+
+    Args:
+        crossings: Number(s) of crossings. If None, all links from the table (up to 11 crossings) are returned.
+        mirror: If True, include the mirror images, if their diagrams are different.
+        oriented: If True, return oriented links, with all orientations of the components that give different diagrams.
+
+    Raises:
+        ValueError: If a number of crossings is negative or larger than 11.
+
+    Example:
+        >>> [k.name for k in links([2, 4], oriented=True)]
+        ['L2a_1++', 'L2a_1+-', 'L4a_1++', 'L4a_1+-']
+    """
+    return list(links_generator(crossings, mirror, oriented))
 
 
-def _link_candidates(k: Diagram):
-    """The canonical diagram and its simplification (mirrors are in the lookup tables)."""
-    k = canonical(_without_endpoint_colors(k))
-    yield k
-    simplified = canonical(simplify_decreasing(k, inplace=False))
-    if simplified != k:
-        yield simplified
+def link_precomputed_homflypt(k: Diagram) -> sp.Expr | None:
+    """Return the HOMFLYPT polynomial (in the variables x, y, z) of a diagram from the link table.
+
+    The link is found by the name of the diagram. For an unoriented link, the polynomial of the orientation "++...+" is
+    returned. The function returns None if the diagram is not equal to the diagram in the table, or if
+    ``settings.use_precomputed_invariants`` is False.
+    """
+    if not settings.use_precomputed_invariants or not k.name:
+        return None
+    if (parsed := safe_clean_and_parse_name(k.name)) is None:
+        return None
+    *parts, mirror, orientation = parsed
+    type_name, crossings, *_ = parts
+    if type_name != "link" or crossings not in _link_table or crossings != k.number_of_crossings:
+        return None
+
+    components = number_of_link_components(k)
+    if not k.is_oriented():
+        orientation = "+" * components
+    elif len(orientation) != components:
+        return None
+
+    base_name = _base_name(*parts)
+    # the polynomial does not change if all components are reversed
+    stored_name = base_name + (_flip(orientation) if orientation.startswith("-") else orientation)
+    if stored_name not in _link_table[crossings] or stored_name not in _link_precomputed_homflypt[crossings]:
+        return None
+
+    table_diagram = _table_diagram(base_name, orientation, mirror)
+    if _lookup_key(k) != _lookup_key(table_diagram if k.is_oriented() else unorient(table_diagram)):
+        return None
+    polynomial = _link_precomputed_homflypt[crossings][stored_name]
+    return _homflypt_xyz_mirror(polynomial) if mirror else polynomial
 
 
-def _identify_unoriented_link(k: PlanarDiagram) -> str | list | None:
-    """Identify by canonical diagram, then by HOMFLYPT of all component orientations."""
-    for candidate in _link_candidates(k):
+# Identification
+
+@cache
+def _link_diagram_index(number_of_crossings: int, oriented: bool) -> dict[Diagram, str]:
+    """Return the dictionary {canonical diagram: standard name} with all orientations and mirror images."""
+    index: dict[Diagram, str] = {}
+    for base_name in _stored_orientations(number_of_crossings):
+        if oriented:
+            for name, k in _orientation_classes(base_name)[1].items():
+                index.setdefault(k, name)
+        else:
+            index.setdefault(_unoriented_diagram(base_name), base_name)
+            index.setdefault(_unoriented_diagram(base_name, mirror=True), base_name + "*")
+    return index
+
+
+def _homflypt_candidates(k: Diagram) -> str | list[str] | None:
+    """Return the name(s) of the links in the table with the same HOMFLYPT polynomial and at most as many crossings.
+
+    An unoriented link is compared by all its orientations.
+    """
+    components = number_of_link_components(k)
+    variants = [k] if k.is_oriented() else orientations(k, up_to_reversal=False)
+    polynomials = {homflypt(variant, "xyz") for variant in variants}
+    mirror_polynomials = {_homflypt_xyz_mirror(polynomial) for polynomial in polynomials}
+
+    names = set()
+    for n in _LINK_TABLE_CROSSINGS:
+        if n > k.number_of_crossings:
+            break
+        for base_name, stored in _stored_orientations(n).items():
+            if len(stored[0]) != components:
+                continue
+            for signs in stored:
+                polynomial = _link_precomputed_homflypt[n][base_name + signs]
+                for suffix, matches in (("", polynomial in polynomials), ("*", polynomial in mirror_polynomials)):
+                    if matches:
+                        # the polynomial does not change if all components are reversed
+                        variants = (signs, _flip(signs)) if k.is_oriented() else ("",)
+                        names.update(_normalize_link_name(base_name + suffix + variant) for variant in variants)
+    if not names:
+        return None
+    return names.pop() if len(names) == 1 else sorted(names)
+
+
+def _identify_link(k: Diagram) -> str | list[str] | None:
+    """Return the standard name(s) of a link. The attributes are ignored."""
+    k = _without_attributes(k)
+    simplified = simplify_decreasing(k, inplace=False)
+    for candidate in (k, simplified):
         n = candidate.number_of_crossings
-        if n not in _LINK_TABLE_CROSSINGS:
-            continue
-        if (name := _load_unoriented_link_table(n).get(_canonical_unoriented_link(candidate))) is not None:
-            return name
-
-    return _link_homflypt_candidates(k)
-
-
-def _identify_oriented_link(k: OrientedPlanarDiagram) -> str | list | None:
-    """Identify an oriented link by its standard name (see ``_normalize_link_name``)."""
-    for candidate in _link_candidates(k):
-        n = candidate.number_of_crossings
-        if n not in _LINK_TABLE_CROSSINGS:
-            continue
-        if (name := _load_oriented_link_table(n).get(_canonical_oriented_link(candidate))) is not None:
-            return name
-
-    return _link_homflypt_candidates(k)
+        if n in _link_table:
+            if (name := _link_diagram_index(n, k.is_oriented()).get(_lookup_key(candidate))) is not None:
+                return name
+    return _homflypt_candidates(simplified)
