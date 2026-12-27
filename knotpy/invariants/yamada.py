@@ -82,7 +82,7 @@ def yamada(k: Diagram, normalize: bool = True) -> sp.Expr:
     _sigma_power.extend(sp.expand(_YAMADA_SIGMA ** i) for i in range(len(_sigma_power), len(k.arcs) + 1))
 
     k = unorient(k) if k.is_oriented() else k
-    with _temporary_settings(trace_moves=False, r5_only_trivalent=True, framed=True):
+    with _temporary_settings(trace_moves=False, r5_only_trivalent=True):
         polynomial = _compute_yamada(k, framing=0 if normalize else k.framing or 0)
 
     return _normalize(polynomial) if normalize else polynomial

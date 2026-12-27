@@ -17,7 +17,7 @@ def default_settings():
 def test_defaults():
     assert settings.dump() == {
         "allowed_moves": ["R1", "R2", "R3", "R4", "R5"], "trace_moves": False, "r5_only_trivalent": False,
-        "framed": False, "flype_crossings_only": True, "use_precomputed_invariants": True,
+        "flype_crossings_only": True, "use_precomputed_invariants": True,
     }
 
 
@@ -51,10 +51,10 @@ def test_dump_is_a_copy():
 
 def test_update_and_load():
     settings.update({"trace_moves": True, "allowed_moves": "r1"})
-    settings.update({"framed": 1})
-    assert settings.trace_moves is True and settings.framed is True and settings.allowed_moves == ["R1"]
-    settings.load({"framed": True})
-    assert settings.framed and not settings.trace_moves and len(settings.allowed_moves) == 5
+    settings.update({"r5_only_trivalent": 1})
+    assert settings.trace_moves is True and settings.r5_only_trivalent is True and settings.allowed_moves == ["R1"]
+    settings.load({"r5_only_trivalent": True})
+    assert settings.r5_only_trivalent and not settings.trace_moves and len(settings.allowed_moves) == 5
 
 
 def test_invalid_values_change_nothing():

@@ -125,7 +125,7 @@ def _homflypt_xyz(k: Diagram) -> sp.Expr:
     """Return the HOMFLY-PT polynomial in variables x, y, z, without using the tables."""
     _check_is_link(k, "HOMFLY-PT")
     k = k if k.is_oriented() else orient(k)
-    with _temporary_settings(trace_moves=False, allowed_moves="R1,R2,R3", framed=False):
+    with _temporary_settings(trace_moves=False, allowed_moves="R1,R2,R3"):
         return sp.expand(_compute_homflypt(k))
 
 

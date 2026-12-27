@@ -91,7 +91,7 @@ def kauffman_bracket_skein_module(k: PlanarDiagram, normalize: bool = True) -> l
         raise NotImplementedError("The Kauffman bracket skein module is not implemented for oriented diagrams.")
 
     expression = Module()
-    with _temporary_settings(trace_moves=False, r5_only_trivalent=True, framed=True):
+    with _temporary_settings(trace_moves=False, r5_only_trivalent=True):
         for coefficient, state in _kauffman_states(k, framing=0 if normalize else k.framing or 0):
             coefficient *= _KAUFFMAN_TERM ** remove_unknots(state)
             state = canonical(state)
@@ -143,7 +143,7 @@ def bracket(k: Diagram, normalize: bool = True) -> sp.Expr:
         return polynomial if normalize else sp.expand(polynomial * (-_A ** 3) ** (writhe(k) - (k.framing or 0)))
 
     polynomial = sp.Integer(0)
-    with _temporary_settings(trace_moves=False, r5_only_trivalent=True, framed=True):
+    with _temporary_settings(trace_moves=False, r5_only_trivalent=True):
         for coefficient, state in _kauffman_states(k, framing=0 if normalize else k.framing or 0):
             number_of_unknots = remove_unknots(state)
             if not is_empty_diagram(state):

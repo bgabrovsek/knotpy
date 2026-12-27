@@ -74,7 +74,7 @@ def kauffman(k: Diagram) -> sp.Expr:
     diagram = unorient(k) if k.is_oriented() else k.copy()
     diagram.framing = 0
 
-    with _temporary_settings(trace_moves=False, allowed_moves="R1,R2,R3", framed=True):
+    with _temporary_settings(trace_moves=False, allowed_moves="R1,R2,R3"):
         polynomial = _compute_kauffman(diagram)
 
     return sp.expand(polynomial * _a ** writhe(k))

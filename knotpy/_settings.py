@@ -6,7 +6,6 @@ The settings are attributes of the object ``settings``:
   value is a string or a collection of strings, e.g. ``"r1,r2,r3"`` or ``["R1", "R2", "R3"]``, or None for the default,
 - ``trace_moves``: if True, the sequence of moves is stored in the diagram; by default False,
 - ``r5_only_trivalent``: if True, R5 moves are made only at vertices of degree 3; by default False,
-- ``framed``: reserved for framed diagrams, currently it has no effect; by default False,
 - ``flype_crossings_only``: if True, only tangles without vertices are flyped; by default True,
 - ``use_precomputed_invariants``: if True, invariants of knots and links from the tables are not computed, but read from
   the tables; by default True.
@@ -35,7 +34,6 @@ _DEFAULTS = {
     "allowed_moves": ("R1", "R2", "R3", "R4", "R5"),
     "trace_moves": False,
     "r5_only_trivalent": False,
-    "framed": False,
     "flype_crossings_only": True,
     "use_precomputed_invariants": True,
 }
@@ -71,7 +69,6 @@ class Settings:
     allowed_moves: list[str]
     trace_moves: bool
     r5_only_trivalent: bool
-    framed: bool
     flype_crossings_only: bool
     use_precomputed_invariants: bool
 

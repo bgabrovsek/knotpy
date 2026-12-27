@@ -19,7 +19,7 @@ KNOTOID = "a=V(b3) b=X(c0 c2 c1 a0) c=X(b0 b2 b1 d0) d=V(c3)"
 def _default_settings():
     """Use the default settings without tables, and restore the settings after the test."""
     old_settings = kp.settings.dump()
-    kp.settings.load({"framed": True, "use_precomputed_invariants": False})
+    kp.settings.load({"use_precomputed_invariants": False})
     yield
     kp.settings.load(old_settings)
 
@@ -86,7 +86,7 @@ def _current_settings():
 
 
 def test_settings_are_restored_after_an_error():
-    kp.settings.load({"framed": False, "use_precomputed_invariants": False})
+    kp.settings.load({"use_precomputed_invariants": False})
     kp.settings.allowed_moves = "R1,R2,R3"
     old_settings = _current_settings()
     k = kp.from_knotpy_notation(KNOTOID)

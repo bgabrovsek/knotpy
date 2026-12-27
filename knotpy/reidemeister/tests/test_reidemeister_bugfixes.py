@@ -168,7 +168,6 @@ def test_simplify_keeps_orientation_framing_and_name():
     assert s.is_oriented() and s.name == "+3_1"
     assert s == kp.canonical(kp.knot("+3_1"))
 
-    kp.settings.framed = True
     k = kp.knot("3_1").copy()
     k.framing = 3
     assert kp.simplify(kp.reidemeister_1_add_kink(k, (("a", 0), 1))).framing == 3
