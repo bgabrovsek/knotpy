@@ -50,13 +50,14 @@ def _extensions(graph: DartMap, apollonian: bool = False) -> Iterator[DartMap]:
                     yield reduced.insert_vertex_in_face(face)
 
 
-def _rooted_code(graph: DartMap, root: int, first: int, direction: int) -> Code:
+def _rooted_code(graph: DartMap, root: int, first: int, direction: int, ceiling: Code | None = None) -> Code | None:
     """Encode a map from a dart, numbering edges as first encountered."""
     vertex_labels = {root: 0}
     edge_labels = {}
     order = [root]
     anchors = {root: first}
     result = []
+    equal_prefix = True
     for vertex in order:
         row = graph.rotations[vertex]
         offset = row.index(anchors[vertex])
@@ -72,20 +73,31 @@ def _rooted_code(graph: DartMap, root: int, first: int, direction: int) -> Code:
                 vertex_labels[neighbor] = len(vertex_labels)
                 anchors[neighbor] = dart ^ 1
                 order.append(neighbor)
-        result.append(tuple(encoded_row))
+        encoded = tuple(encoded_row)
+        if ceiling is not None and equal_prefix:
+            if encoded > ceiling[len(result)]:
+                return None
+            if encoded < ceiling[len(result)]:
+                equal_prefix = False
+        result.append(encoded)
     return tuple(result)
 
 
 @lru_cache(maxsize=16384)
 def _canonical(graph: DartMap, orientation_preserving: bool = False) -> Code:
     least_degree = min(map(len, graph.rotations))
-    return min(
-        _rooted_code(graph, vertex, dart, direction)
-        for direction in ((1,) if orientation_preserving else (1, -1))
-        for vertex, row in enumerate(graph.rotations)
-        if len(row) == least_degree
-        for dart in row
-    )
+    best = None
+    for direction in ((1,) if orientation_preserving else (1, -1)):
+        for vertex, row in enumerate(graph.rotations):
+            if len(row) != least_degree:
+                continue
+            for dart in row:
+                code = _rooted_code(graph, vertex, dart, direction, best)
+                if code is not None and (best is None or code < best):
+                    best = code
+    if best is None:
+        raise ValueError("Cannot canonically encode an empty graph")
+    return best
 
 
 def _triangulate_face(graph: DartMap, size: int) -> Iterator[DartMap]:
@@ -174,14 +186,27 @@ def generate_triangulations(
             raise ValueError("simple triangulations require at least 4 vertices")
         order = vertices
 
-    for graph in generate_triangulation_maps(
-        order,
-        connectivity=connectivity,
-        min_degree=min_degree,
-        max_degree=max_degree,
-        orientation_preserving=orientation_preserving,
-        exact_connectivity=exact_connectivity,
-    ):
+    if connectivity == 2:
+        from .multitriangulations import generate_two_connected_maps
+
+        maps = generate_two_connected_maps(
+            order,
+            max_degree=max_degree,
+            orientation_preserving=orientation_preserving,
+            exact_connectivity=exact_connectivity,
+            min_degree=min_degree,
+        )
+    else:
+        maps = generate_triangulation_maps(
+            order,
+            connectivity=connectivity,
+            min_degree=min_degree,
+            max_degree=max_degree,
+            orientation_preserving=orientation_preserving,
+            exact_connectivity=exact_connectivity,
+        )
+
+    for graph in maps:
         diagram = graph.to_diagram()
         if dual:
             diagram = dual_planar_diagram(diagram)

@@ -2,7 +2,6 @@ Examples
 ========
 
 .. toctree::
-   :maxdepth: 2
+   :maxdepth: 1
 
-   basic/index
-   notation/index
+   draw_tables

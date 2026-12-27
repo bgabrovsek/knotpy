@@ -6,7 +6,7 @@ Implement the graph families and switches documented in the local `plantri58/pla
 
 The current `generate_triangulations()` is the first working slice: simple triangulations and cubic duals, with connectivity and degree filters. Its counts match the published simple-triangulation counts through 12 vertices. The dart map and primal-order `generate_planar_graphs()` / `count_planar_graphs()` APIs are now in place. Preserve `generate_triangulations()` as a compatibility wrapper while building out the broader API.
 
-Current Stage 1 progress: the simple-triangulation search runs on the dart map; `-o`, `-A`, documented exact-connectivity cases, and Eulerian output are available. Eulerian output still filters the complete simple-triangulation search and needs a dedicated generation path for large orders. After that, the next major algorithmic milestone is the 2-connected edge-flip recursion in Stage 2.
+Current progress: the simple-triangulation search runs on the dart map; `-o`, `-A`, documented exact-connectivity cases, and Eulerian output are available. Stage 2's 2-connected edge-flip recursion with minimum degree 3 is also implemented and matches Plantri counts through 10 vertices. Eulerian output still filters the complete simple-triangulation search and needs a dedicated generation path for large orders. Next are degree-2 2-connected triangulations and loop expansions for connectivity 1.
 
 ## Architecture to build first
 

@@ -130,11 +130,11 @@ class DartMap:
         origins = tuple(origin - (origin > vertex) if origin >= 0 else -1 for origin in reduced.origins)
         return DartMap(tuple(rows), origins)
 
-    def add_diagonal(self, face: Face, i: int, j: int) -> DartMap:
+    def add_diagonal(self, face: Face, i: int, j: int, *, allow_parallel: bool = False) -> DartMap:
         """Split a face by joining two of its nonadjacent corners."""
         vertices = self.face_vertices(face)
         u, v = vertices[i], vertices[j]
-        if u == v or v in self.neighbors(u):
+        if u == v or (not allow_parallel and v in self.neighbors(u)):
             raise ValueError("Diagonal would create a loop or parallel edge")
         rows = [list(row) for row in self.rotations]
         origins = self.origins + (u, v)

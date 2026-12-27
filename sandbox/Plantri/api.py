@@ -9,6 +9,7 @@ from knotpy.algorithms.duality import dual_planar_diagram
 from knotpy.classes.planardiagram import PlanarDiagram
 
 from .map import DartMap
+from .multitriangulations import generate_two_connected_maps
 from .triangulations import generate_triangulation_maps
 
 _PLANNED_FAMILIES = {
@@ -30,6 +31,15 @@ class PlantriOptions:
 
     def maps(self) -> Iterator[DartMap]:
         if self.family in ("triangulation", "apollonian", "eulerian_triangulation"):
+            if self.family == "triangulation" and self.connectivity == 2:
+                yield from generate_two_connected_maps(
+                    self.vertices,
+                    max_degree=self.max_degree,
+                    orientation_preserving=self.orientation_preserving,
+                    exact_connectivity=self.exact_connectivity,
+                    min_degree=self.min_degree,
+                )
+                return
             yield from generate_triangulation_maps(
                 self.vertices,
                 connectivity=self.connectivity,
@@ -59,7 +69,8 @@ def generate_planar_graphs(
 ) -> Iterator[PlanarDiagram]:
     """Yield native KnotPy diagrams using Plantri's primal vertex count.
 
-    Implemented families are ``"triangulation"`` (simple triangulations),
+    Implemented families are ``"triangulation"`` (simple 3-connected and
+    2-connected triangulations of minimum degree at least three),
     ``"apollonian"``, and ``"eulerian_triangulation"``. Eulerian output is
     currently filtered from the full simple-triangulation search.
     ``dual=True`` returns cubic graphs with ``2*n-4``

@@ -4,6 +4,7 @@ import pytest
 
 from sandbox.Plantri import count_planar_graphs, generate_planar_graphs, generate_triangulations
 from sandbox.Plantri.map import DartMap
+from sandbox.Plantri.multitriangulations import _multiplicities, generate_two_connected_maps
 from sandbox.Plantri.triangulations import _K4, generate_triangulation_maps
 
 
@@ -88,6 +89,27 @@ def test_eulerian_cubic_dual_is_bipartite():
             assert colors[neighbor] != colors[vertex]
 
 
+@pytest.mark.parametrize("vertices,count,oriented", [(6, 3, 3), (7, 8, 9), (8, 32, 37), (9, 131, 183), (10, 723, 1156)])
+def test_two_connected_triangulation_counts(vertices, count, oriented):
+    assert count_planar_graphs(vertices, connectivity=2) == count
+    assert count_planar_graphs(vertices, connectivity=2, orientation_preserving=True) == oriented
+
+
+def test_two_connected_maps_and_cubic_duals():
+    maps = list(generate_two_connected_maps(8))
+    assert len(maps) == 32
+    for graph in maps:
+        graph.validate()
+        assert all(len(face) == 3 for face in graph.faces())
+    assert count_planar_graphs(8, connectivity=2, exact_connectivity=True) == 18
+    duals = list(generate_planar_graphs(8, connectivity=2, dual=True))
+    assert len(duals) == 32
+    assert all(len(graph) == 12 and all(graph.degree(vertex) == 3 for vertex in graph.vertices) for graph in duals)
+    for diagram in duals:
+        assert all(u != v and multiplicity == 1 for (u, v), multiplicity in
+                   _multiplicities(DartMap.from_diagram(diagram)).items())
+
+
 def test_unimplemented_family_is_explicit():
     with pytest.raises(NotImplementedError):
         list(generate_planar_graphs(8, family="quadrangulation"))
@@ -104,6 +126,6 @@ def test_invalid_parameters():
     with pytest.raises(ValueError):
         list(generate_triangulations(5, dual=True))
     with pytest.raises(ValueError):
-        list(generate_triangulations(8, connectivity=2))
+        list(generate_triangulations(8, connectivity=1))
     with pytest.raises(ValueError):
         count_planar_graphs(10, connectivity=4, exact_connectivity=True)
