@@ -55,7 +55,11 @@ class _BaseDiagramReader(ABC):
         if notation:
             self.from_notation = from_notation_dispatcher(notation.lower())
         else:
-            self._initialize_format()  # Read from header if not provided
+            try:
+                self._initialize_format()  # Read from header if not provided
+            except Exception:
+                self.close()
+                raise
 
     def _initialize_format(self) -> None:
         """Read the first line to determine the diagram notation from the header."""

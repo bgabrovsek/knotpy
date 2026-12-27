@@ -1,113 +1,62 @@
-# knotpy/invariants/tutte.py
-"""
-Tutte polynomial for planar graphs represented as ``PlanarDiagram`` objects.
-
-This computes the Tutte polynomial ``T(_x, _y)`` for planar graphs (no crossings)
-using the standard deletion–contraction recursion until only loops and bridges remain,
-where each terminal graph contributes ``_x^(#bridges) * _y^(#loops)``.
-"""
+"""Tutte polynomial of planar graphs."""
 
 from __future__ import annotations
 
 __all__ = ["tutte"]
-__version__ = "0.1"
+__version__ = "1.0"
 __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
-from collections import deque
 import sympy as sp
 
-from knotpy.invariants._symbols import _x, _y
-from knotpy.classes.planardiagram import PlanarDiagram, OrientedPlanarDiagram
-from knotpy.algorithms.topology import (
-    is_planar_graph,
-    is_loop,
-    is_bridge,
-    bridges,
-    loops,
-)
 from knotpy.algorithms.contract import contract_arc
-from knotpy.algorithms.remove import remove_arc
 from knotpy.algorithms.orientation import unorient
+from knotpy.algorithms.remove import remove_arc
+from knotpy.algorithms.topology import bridges, is_bridge, is_loop, is_planar_graph, loops
+from knotpy.classes.planardiagram import Diagram, PlanarDiagram
+from knotpy.invariants._symbols import _x, _y
 
 
 def deletion_contraction(k: PlanarDiagram, *, contract_bridges: bool = True) -> list[PlanarDiagram]:
-    """Return terminal diagrams after recursive deletion–contraction.
+    """Delete and contract arcs until only loops and bridges are left, and return all obtained graphs.
 
     Args:
-        k: Input planar diagram (graph, no crossings).
-        contract_bridges: If False, skip contracting bridges (useful for Tutte T(x,y)).
-
-    Returns:
-        A list of diagrams in which every arc is a loop or a bridge.
+        k: Planar graph.
+        contract_bridges: If True, delete and contract also bridges, so that only loops are left.
     """
-    if "_deletions" not in k.attr:
-        k.attr["_deletions"] = 0
-    if "_contractions" not in k.attr:
-        k.attr["_contractions"] = 0
-
-    resolved: list[PlanarDiagram] = []
-    stack: deque[PlanarDiagram] = deque([k])
+    resolved = []
+    stack = [k]
 
     while stack:
         k = stack.pop()
-
-        has_regular_arcs = False
-        for arc in k.arcs:
-            # Only branch on non-loops; contract bridges only if allowed.
-            if not is_loop(k, arc) and (contract_bridges or not is_bridge(k, arc)):
-                k_delete = remove_arc(k, arc_for_removing=arc, inplace=False)
-                k_delete.attr["_deletions"] += k.attr["_deletions"] + 1
-
-                k_contract = contract_arc(k, arc_for_contracting=arc, inplace=False)
-                k_contract.attr["_contractions"] += k.attr["_contractions"] + 1
-
-                stack.append(k_delete)
-                stack.append(k_contract)
-                has_regular_arcs = True
-                break  # process one arc at a time for a binary recursion
-
-        if not has_regular_arcs:
+        arc = next((arc for arc in k.arcs if not is_loop(k, arc) and (contract_bridges or not is_bridge(k, arc))), None)
+        if arc is None:
             resolved.append(k)
+        else:
+            stack.append(remove_arc(k, arc, inplace=False))
+            stack.append(contract_arc(k, arc, inplace=False))
 
     return resolved
 
 
-def tutte(k: PlanarDiagram | OrientedPlanarDiagram) -> sp.Expr:
-    """Compute the Tutte polynomial ``T(_x, _y)`` of a planar graph (no crossings).
+def tutte(k: Diagram) -> sp.Expr:
+    """Return the Tutte polynomial T(x, y) of a planar graph.
+
+    It is given by T(G) = T(G - e) + T(G / e), if the edge e is not a loop or a bridge, and T(G) = xⁱyʲ, if G has only i
+    bridges and j loops.
 
     Args:
-        k: Planar diagram representing a planar graph (unoriented or oriented).
-
-    Returns:
-        SymPy expression ``T(_x, _y)``.
+        k: Diagram without crossings.
 
     Raises:
-        ValueError: If ``k`` is not a planar graph (contains crossings).
+        ValueError: If the diagram has crossings.
+
+    Example:
+        >>> import knotpy as kp
+        >>> kp.tutte(kp.from_knotpy_notation("a=V(b1 c0) b=V(c1 a0) c=V(a1 b0)"))
+        x**2 + x + y
     """
     if not is_planar_graph(k):
-        raise ValueError("Tutte polynomial can only be computed on planar graphs without crossings.")
+        raise ValueError("The Tutte polynomial can only be computed for planar graphs (without crossings).")
 
-    # Work on an unoriented copy; ensure framing exists
-    k = unorient(k) if k.is_oriented() else k.copy()
-    if not k.is_framed():
-        k.framing = 0
-    k.attr["_deletions"] = 0
-    k.attr["_contractions"] = 0
-
-    # Expand via deletion–contraction without contracting bridges in the recursion
-    terminal_graphs = deletion_contraction(k, contract_bridges=False)
-
-    # Each terminal graph contributes _x^(#bridges) * _y^(#loops)
-    polynomial = sp.Integer(0)
-    for g in terminal_graphs:
-        b = len(bridges(g))
-        l = len(loops(g))
-        if b + l != len(g.arcs):
-            raise ValueError("Terminal diagram contains a non-loop, non-bridge arc.")
-        polynomial += (_x ** b) * (_y ** l)
-
-    return polynomial
-
-
-if __name__ == "__main__":
-    pass
+    graphs = deletion_contraction(unorient(k) if k.is_oriented() else k, contract_bridges=False)
+    return sp.Add(*(_x ** len(bridges(g)) * _y ** len(loops(g)) for g in graphs))

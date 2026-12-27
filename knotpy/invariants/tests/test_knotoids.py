@@ -72,7 +72,7 @@ def test_kauffman_polynomial():
         assert p == p_, f"{k} \n{p}\n{p_}"
 
     for o in kp.orientations(k):
-        p_ = kp.kauffman_bracket_skein_module(k_, normalize=True)
+        p_ = kp.kauffman_bracket_skein_module(kp.unorient(o), normalize=True)
         assert p == p_, f"{k} \n{p}\n{p_} (orientation)"
 
 def test_yamada_polynomial():

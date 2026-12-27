@@ -1,90 +1,69 @@
-# knotpy/invariants/mock_alexander.py
-"""
-Mock Alexander-like polynomial (face-marking heuristic).
-
-This is a heuristic invariant built by marking at most one crossing per
-non-starred face and multiplying weights depending on local data at the
-marked endpoint.
-
-Notes:
-    - Orientation is ensured internally (via :func:`orient`).
-    - The outgoing terminal endpoint determines the starred face set.
-    - Only endpoints on crossings contribute nontrivial weights.
-
-Returns:
-    A SymPy expression in the symbol ``w``.
-"""
+"""Mock Alexander polynomial of knotoids."""
 
 from __future__ import annotations
 
 __all__ = ["mock_alexander_polynomial"]
-__version__ = "0.1"
+__version__ = "1.0"
 __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
-from collections import deque
+from collections import defaultdict
+
 import sympy as sp
 
-from knotpy.classes.planardiagram import PlanarDiagram, OrientedPlanarDiagram
 from knotpy.algorithms.orientation import orient
+from knotpy.classes.endpoint import Endpoint, OutgoingEndpoint
 from knotpy.classes.node import Crossing
-from knotpy.classes.endpoint import OutgoingEndpoint
+from knotpy.classes.planardiagram import Diagram, OrientedPlanarDiagram
 from knotpy.invariants._symbols import _w
+from knotpy.invariants._utils import _outgoing_terminals
 
 
-def mock_alexander_polynomial(k: PlanarDiagram | OrientedPlanarDiagram) -> sp.Expr:
-    """Compute the mock Alexander polynomial via face marking.
+def _weight(k: OrientedPlanarDiagram, ep: Endpoint) -> tuple[int, int]:
+    """Return the weight ±w, ±w⁻¹ or 1 of the marker at an endpoint of a crossing, as a pair (sign, exponent)."""
+    is_outgoing = isinstance(ep, OutgoingEndpoint)
+    is_over = ep.position % 2 == 1
+    is_positive = k.sign(ep.node) > 0
+
+    if is_over == is_positive:
+        return 1, 0
+    if is_outgoing:
+        return 1, -1 if is_over else 1
+    return -1, 1 if is_over else -1
+
+
+def mock_alexander_polynomial(k: Diagram) -> sp.Expr:
+    """Return the mock Alexander polynomial of a knotoid in the variable w.
+
+    The face at the tail of the knotoid is starred. A state is a choice of a marker in each of the other faces, so that
+    every crossing has exactly one marker. The polynomial is the sum over all states of the products of the weights of
+    markers.
 
     Args:
-        k: Planar or oriented diagram. If not oriented, it will be oriented internally.
+        k: Knotoid diagram. If it is unoriented, an orientation is chosen. If it has no endpoints, the result is 0.
 
-    Returns:
-        SymPy expression in the symbol ``w``.
+    Example:
+        >>> import knotpy as kp
+        >>> k = kp.from_knotpy_notation("a=V(b3) b=X(c0 c2 c1 a0) c=X(b0 b2 b1 d0) d=V(c3)")
+        >>> kp.mock_alexander_polynomial(k)
+        w**2 + w - 1/w
     """
     k = k if k.is_oriented() else orient(k)
 
-    # Choose the outgoing terminal of degree 1 as the starting endpoint (starred face selector).
-    terminals = [
-        ep for ep in k.endpoints if k.degree(ep.node) == 1 and isinstance(ep, OutgoingEndpoint)
-    ]
+    terminals = _outgoing_terminals(k)
     if not terminals:
-        # For links without such an endpoint, this heuristic returns 0.
         return sp.Integer(0)
-    out_ep = terminals[0]
 
-    # Unstarred faces are those not incident to the chosen outgoing terminal.
-    unstarred_faces = [face for face in k.faces if out_ep not in face]
+    # number of partial states (counted with signs), by the set of crossings with a marker and the exponent of w
+    states = {(frozenset(), 0): 1}
+    for face in k.faces:
+        if terminals[0] in face:
+            continue
+        markers = [(ep.node, *_weight(k, ep)) for ep in face if isinstance(k.nodes[ep.node], Crossing)]
+        new_states = defaultdict(int)
+        for (marked_crossings, exponent), coefficient in states.items():
+            for crossing, sign, marker_exponent in markers:
+                if crossing not in marked_crossings:
+                    new_states[marked_crossings | {crossing}, exponent + marker_exponent] += sign * coefficient
+        states = new_states
 
-    # Stack holds pairs of (weight, marked_vertices_set)
-    stack: deque[tuple[sp.Expr, set]] = deque([(sp.Integer(1), set())])
-
-    for face in unstarred_faces:
-        new_stack: deque[tuple[sp.Expr, set]] = deque()
-        while stack:
-            weight, marked_vertices = stack.pop()
-            for ep in face:
-                # Mark at most one crossing per face; skip already marked vertices.
-                if ep.node not in marked_vertices and isinstance(k.nodes[ep.node], Crossing):
-                    is_outgoing = isinstance(ep, OutgoingEndpoint)
-                    is_over = bool(ep.position % 2)
-                    is_positive = k.nodes[ep.node].sign() > 0
-
-                    if is_outgoing and (not is_over) and is_positive:
-                        new_weight = _w
-                    elif (not is_outgoing) and is_over and (not is_positive):
-                        new_weight = -_w
-                    elif is_outgoing and is_over and (not is_positive):
-                        new_weight = _w ** (-1)
-                    elif (not is_outgoing) and (not is_over) and is_positive:
-                        new_weight = -_w ** (-1)
-                    else:
-                        new_weight = sp.Integer(1)
-
-                    new_stack.append((weight * new_weight, marked_vertices | {ep.node}))
-        stack = new_stack
-
-    polynomial = sum(w for w, _ in stack) if stack else sp.Integer(0)
-    return sp.expand(polynomial)
-
-
-if __name__ == "__main__":
-    pass
+    return sp.Add(*(coefficient * _w ** exponent for (_, exponent), coefficient in states.items()))

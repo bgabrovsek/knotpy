@@ -1,25 +1,18 @@
+"""Invariants of knots, links, knotoids and spatial graphs.
+
+- Knots and links: ``alexander``, ``bracket``, ``conway``, ``homflypt``, ``jones``, ``kauffman``,
+  ``multivariable_alexander``, ``writhe``, ``fundamental_group``
+- Knotoids: ``affine_index_polynomial``, ``arrow_polynomial``, ``mock_alexander_polynomial``,
+  ``kauffman_bracket_skein_module``
+- Spatial graphs: ``yamada``, ``unplugging``
+- Planar graphs: ``tutte``
+- Many diagrams at once: ``group_by_invariants``, ``save_invariants``
 """
-List of possible invairants to implement:
-
-Alexander Polynomial
-Conway Polynomial
-Jones Polynomial
-HOMFLY-PT Polynomial
-Kauffman 2-variable Polynomial (F polynomial)
-Writhe
-Linking Number
-Seifert Genus (Upper Bound)
-Turaev Genus (more advanced but diagrammatic)
-Tricolorability
-n-Colorability (mod n coloring)
-
-"""
-
 
 from .bracket import *
 from .conway import *
 from .jones import *
-from .unplugging import*
+from .unplugging import *
 from .affine_index import *
 from .arrow import *
 from .mock_alexander import *

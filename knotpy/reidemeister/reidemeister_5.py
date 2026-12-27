@@ -97,7 +97,7 @@ def reidemeister_5_twist(k: Diagram, endpoints: tuple[Endpoint, Endpoint], inpla
     _insert_crossing(k, (v, under), crossing, 1 if is_ccw else 3)
 
     if k.is_framed():
-        k.framing += Fraction(-1 if is_ccw else 1, 2)
+        k.framing += Fraction(1 if is_ccw else -1, 2)
     _trace(k, "R5+")
     return k
 

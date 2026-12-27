@@ -1,110 +1,80 @@
-# knotpy/invariants/kauffman.py
-r"""
-The Kauffman 2-variable polynomial.
-
-Definition:
-
-.. math::
-
-    F(K)(a, z) &= a^{-\mathrm{wr}(K)} \, L(K), \\
-    F(\text{unknot}) &= 1, \\
-    F(s^-) &= a \, F(s), \\
-    F(s^+) &= a^{-1} \, F(s), \\
-    L(\times) + L(\times) &= z \, L(+) + z \, L(-).
-
-Personal notes:
-
-F(k)(a,z) = a^-wr(K) * L(k)
-
-L(O) = 1
-L(s-) = a L(s)
-L(s+) = a^-1 L(s)
-
-L(X) + L(X) = z (X+) + z (X-)
-
-If K is an oriented knot/link, and K* the mirror image, then
-L(K*) = L(a^-1, z)
-F(K*) = L(a^-1, z)
-(this is wr(K*) = -wr(K)
-F(K*) != L(K) when they are not isotopic
-
-L(K # K') = L(K) * L(K')
-L(K U K') = (z^-1 (a + a^-1) - 1) L(K) * L(K')
-"""
+"""Kauffman 2-variable polynomial."""
 
 from __future__ import annotations
 
 __all__ = ["kauffman"]
-__version__ = "0.1"
+__version__ = "1.0"
 __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
-from collections import deque
 import sympy as sp
 
-from knotpy.classes.planardiagram import PlanarDiagram, OrientedPlanarDiagram
-from knotpy.reidemeister.simplify import simplify_decreasing
+from knotpy.algorithms.orientation import unorient
 from knotpy.algorithms.remove import remove_unknots
-from knotpy.invariants.homflypt import _choose_crossing_for_switching
 from knotpy.algorithms.symmetry import mirror
+from knotpy.classes.planardiagram import Diagram, PlanarDiagram
+from knotpy.invariants._symbols import _a, _KAUFFMAN_2_VARIABLE_SUM, _z
+from knotpy.invariants._utils import _check_is_link, _temporary_settings
+from knotpy.invariants.homflypt import _choose_crossing_for_switching
 from knotpy.invariants.skein import smoothen_crossing
 from knotpy.invariants.writhe import writhe
-from knotpy.algorithms.orientation import unorient
-from knotpy.invariants._symbols import _a, _z, _KAUFFMAN_2_VARIABLE_SUM
+from knotpy.reidemeister.simplify import simplify_decreasing
 
 
 def _compute_kauffman(k: PlanarDiagram) -> sp.Expr:
-    stack = deque([k.copy(_coefficient=sp.Integer(1), _unknots=0)])
+    """Return the polynomial L of a framed diagram."""
+    stack = [k.copy(_coefficient=sp.Integer(1), _unknots=0)]
     polynomial = sp.Integer(0)
 
     while stack:
-        k = stack.pop()
-        k = simplify_decreasing(k, inplace=True)
+        k = simplify_decreasing(stack.pop(), inplace=True)
         k.attr["_unknots"] += remove_unknots(k)
-
-        k, crossing = _choose_crossing_for_switching(
-            k, sum_coefficient=_KAUFFMAN_2_VARIABLE_SUM
-        )
+        k, crossing = _choose_crossing_for_switching(k, sum_coefficient=_KAUFFMAN_2_VARIABLE_SUM)
 
         if crossing is not None:
-            k_switch = mirror(k, [crossing], inplace=False)
-            k_smooth_A = smoothen_crossing(k, crossing, method="A", inplace=False)
-            k_smooth_B = smoothen_crossing(k, crossing, method="B", inplace=False)
-
-            k_switch.attr["_coefficient"] *= -1
-            k_smooth_A.attr["_coefficient"] *= _z
-            k_smooth_B.attr["_coefficient"] *= _z
-
-            stack.append(k_switch)
-            stack.append(k_smooth_A)
-            stack.append(k_smooth_B)
+            for diagram, coefficient in (
+                (mirror(k, [crossing]), -1),
+                (smoothen_crossing(k, crossing, method="A"), _z),
+                (smoothen_crossing(k, crossing, method="B"), _z),
+            ):
+                diagram.attr["_coefficient"] *= coefficient
+                stack.append(diagram)
+        elif len(k) == 0:
+            polynomial += sp.expand(
+                k.attr["_coefficient"] * _a ** k.framing * _KAUFFMAN_2_VARIABLE_SUM ** (k.attr["_unknots"] - 1)
+            )
         else:
-            if len(k) == 0:
-                polynomial += sp.expand(
-                    k.attr["_coefficient"]
-                    * (_a ** k.framing)
-                    * _KAUFFMAN_2_VARIABLE_SUM ** (k.attr["_unknots"] - 1)
-                )
-            else:
-                raise ValueError(
-                    "Got a reduced HOMFLYPT polynomial state with vertices or crossings."
-                )
+            raise ValueError("The Kauffman polynomial is only defined for knots and links.")
 
     return polynomial
 
 
-def kauffman(k: PlanarDiagram | OrientedPlanarDiagram) -> sp.Expr:
-    original_knot = k
-    k = unorient(k) if k.is_oriented() else k.copy()
-    if not k.is_framed():
-        k.framing = 0
+def kauffman(k: Diagram) -> sp.Expr:
+    """Return the Kauffman 2-variable polynomial F of a knot or link in variables a and z.
 
-    polynomial = _compute_kauffman(k)
+    It is given by F(K) = a^writhe(K) L(K), where L is the invariant of unoriented framed links with
 
-    original_framing = original_knot.framing if original_knot.is_framed() else 0
-    polynomial *= _a ** (writhe(original_knot) + original_framing)
+    - L(U) = 1,
+    - L(s₊) = a⁻¹ L(s) and L(s₋) = a L(s), where s₊ and s₋ are the strand s with a positive and negative kink,
+    - L(L₊) + L(L₋) = z L(L₀) + z L(L_∞).
 
-    return sp.expand(polynomial)
+    For the mirror image K*, it holds F(K*)(a, z) = F(K)(a⁻¹, z).
 
+    Args:
+        k: Diagram of a knot or link. For an unoriented link, the orientation with the minimal writhe is used.
 
-if __name__ == "__main__":
-    pass
+    Raises:
+        ValueError: If the diagram has vertices (that are not unknots).
+
+    Example:
+        >>> import knotpy as kp
+        >>> kp.kauffman(kp.knot("3_1"))
+        a**5*z + a**4*z**2 - a**4 + a**3*z + a**2*z**2 - 2*a**2
+    """
+    _check_is_link(k, "Kauffman")
+    diagram = unorient(k) if k.is_oriented() else k.copy()
+    diagram.framing = 0
+
+    with _temporary_settings(trace_moves=False, allowed_moves="R1,R2,R3", framed=True):
+        polynomial = _compute_kauffman(diagram)
+
+    return sp.expand(polynomial * _a ** writhe(k))

@@ -1,3 +1,7 @@
+import warnings
+
+import pytest
+
 
 from knotpy.tables.diagram_reader import load_diagrams, load_diagram_sets
 from knotpy.tables.diagram_writer import save_diagrams, save_diagram_sets
@@ -49,8 +53,22 @@ def test_read_write_diagram_sets():
     assert knots == knots2
 
     _safe_delete_file(f"{_unique}_knot_sets.csv")
-def test_read():
-    pass
+
+def test_file_is_closed_and_kept_after_an_error():
+    filename = f"{_unique}_error.csv"
+    with open(filename, "w", encoding="utf-8") as f:
+        f.write("not a header\n")
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", ResourceWarning)
+        with pytest.raises(ValueError):
+            load_diagrams(filename)
+        with pytest.raises(ValueError):
+            save_diagrams(filename, [from_knotpy_notation("a=V(a1 a0)")], notation="unknown")
+
+    with open(filename, encoding="utf-8") as f:
+        assert f.read() == "not a header\n"
+    _safe_delete_file(filename)
 
 
 if __name__ == '__main__':

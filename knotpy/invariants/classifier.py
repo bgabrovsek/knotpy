@@ -1,174 +1,151 @@
-# knotpy/tables/classifier.py
+"""Computation of invariants for many diagrams, also in parallel."""
+
 from __future__ import annotations
 
+__all__ = ["group_by_invariants", "save_invariants"]
+__version__ = "1.0"
+__author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
+
 import os
-from pathlib import Path
-from concurrent.futures import ProcessPoolExecutor, as_completed
+import re
+import warnings
 from collections import defaultdict
-from typing import Callable, Iterable, Mapping, Any
+from collections.abc import Callable, Hashable, Iterable, Iterator, Mapping
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+from typing import Any
 
 from tqdm import tqdm
+
 from knotpy.tables.invariant_writer import save_invariant_table
 
+Invariants = Mapping[str, Callable[[Any], Any]] | Callable[[Any], Any]
 
-# --- Helpers (single-invariant) ------------------------------------------------
-def _compute_key_single(args: tuple[Any, Callable[[Any], Any]]) -> tuple[Any | None, Any]:
-    """Compute single invariant; return (key, diagram) or (None, diagram) on error."""
-    k, func = args
+
+def _evaluate(args: tuple[Any, Invariants]) -> tuple[Any, str | None]:
+    """Return the value of the invariant (or a tuple of pairs (name, value)) and the error message."""
+    diagram, invariant_funcs = args
     try:
-        return func(k), k
-    except Exception:
-        return None, k
+        if callable(invariant_funcs):
+            return invariant_funcs(diagram), None
+        return tuple((name, func(diagram)) for name, func in invariant_funcs.items()), None
+    except Exception as error:
+        return None, f"{type(error).__name__}: {error}"
 
 
-def _save_key_single(args: tuple[Any, Callable[[Any], Any], Path]) -> None:
-    """Compute single invariant and save to a per-diagram file in a directory."""
-    k, func, path = args
-    try:
-        value = func(k)
-        filename = path / f"{k.name}.json" if hasattr(k, "name") else path / "unnamed.json"
-        save_invariant_table(filename=filename, table=[{"diagram": k, "value": value}])
-    except Exception:
-        return
+def _evaluate_all(
+    diagrams: list, invariant_funcs: Invariants, parallel: bool, max_workers: int | None
+) -> Iterator[tuple[int, Any]]:
+    """Yield pairs (index of the diagram, value). The diagrams with errors are skipped with a warning."""
+    args = [(diagram, invariant_funcs) for diagram in diagrams]
+    errors = []
 
-
-# --- Helpers (multi-invariant) -------------------------------------------------
-def _compute_key_multi(
-    args: tuple[Any, Mapping[str, Callable[[Any], Any]]]
-) -> tuple[tuple[tuple[str, Any], ...] | None, Any]:
-    """Compute multiple invariants; return (key-tuple, diagram) or (None, diagram) on error."""
-    k, invariant_funcs = args
-    try:
-        key = tuple((name, func(k)) for name, func in invariant_funcs.items())
-        return key, k
-    except Exception:
-        return None, k
-
-
-def _save_key_multi(args: tuple[Any, Mapping[str, Callable[[Any], Any]], Path]) -> None:
-    """Compute multiple invariants and save to a per-diagram file in a directory."""
-    k, invariant_funcs, path = args
-    try:
-        key = tuple((name, func(k)) for name, func in invariant_funcs.items())
-        filename = path / f"{k.name}.json" if hasattr(k, "name") else path / "unnamed.json"
-        save_invariant_table(filename=filename, table=[{"diagram": k} | dict(key)])
-    except Exception:
-        return
-
-
-# --- Public API ----------------------------------------------------------------
-def group_by_invariants(
-    diagrams: Iterable[Any],
-    invariant_funcs: Mapping[str, Callable[[Any], Any]] | Callable[[Any], Any],
-    parallel: bool = True,
-    max_workers: int | None = None,
-) -> dict[Any, list[Any]]:
-    """Group diagrams by shared invariant values.
-
-    Args:
-        diagrams: Iterable of diagram-like objects.
-        invariant_funcs:
-            - If a mapping ``{name: func}``, group by multiple invariants.
-              The key is a tuple ``((name, value), ...)`` (order follows ``dict.items()``).
-            - If a single callable, group by that invariant value.
-        parallel: Compute invariants in parallel using processes.
-        max_workers: Number of workers; defaults to ``os.cpu_count()``.
-
-    Returns:
-        Mapping from invariant key(s) to a list of diagrams.
-
-    Notes:
-        - Functions must be picklable for process pools (no lambdas/closures).
-        - Exceptions in worker functions are swallowed; the offending diagram is skipped.
-    """
-    grouped: dict[Any, list[Any]] = defaultdict(list)
-    is_single = callable(invariant_funcs)
+    def results(values: Iterable[tuple[Any, str | None]]) -> Iterator[tuple[int, Any]]:
+        for i, (value, error) in enumerate(tqdm(values, total=len(args), desc="Computing invariants", unit="item")):
+            if error is None:
+                yield i, value
+            else:
+                errors.append(error)
 
     if parallel:
         with ProcessPoolExecutor(max_workers=max_workers or os.cpu_count()) as executor:
-            args = [(d, invariant_funcs) for d in diagrams]
-            submit_fn = _compute_key_single if is_single else _compute_key_multi
-            futures = [executor.submit(submit_fn, arg) for arg in args]
-
-            with tqdm(total=len(futures), desc="Computing invariants", unit="item") as pbar:
-                for future in as_completed(futures):
-                    key, diagram = future.result()
-                    if key is not None:
-                        grouped[key].append(diagram)
-                    pbar.update(1)
+            yield from results(executor.map(_evaluate, args))
     else:
-        for diagram in tqdm(list(diagrams), desc="Computing invariants", unit="item"):
-            try:
-                if is_single:
-                    key = invariant_funcs(diagram)  # type: ignore[misc]
-                else:
-                    key = tuple(
-                        (name, func(diagram))  # type: ignore[union-attr]
-                        for name, func in invariant_funcs.items()  # type: ignore[union-attr]
-                    )
-                grouped[key].append(diagram)
-            except Exception:
-                pass  # optionally log
+        yield from results(map(_evaluate, args))
 
-    return dict(grouped)
+    if errors:
+        warnings.warn(
+            f"{len(errors)} of {len(args)} diagrams were skipped, the first error is {errors[0]}", stacklevel=3
+        )
+
+
+def _row(diagram: Any, value: Any, invariant_funcs: Invariants) -> dict[str, Any]:
+    """Return the row of an invariant table."""
+    return {"diagram": diagram} | ({"value": value} if callable(invariant_funcs) else dict(value))
+
+
+def _filenames(diagrams: list) -> list[str]:
+    """Return different file names, made of the names of diagrams.
+
+    Characters that are not allowed in Windows are replaced, e.g. "*" by "_". The names that are missing or repeated
+    get the index of the diagram.
+    """
+    names: list[str] = []
+    for i, diagram in enumerate(diagrams):
+        name = re.sub(r'[<>:"/\\|?*]', "_", str(getattr(diagram, "name", None) or "unnamed"))
+        if name == "unnamed" or name in names:
+            name = f"{name}_{i}"
+        names.append(name)
+    return [f"{name}.json" for name in names]
+
+
+def group_by_invariants(
+    diagrams: Iterable[Any],
+    invariant_funcs: Invariants,
+    parallel: bool = True,
+    max_workers: int | None = None,
+) -> dict[Hashable, list[Any]]:
+    """Group diagrams with equal invariants.
+
+    Diagrams for which an invariant raises an error are skipped with a warning.
+
+    Args:
+        diagrams: Diagrams.
+        invariant_funcs: Invariant or a dictionary {name: invariant}.
+        parallel: If True, use several processes. In this case, the invariants cannot be lambda functions, and in
+            Windows the script must have the ``if __name__ == "__main__":`` guard.
+        max_workers: Number of processes, by default the number of processors.
+
+    Returns:
+        dict: Dictionary {value: list of diagrams}. If there are more invariants, the value is a tuple of pairs
+        (name, value).
+
+    Example:
+        >>> import knotpy as kp
+        >>> groups = kp.group_by_invariants(kp.knots([3, 4, 5]), kp.writhe, parallel=False)
+        >>> {writhe: len(group) for writhe, group in groups.items()}
+        {3: 1, 0: 1, 5: 2}
+    """
+    diagrams = list(diagrams)
+    groups = defaultdict(list)
+    for i, value in _evaluate_all(diagrams, invariant_funcs, parallel, max_workers):
+        groups[value].append(diagrams[i])
+    return dict(groups)
 
 
 def save_invariants(
     diagrams: Iterable[Any],
-    invariant_funcs: Mapping[str, Callable[[Any], Any]] | Callable[[Any], Any],
+    invariant_funcs: Invariants,
     path: str | Path,
     parallel: bool = True,
     max_workers: int | None = None,
 ) -> None:
-    """Compute and save invariants for diagrams.
+    """Compute invariants and save them as invariant tables.
 
-    Two modes:
-        - **parallel=True**: treat ``path`` as a **directory** and write **one file per diagram**.
-        - **parallel=False**: treat ``path`` as a **single file** and write a **combined table**.
+    Diagrams for which an invariant raises an error are skipped with a warning.
 
     Args:
-        diagrams: Iterable of diagram-like objects.
-        invariant_funcs:
-            - Mapping ``{name: func}`` for multi-invariant output.
-            - Single callable for single-invariant output.
-        path: Directory (parallel) or file path (sequential).
-        parallel: Use process pool and per-diagram files when True.
-        max_workers: Number of workers; defaults to ``os.cpu_count()``.
+        diagrams: Diagrams.
+        invariant_funcs: Invariant or a dictionary {name: invariant}.
+        path: If ``parallel``, an existing directory, where each diagram is saved to its own file. Otherwise, a file.
+        parallel: If True, use several processes, see :func:`group_by_invariants`.
+        max_workers: Number of processes, by default the number of processors.
 
     Raises:
-        ValueError: If ``parallel`` is True and ``path`` is not a directory.
-        ValueError: If ``parallel`` is False and ``path`` already exists as a directory.
+        ValueError: If ``path`` is not a directory for ``parallel``, or if it is a directory otherwise.
     """
-    is_single = callable(invariant_funcs)
-    save_path = Path(path)
+    diagrams = list(diagrams)
+    path = Path(path)
 
+    if parallel and not path.is_dir():
+        raise ValueError("If parallel is True, the path must be an existing directory.")
+    if not parallel and path.is_dir():
+        raise ValueError("If parallel is False, the path must be a file.")
+
+    values = _evaluate_all(diagrams, invariant_funcs, parallel, max_workers)
     if parallel:
-        if not save_path.is_dir():
-            raise ValueError("For parallel=True, 'path' must be an existing directory.")
-        with ProcessPoolExecutor(max_workers=max_workers or os.cpu_count()) as executor:
-            args = [(d, invariant_funcs, save_path) for d in diagrams]
-            submit_fn = _save_key_single if is_single else _save_key_multi
-            futures = [executor.submit(submit_fn, arg) for arg in args]
-            with tqdm(total=len(futures), desc="Computing invariants", unit="item") as pbar:
-                for _ in as_completed(futures):
-                    pbar.update(1)
+        filenames = _filenames(diagrams)
+        for i, value in values:
+            save_invariant_table(path / filenames[i], [_row(diagrams[i], value, invariant_funcs)])
     else:
-        if save_path.is_dir():
-            raise ValueError("For parallel=False, 'path' must be a file (not a directory).")
-
-        table: list[dict[str, Any]] = []
-        for diagram in tqdm(list(diagrams), desc="Computing invariants", unit="item"):
-            try:
-                if is_single:
-                    value = invariant_funcs(diagram)  # type: ignore[misc]
-                    table.append({"diagram": diagram, "value": value})
-                else:
-                    key = tuple(
-                        (name, func(diagram))  # type: ignore[union-attr]
-                        for name, func in invariant_funcs.items()  # type: ignore[union-attr]
-                    )
-                    table.append({"diagram": diagram} | dict(key))
-            except Exception:
-                pass  # optionally log
-
-        save_invariant_table(filename=save_path, table=table)
+        save_invariant_table(path, [_row(diagrams[i], value, invariant_funcs) for i, value in values])

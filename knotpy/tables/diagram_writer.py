@@ -43,6 +43,11 @@ class _BaseDiagramWriter(ABC):
         filename = Path(filename)
         self.filename: Path = filename
 
+        # Check the notation before the file is opened (and overwritten)
+        if not notation:
+            raise ValueError("Output format (diagram notation) must be provided")
+        self.to_notation = to_notation_dispatcher(notation.lower())
+
         # Open file (gzipped if ".gz")
         self.file = (
             gzip.open(self.filename, "wt", encoding="utf-8")
@@ -57,11 +62,6 @@ class _BaseDiagramWriter(ABC):
         if comment:
             for line in comment.strip().split("\n"):
                 self.write_comment(line)
-
-        if notation:
-            self.to_notation = to_notation_dispatcher(notation.lower())
-        else:
-            raise ValueError("Output format (diagram notation) must be provided")
 
     def write_comment(self, comment: str) -> None:
         """Write a single comment line (prefixed with ``# ``)."""

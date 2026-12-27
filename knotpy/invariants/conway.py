@@ -1,40 +1,29 @@
-"""
-Alexander–Conway polynomial via HOMFLY-PT specialization.
-"""
+"""Conway polynomial."""
+
+from __future__ import annotations
 
 __all__ = ["conway"]
-__version__ = "0.1"
+__version__ = "1.0"
 __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
-
-from statistics import variance
 
 import sympy as sp
 
-from knotpy.classes.planardiagram import PlanarDiagram, OrientedPlanarDiagram
-from knotpy.invariants.homflypt import homflypt
+from knotpy.classes.planardiagram import Diagram
 from knotpy.invariants._symbols import _x, _y, _z
+from knotpy.invariants.homflypt import homflypt
 
 
-def conway(k: PlanarDiagram | OrientedPlanarDiagram) -> sp.Expr:
-    """Return the Alexander–Conway polynomial of a knot or link.
+def conway(k: Diagram) -> sp.Expr:
+    """Return the (Alexander-)Conway polynomial ∇ of a knot or link in the variable z.
 
-    This uses the HOMFLY-PT specialization with your convention::
-
-        x = 1
-        y = -1
-        z → -z
+    It is given by ∇(L₊) - ∇(L₋) = z ∇(L₀) and ∇(U) = 1, and is computed from the HOMFLY-PT polynomial.
 
     Args:
-        k: Planar diagram (oriented or unoriented).
+        k: Diagram of a knot or link. If it is unoriented, an orientation is chosen.
 
-    Returns:
-        SymPy expression in ``z`` representing the Conway polynomial.
+    Example:
+        >>> import knotpy as kp
+        >>> kp.conway(kp.knot("3_1"))
+        z**2 + 1
     """
-    polynomial = homflypt(k, variables="xyz")
-    return sp.expand(
-        polynomial.subs({_x: sp.Integer(1), _y: sp.Integer(-1), _z: -_z})
-    )
-
-
-if __name__ == "__main__":
-    pass
+    return sp.expand(homflypt(k, variables="xyz").subs({_x: 1, _y: -1, _z: -_z}))
