@@ -17,6 +17,9 @@ classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Operating System :: OS Independent",
   "Topic :: Scientific/Engineering :: Mathematics"
 ]
@@ -26,6 +29,11 @@ dependencies = [
   "matplotlib>=3.8.3",
   "numpy>=1.26",
 ]
+
+[project.urls]
+Documentation = "https://bgabrovsek.github.io/knotpy/"
+Source = "https://github.com/bgabrovsek/knotpy"
+Issues = "https://github.com/bgabrovsek/knotpy/issues"
 
 [project.optional-dependencies]
 tangles = [

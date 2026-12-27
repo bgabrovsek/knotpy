@@ -16,7 +16,7 @@ cd knotpy
 pip install .
 ```
 
-For more information, see [INSTALL.md](INSTALL.md).
+For more information, see [INSTALL.md](https://github.com/bgabrovsek/knotpy/blob/main/INSTALL.md).
 
 ## Example
 
@@ -33,7 +33,7 @@ kp.identify(k)    # '3_1'
 
 ## License
 
-Released under the 3-Clause BSD license (see [LICENCE.txt](LICENCE.txt)).
+Released under the 3-Clause BSD license (see [LICENCE.txt](https://github.com/bgabrovsek/knotpy/blob/main/LICENCE.txt)).
 
 ### Project funding
 
