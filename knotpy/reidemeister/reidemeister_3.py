@@ -1,151 +1,68 @@
-# knotpy/reidemeister/reidemeister_3.py
+"""Reidemeister move 3 (R3): move a strand over or under a crossing."""
 
-from itertools import chain
-from random import choice
-import warnings
+from __future__ import annotations
 
-from knotpy.classes.node import Crossing
-from knotpy.classes.planardiagram import Diagram  # alias: PlanarDiagram | OrientedPlanarDiagram
+__all__ = ["find_reidemeister_3_triangle", "choose_reidemeister_3_triangle", "reidemeister_3"]
+__version__ = "1.0"
+__author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
+
+from collections.abc import Iterator, Sequence
+
 from knotpy._settings import settings
+from knotpy.classes.endpoint import Endpoint
+from knotpy.classes.node import Crossing
+from knotpy.classes.planardiagram import Diagram
+from knotpy.reidemeister._utils import _choose, _prepare, _trace
 
 
-def find_reidemeister_3_triangle(k: Diagram):
-    """
-    Find all faces in the diagram `k` that represent a valid Reidemeister III triangle.
-
-    Iterate over all faces of `k` and yield those triangular faces that satisfy the
-    R3 criteria. A face is yielded only if:
-      - It contains exactly three endpoints (a triangle),
-      - The three endpoints touch three distinct nodes,
-      - All three nodes are crossings,
-      - The positional parity is not the same for all three endpoints.
-
-    Args:
-        k (Diagram): Diagram whose faces are examined.
-
-    Yields:
-        list: A length-3 list of endpoints forming an R3-eligible triangle.
-    """
-    # TODO: make faster by not iterating over all regions
-
+def find_reidemeister_3_triangle(k: Diagram) -> Iterator[Sequence[Endpoint]]:
+    """Iterate over the non-alternating faces between three different crossings."""
     if "R3" not in settings.allowed_moves:
         return
-
     for face in k.faces:
-        if len(face) != 3 or len({ep.node for ep in face}) != 3:
-            continue
-
-        if all(type(k.nodes[ep.node]) is Crossing for ep in face) and \
-                not (face[0].position % 2 == face[1].position % 2 == face[2].position % 2):
+        if (
+            len(face) == 3
+            and not face[0].position % 2 == face[1].position % 2 == face[2].position % 2
+            and len({ep.node for ep in face}) == 3
+            and all(isinstance(k.nodes[ep.node], Crossing) for ep in face)
+        ):
             yield face
 
 
-def choose_reidemeister_3_triangle(k: Diagram, random: bool = False):
-    """
-    Return a (random) face where a Reidemeister 3 move can be performed.
+def choose_reidemeister_3_triangle(k: Diagram, random: bool = False) -> Sequence[Endpoint] | None:
+    """Return the first (or a random) face where an R3 move can be made, or None if it does not exist."""
+    return _choose(find_reidemeister_3_triangle(k), random)
+
+
+def reidemeister_3(k: Diagram, face: Sequence[Endpoint], inplace: bool = False) -> Diagram:
+    """Make an R3 move, i.e. switch the order of the two crossings on each of the three strands of a triangle.
 
     Args:
-        k (Diagram): Diagram to inspect.
-        random (bool): If True, choose randomly among candidates; otherwise
-            return the first found.
-
-    Returns:
-        list | None: A triangular face (length-3 list of endpoints) or None if none exists.
+        k: Diagram.
+        face: Endpoints of the triangle, see :func:`find_reidemeister_3_triangle`.
+        inplace: If True, change ``k``, otherwise return a copy.
     """
+    k = _prepare(k, "R3", inplace)
 
-    if "R3" not in settings.allowed_moves:
-        return None
+    # At a corner of the triangle, the endpoints with offsets 0 and 3 lie on the triangle, the endpoints with offsets
+    # 1 and 2 point outwards. After the move, it is the other way around.
+    def endpoint(corner: Endpoint, offset: int) -> Endpoint:
+        node, position = corner
+        return k.endpoint_from_pair((node, (position + offset) % 4))
 
-    if random:
-        locations = tuple(find_reidemeister_3_triangle(k))
-        return choice(locations) if locations else None
-    else:
-        return next(find_reidemeister_3_triangle(k), None)  # select 1st item
+    a, b, c = face
+    inner_arcs = []
+    outer = {}  # maps an endpoint that points outwards to the endpoint that replaces it after the move
+    for corner, next_corner in ((a, b), (b, c), (c, a)):
+        ep, next_ep = endpoint(corner, 1), endpoint(next_corner, 2)
+        inner_arcs.append((ep, next_ep))
+        outer[ep] = endpoint(next_corner, 0)
+        outer[next_ep] = endpoint(corner, 3)
 
+    # the twin of an outer endpoint can also be an outer endpoint
+    outer_arcs = [(new_ep, outer.get(k.twin(ep), k.twin(ep))) for ep, new_ep in outer.items()]
+    for arc in inner_arcs + outer_arcs:
+        k.set_arc(arc)
 
-def reidemeister_3(k: Diagram, face: list, inplace: bool = False) -> Diagram:
-    """
-    Perform a Reidemeister III move on a non-alternating triangular region.
-
-    Modify the topology of the triangular region by updating endpoints of arcs and
-    crossings accordingly. Can operate in place or on a copy.
-
-    Args:
-        k (Diagram): Knot/link/graph diagram.
-        face (list): A length-3 list of endpoints forming a non-alternating triangle.
-        inplace (bool): If True, modify `k` in place; otherwise operate on a copy.
-
-    Return:
-        Diagram: The diagram with the R3 move applied.
-    """
-
-    if "R3" not in settings.allowed_moves:
-        warnings.warn("An R3 move is being performed, although it is disabled in the global KnotPy settings.")
-
-    if not inplace:
-        k = k.copy()
-
-    ep_a, ep_b, ep_c = face
-    node_a, pos_a = ep_a
-    node_b, pos_b = ep_b
-    node_c, pos_c = ep_c
-    area_nodes = {node_a, node_b, node_c}
-
-    # Redirect endpoints on arcs inside the triangle.
-    # (node, pos+1) goes forward around the triangle; (node, pos+2) goes backward.
-    new_inner_endpoints = {
-        (node_a, (pos_a + 1) % 4): (node_b, (pos_b + 2) % 4),
-        (node_a, (pos_a + 2) % 4): (node_c, (pos_c + 1) % 4),
-        (node_b, (pos_b + 1) % 4): (node_c, (pos_c + 2) % 4),
-        (node_b, (pos_b + 2) % 4): (node_a, (pos_a + 1) % 4),
-        (node_c, (pos_c + 1) % 4): (node_a, (pos_a + 2) % 4),
-        (node_c, (pos_c + 2) % 4): (node_b, (pos_b + 1) % 4),
-    }
-    # Redirect endpoints on the triangle that point outward (away from the triangle).
-    new_outer_endpoints = {
-        (node_a, pos_a): tuple(k.nodes[node_c][(pos_c + 1) % 4]),
-        (node_a, (pos_a - 1) % 4): tuple(k.nodes[node_b][(pos_b + 2) % 4]),
-        (node_b, pos_b): tuple(k.nodes[node_a][(pos_a + 1) % 4]),
-        (node_b, (pos_b - 1) % 4): tuple(k.nodes[node_c][(pos_c + 2) % 4]),
-        (node_c, pos_c): tuple(k.nodes[node_b][(pos_b + 1) % 4]),
-        (node_c, (pos_c - 1) % 4): tuple(k.nodes[node_a][(pos_a + 2) % 4]),
-    }
-
-    # “Outer” endpoints that point to a triangle crossing must be redirected via the new inner mapping.
-    new_outer_endpoints.update(
-        {
-            src_ep: (new_inner_endpoints[dst_ep][0], (new_inner_endpoints[dst_ep][1] + 2) % 4)
-            for src_ep, dst_ep in new_outer_endpoints.items()
-            if dst_ep[0] in area_nodes
-        }
-    )
-
-    # Endpoints outside the triangle that used to point to it must be updated to point back into it.
-    new_external_endpoints = {
-        dst_ep: src_ep
-        for src_ep, dst_ep in new_outer_endpoints.items()
-        if dst_ep[0] not in area_nodes
-    }
-
-    # Apply all endpoint rewires.
-    for src_ep, dst_ep in chain(
-        new_inner_endpoints.items(),
-        new_outer_endpoints.items(),
-        new_external_endpoints.items(),
-    ):
-        k.set_endpoint(
-            endpoint_for_setting=src_ep,
-            adjacent_endpoint=dst_ep,
-            create_using=type(k.nodes[src_ep[0]][src_ep[1]]),  # preserve endpoint class
-            **k.nodes[dst_ep[0]][dst_ep[1]].attr,              # preserve attributes
-        )
-
-    # Mark nodes touched by R3 so repeated passes can avoid undoing it (optional).
-    for r_node in area_nodes:
-        k.nodes[r_node].attr["_r3"] = True
-
-    # Backtrack Reidemeister moves.
-    if settings.trace_moves:
-        k.attr["_sequence"] = k.attr.setdefault("_sequence", "") + "R3 "
-
+    _trace(k, "R3 ")
     return k

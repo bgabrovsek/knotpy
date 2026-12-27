@@ -125,7 +125,8 @@ def canonical(k: Diagram | DiagramCollection | Iterable[Diagram]) -> Diagram | D
         for endpoint in _starting_endpoints(k, node) or [(node, 0)]:
             relabel, first_position = _ccw_expand_node_names(k, endpoint, node_names)
 
-            candidate = k.copy()
+            candidate = type(k)()
+            candidate.attr.update(k.attr)
             candidate._nodes = {
                 name: type(k.nodes[old_name])(
                     [type(ep)(relabel[ep.node], ep.position, **ep.attr) for ep in k.nodes[old_name]],

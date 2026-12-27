@@ -1,42 +1,34 @@
-from knotpy.classes.planardiagram import PlanarDiagram, Diagram, OrientedPlanarDiagram
+"""Isolate bonds of bonded knots."""
+
+from __future__ import annotations
+
+__all__ = ["isolate_bonds"]
+__version__ = "1.0"
+__author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
+
+from typing import Any
+
+from knotpy.classes.planardiagram import Diagram
 from knotpy.reidemeister.reidemeister_4 import find_reidemeister_4_slide, reidemeister_4_slide
-from knotpy.algorithms.topology import edges
 
-def _fix_edge_colors(k:Diagram):
-    for edge in edges(k):
-        colors = {edge[-1].attr.get("color", None), edge[0].attr.get("color", None)}
-        if len(colors) == 0:
-            for ep in edge:
-                if "color" in ep.attr:
-                    del ep.attr["color"]
-        elif len(colors) == 1:
-            color = next(iter(colors))
-            for ep in edge:
-                if color is None:
-                    if "color" in ep.attr:
-                        del ep.attr["color"]
-                else:
-                    ep.attr["color"] = color
-        else:
-            raise ValueError("The diagram edge starts with more than one color")
 
-def isolate_bonds(k:Diagram, bond_color, inplace=False):
+def isolate_bonds(k: Diagram, bond_color: Any, inplace: bool = False) -> Diagram:
+    """Make R4 moves until no strand can be moved away from the ends of the bonds.
 
+    Args:
+        k: Diagram, where the bonds are the arcs with the attribute ``color=bond_color``.
+        bond_color: Color of the bonds.
+        inplace: If True, change ``k``, otherwise return a copy.
+    """
     if not inplace:
         k = k.copy()
 
-    isolated = False
-    while not isolated:
-        isolated = True
+    def find_move() -> tuple | None:
         for v, positions in find_reidemeister_4_slide(k):
-            if any(k.endpoint_from_pair((v, p)).attr.get("color", None) == bond_color for p in positions):
-                isolated = False
-                reidemeister_4_slide(k, (v, positions), inplace=True)
+            if any(k.endpoint_from_pair((v, position)).attr.get("color") == bond_color for position in positions):
+                return v, positions
+        return None
 
-                # fix coloring
-                _fix_edge_colors(k)
-
-                break
-
+    while move := find_move():
+        reidemeister_4_slide(k, move, inplace=True)
     return k
-

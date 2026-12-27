@@ -3,6 +3,7 @@
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -164,9 +165,12 @@ def test_orientations_do_not_depend_on_the_run():
         "print([repr(k) for n in ('3_1', 'L2a_1', 'L6a_4', 't3_1') for k in kp.orientations(kp.PlanarDiagram(n))])\n"
         "print(kp.orient(kp.knot('8_17')), kp.knot('+8_17'), list(kp.knot('8_17').faces))\n"
     )
+    # the new processes must find the same knotpy, also if it is not installed (e.g. when the test is run from an IDE)
+    root = str(Path(kp.__file__).resolve().parents[1])
+    env = {**os.environ, "PYTHONPATH": root, "PYTHONIOENCODING": "utf-8"}
     outputs = {
         subprocess.run(
-            [sys.executable, "-c", code], env={**os.environ, "PYTHONHASHSEED": seed}, capture_output=True, check=True
+            [sys.executable, "-c", code], env={**env, "PYTHONHASHSEED": seed}, capture_output=True, check=True
         ).stdout
         for seed in ("1", "2", "3")
     }

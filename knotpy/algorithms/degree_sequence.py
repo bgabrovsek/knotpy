@@ -9,7 +9,6 @@ __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 from collections.abc import Hashable
 
 from knotpy.classes.planardiagram import Diagram
-from knotpy.utils.set_utils import LeveledSet
 
 
 def degree_sequence(k: Diagram) -> tuple[int, ...]:
@@ -31,8 +30,10 @@ def neighbour_sequence(k: Diagram, node: Hashable) -> tuple[int, ...]:
     if node not in k.nodes:
         raise KeyError(f"Node {node!r} not found in the diagram.")
 
-    levels = LeveledSet([node])
-    while not levels.is_level_empty(-1):
-        levels.new_level()
-        levels.extend(ep.node for v in levels.iter_level(-2) for ep in k.nodes[v])
-    return levels.level_sizes()[:-1]
+    sizes = []
+    visited = level = {node}
+    while level:
+        sizes.append(len(level))
+        level = {ep.node for v in level for ep in k.nodes[v]} - visited
+        visited = visited | level
+    return tuple(sizes)
