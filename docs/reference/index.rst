@@ -6,7 +6,6 @@ Reference
 Modules
 -------
 
-.. automodule:: knotpy
 .. currentmodule:: knotpy
 
 .. autosummary::
@@ -15,11 +14,10 @@ Modules
    :template: custom-module-template.rst
 
    algorithms
-   catalog
    classes
    drawing
    invariants
-   manipulation
    notation
    reidemeister
+   tables
    utils

@@ -1,9 +1,18 @@
-"""
-PlanarDiagram is data Python package for knot theory.
-See ... for complete documentation.
+"""KnotPy, a Python package for knots, links, knotoids, spatial graphs, and planar graphs.
+
+The functions of all subpackages can be used directly from ``knotpy``.
+
+Example:
+    >>> import knotpy as kp
+    >>> kp.jones(kp.knot("3_1"))
+    -t**4 + t**3 + t
+
+Documentation: https://bgabrovsek.github.io/knotpy/
 """
 
-__version__ = "0.0"
+__version__ = "1.0.0"
+
+from importlib import import_module
 
 from knotpy import utils
 from knotpy.utils import *
@@ -26,15 +35,11 @@ from knotpy.invariants import *
 from knotpy import drawing
 from knotpy.drawing import *
 
-#from .algorithms import sanity
-from knotpy.algorithms.sanity import *
-
-from knotpy import reidemeister
-from .reidemeister import *
-
-from ._settings import settings
-
-
-from knotpy.algorithms.sanity import sanity_check
+from knotpy.reidemeister import *
 
 from knotpy._settings import settings
+
+# the import with * above replaces the package by its module with the same name
+reidemeister = import_module("knotpy.reidemeister")
+
+del import_module

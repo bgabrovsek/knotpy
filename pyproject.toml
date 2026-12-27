@@ -1,14 +1,15 @@
 [build-system]
-requires = ["setuptools"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "knotpy"
-version = "0.0.1"
-description = "KnotPy: a Python library for knot theory (knots, links, knotoids, spatial graphs)."
+dynamic = ["version"]
+description = "KnotPy: a Python library for knot theory (knots, links, knotoids, spatial graphs)"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { file = "LICENSE" }
+license = "BSD-3-Clause"
+license-files = ["LICENCE.txt"]
 authors = [
   { name = "Boštjan Gabrovšek" }
 ]
@@ -16,40 +17,46 @@ classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.10",
-  "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
   "Topic :: Scientific/Engineering :: Mathematics"
 ]
 dependencies = [
   "sympy>=1.12",
+  "tqdm>=4.66",
+  "matplotlib>=3.8.3",
+  "numpy>=1.26",
 ]
 
 [project.optional-dependencies]
-viz = [
-  "matplotlib>=3.8.3",
+tangles = [
+  "scipy>=1.11",
 ]
 docs = [
   "sphinx>=7.3",
-  "sphinx-gallery>=0.15",
+  "myst-nb>=1.1",
   "pydata-sphinx-theme>=0.15",
 ]
 dev = [
   "pytest>=8.0",
+  "scipy>=1.11",
   "ruff>=0.5",
   "black>=24.3",
   "mypy>=1.10"
 ]
 
-[tool.setuptools]
-include-package-data = true
+[tool.setuptools.dynamic]
+version = { attr = "knotpy.__version__" }
+
+[tool.setuptools.package-data]
+"*" = ["*.csv.gz"]
 
 [tool.setuptools.packages.find]
 include = ["knotpy*"]
 
 [tool.ruff]
-line-length = 100
+line-length = 120
 target-version = "py310"
 
 [tool.black]
-line-length = 100
+line-length = 120
 target-version = ["py310"]

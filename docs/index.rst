@@ -1,9 +1,8 @@
 KnotPy
 ======
 
-KnotPy is a Python package designed for creating, manipulating,
-visualizing and studying knots, links, virtual links, knotoids, planar
-graphs and spatial graphs.
+KnotPy is a Python package for creating, manipulating, visualizing, and studying knots, links, knotoids, planar graphs,
+and spatial graphs.
 
 -  **Website (including documentation):** https://bgabrovsek.github.io/knotpy/
 -  **Author:** Boštjan Gabrovšek bostjan.gabrovsek@pef.uni-lj.si
@@ -14,11 +13,10 @@ License
 
 .. include:: ../LICENCE.txt
 
-Project Funding
+Project funding
 ---------------
 
-This project is funded by the Slovenian Research and Innovatiom Agency
-grant J1-4031.
+This project is funded by the Slovenian Research and Innovation Agency grant J1-4031.
 
 .. toctree::
    :maxdepth: 1
@@ -26,6 +24,6 @@ grant J1-4031.
 
    install
    tutorial/index
-   notation/index
+   notation
    reference/index
    examples/index

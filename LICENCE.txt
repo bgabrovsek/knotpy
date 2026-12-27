@@ -2,7 +2,7 @@ KnotPy is distributed with the 3-clause BSD license.
 
 ::
 
-   Copyright (C) 2023-2024, KnotPy Developers
+   Copyright (C) 2023-2026, KnotPy Developers
    Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>
    All rights reserved.
 

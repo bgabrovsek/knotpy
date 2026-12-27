@@ -4,10 +4,13 @@
 # Core runtime dependencies (including plotting)
 sympy>=1.12
 matplotlib>=3.8.3
+numpy>=1.26
+tqdm>=4.66
+scipy>=1.11  # only for smooth drawings of tangles
 
 # Documentation
 sphinx>=7.3
-sphinx-gallery>=0.15
+myst-nb>=1.1
 pydata-sphinx-theme>=0.15
 
 # Development tools

@@ -1,33 +1,35 @@
 # Install
 
-The `knotpy` package requires Python 3.12 or newer installed on your system.
+KnotPy requires Python 3.10 or newer and [pip](https://pip.pypa.io/en/stable/).
 
-Before proceeding, ensure you have the most recent version of pip (the Python package manager) installed. If not, please consult the [Pip documentation](https://pip.pypa.io/en/stable/) for instructions on installing pip before proceeding further.
+## Install the latest version
 
-## Install the released version
-
-To install the current release of `knotpy` with pip, execute the following command:
+With [Git](https://git-scm.com/) installed on your system, run:
 
 ```bash
-pip install knotpy
+pip install git+https://github.com/bgabrovsek/knotpy.git
 ```
 
-## Install the development version
+This also installs the packages that KnotPy needs: `sympy`, `matplotlib`, `numpy`, and `tqdm`. The package `scipy` is needed only for smooth drawings of tangles (`draw_smooth`).
 
-First, make sure that [Git](https://git-scm.com/) is installed on your system. Then run:
+## Install the development version
 
 ```bash
 git clone https://github.com/bgabrovsek/knotpy.git
 cd knotpy
-pip install -e .[dev]
+pip install -e ".[dev]"
 ```
 
-Then, if you want to update the `knotpy` package, pull the latest changes from the git repository by run the following command in the project directory.
+To update KnotPy, run the following command in the project directory:
 
-```
+```bash
 git pull
 ```
 
 ## Testing
 
-`knotpy` package uses the Python `pytest` testing package. To learn more, read the pytest documentation at their [homepage](https://pytest.org).
+The tests use [pytest](https://pytest.org). To run them, use the following command in the project directory:
+
+```bash
+pytest
+```

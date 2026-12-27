@@ -10,7 +10,7 @@ authors:
 date-released: 2025-08-08
 doi: "xxxxx"  # Replace with actual DOI after Zenodo release
 url: "https://github.com/bgabrovsek/KnotPy"
-license: "MIT"
+license: "BSD-3-Clause"
 abstract: >
   KnotPy is a Python 3.10+ library for the manipulation, analysis, and
   visualization of knots, links, knotoids, and spatial graphs. It supports

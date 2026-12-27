@@ -19,7 +19,6 @@ author = 'Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>'
 
 extensions = [
     "myst_nb",
-    #"myst_parser",
     "sphinx.ext.autodoc",
     "sphinx.ext.autosummary",
     "sphinx.ext.napoleon",
@@ -30,14 +29,11 @@ extensions = [
 source_suffix = {
     ".rst": "restructuredtext",
     ".ipynb": "myst-nb",
-    #".md": "markdown",
 }
 
-nb_execution_mode = "cache"
-nb_execution_timeout = 120
-nb_execution_mode = "off"
+nb_execution_mode = "off"  # the saved outputs of the notebooks are shown
 
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', '**/.ipynb_checkpoints']
+exclude_patterns = ['_build', 'README.md', 'Thumbs.db', '.DS_Store', '**/.ipynb_checkpoints']
 
 # -- Docstring style & autosummary -------------------------------------------------
 autosummary_generate = True
@@ -59,8 +55,6 @@ autodoc_member_order = "bysource"  # optional: keep source order
 
 templates_path = ['_templates']
 
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
-
 # If true, the current module name will be prepended to all description
 # unit titles (such as .. function::).
 add_module_names = False
@@ -81,15 +75,12 @@ html_theme_options = {
 }
 
 html_sidebars = {
-    "**": ["sidebar-nav-bs"],
     "index": [],
     "install": [],
+    "notation": [],
     "tutorial/**": [],
-}
-
-html_sidebars.update({
     "examples/**": [],
-})
+}
 
 
 html_logo = "_static/logo.png"
@@ -98,5 +89,3 @@ html_logo = "_static/logo.png"
 html_copy_source = False
 
 html_static_path = ["_static"]
-
-# TODO: Configure latex output

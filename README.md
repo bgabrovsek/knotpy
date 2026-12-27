@@ -1,6 +1,6 @@
 # KnotPy
 
-KnotPy is a Python package designed for creating, manipulating, visualizing and studying knots, links, virtual links, knotoids, planar graphs and spatial graphs.
+KnotPy is a Python package for creating, manipulating, visualizing, and studying knots, links, knotoids, planar graphs, and spatial graphs.
 
 - **Website (including documentation):** https://bgabrovsek.github.io/knotpy/
 - **Author:** Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>
@@ -8,7 +8,7 @@ KnotPy is a Python package designed for creating, manipulating, visualizing and 
 
 ## Install
 
-To install the latest version of knotpy, first clone the repository and install using pip:
+KnotPy requires Python 3.10 or newer. To install the latest version, clone the repository and install it with pip:
 
 ```bash
 git clone https://github.com/bgabrovsek/knotpy.git
@@ -16,17 +16,25 @@ cd knotpy
 pip install .
 ```
 
-For more information, please see [INSTALL.md](INSTALL.md).
+For more information, see [INSTALL.md](INSTALL.md).
+
+## Example
+
+```python
+import knotpy as kp
+
+k = kp.knot("4_1")
+kp.jones(k)       # t**2 - t + 1 - 1/t + t**(-2)
+kp.draw(k, show=True)
+
+k = kp.from_pd_notation("X[1,5,2,4],X[3,1,4,6],X[5,3,6,2]")
+kp.identify(k)    # '3_1'
+```
 
 ## License
 
-Released under the 3-Clause BSD license (see `LICENSE.txt`)
+Released under the 3-Clause BSD license (see [LICENCE.txt](LICENCE.txt)).
 
-   Copyright (C) 2024 KnotPy Developer
-   Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>
+### Project funding
 
-
-
-### Project Funding
-
-This project is funded by the Slovenian Research and Innovatiom Agency grant J1-4031.
+This project is funded by the Slovenian Research and Innovation Agency grant J1-4031.

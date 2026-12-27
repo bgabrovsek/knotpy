@@ -1,6 +1,7 @@
 {{ name | escape | underline }}
 
 .. automodule:: {{ fullname }}
+   {% if functions or classes or exceptions %}:no-members:{% else %}:members:{% endif %}
 
    {% block attributes %}
    {% if attributes %}
@@ -62,7 +63,7 @@
    :toctree:
    :template: custom-module-template.rst
    :recursive:
-{% for item in modules %}
+{% for item in modules if item.split('.')[-1] not in ('test', 'tests') %}
    {{ item }}
 {%- endfor %}
 {% endif %}

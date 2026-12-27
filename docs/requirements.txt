@@ -1,14 +1,9 @@
-#python >=3.9
-sphinx
-myst-nb
-#myst-parser
-pydata-sphinx-theme
+sphinx>=7.3
+myst-nb>=1.1
+pydata-sphinx-theme>=0.15
 
-sympy >=1.8
-pytest >=6.2
-matplotlib >=3.4
-numpy >=1.20
-scipy >=1.6
-tqdm >=4.66.3
-scikit-learn >=0.24
-
+sympy>=1.12
+matplotlib>=3.8.3
+numpy>=1.26
+tqdm>=4.66
+scipy>=1.11
