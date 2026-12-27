@@ -10,6 +10,7 @@ __all__ = ["draw", "draw_from_layout"]
 __version__ = "1.0"
 __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
+import cmath
 import math
 from collections.abc import Hashable, Iterable
 
@@ -23,13 +24,17 @@ from knotpy.classes.planardiagram import Diagram
 from knotpy.drawing._support import _add_support_arcs, _visible
 from knotpy.drawing.alignment import align_layouts
 from knotpy.drawing.layout_circle_packing import layout_circle_packing
-from knotpy.utils.geometry import CircularArc, Segment, middle
+from knotpy.utils.geometry import CircularArc, Segment, bounding_box, middle
 
 # colors of endpoints with integer colors
 _std_colors = [
     "tab:blue", "tab:orange", "tab:green", "tab:red", "tab:purple",
     "tab:brown", "tab:pink", "tab:gray", "tab:olive", "tab:cyan",
 ]
+
+# minimal free space around an arrow and minimal distance between arrows, relative to the size of the diagram
+_ARROW_SPACE = 0.05
+_ARROW_DISTANCE = 0.2
 
 
 def _current_axes(ax=None):
@@ -209,8 +214,9 @@ def draw_vertices(
     vertex_stroke_color=DEFAULTS._DEFAULT_VERTEX_STROKE_COLOR,
     vertex_stroke_width=DEFAULTS._DEFAULT_VERTEX_STROKE_WIDTH,
     vertex_stroke_alpha=DEFAULTS._DEFAULT_VERTEX_STROKE_ALPHA,
+    arc_width=DEFAULTS._DEFAULT_ARC_WIDTH,
 ) -> None:
-    """Draw the vertices as disks.
+    """Draw the vertices as disks of diameter ``vertex_size * arc_width``.
 
     Args:
         k: Diagram.
@@ -219,7 +225,7 @@ def draw_vertices(
         ax: Matplotlib axes, if None, use the current axes.
     """
     from matplotlib.colors import to_rgba
-    from matplotlib.patches import Circle
+    from matplotlib.lines import Line2D
 
     ax = _current_axes(ax)
     if vertex_stroke_alpha is None:
@@ -232,35 +238,96 @@ def draw_vertices(
         xy = layout.get(v)
         if xy is None:
             continue
-        ax.add_patch(Circle(
-            xy=(xy.real, xy.imag),
-            radius=vertex_size / 2,
-            facecolor=to_rgba(vertex_color, vertex_alpha),
-            edgecolor=to_rgba(vertex_stroke_color, vertex_stroke_alpha),
-            linewidth=vertex_stroke_width,
+        ax.add_line(Line2D(
+            [xy.real], [xy.imag],
+            linestyle="none",
+            marker="o",
+            markersize=vertex_size * arc_width,  # in points, as the width of the arcs
+            markerfacecolor=to_rgba(vertex_color, vertex_alpha),
+            markeredgecolor=to_rgba(vertex_stroke_color, vertex_stroke_alpha),
+            markeredgewidth=vertex_stroke_width,
+            clip_on=False,
             zorder=DEFAULTS._Z_VERTEX,
         ))
 
 
-def _arrow_head_and_tail(k: Diagram, layout: dict, ep: Endpoint, length: float) -> tuple[complex, complex] | None:
-    """Return the head and the tail of the arrow on the arc of an ingoing endpoint, or None if the arc is not drawn."""
-    arc = k.arcs[ep]
-    element = layout.get(arc)
-    if element is None:  # the arc of a leaf is drawn by the endpoint at the leaf
-        element = next((layout.get(e) for e in arc if k.degree(e.node) == 1), None)
-    if element is None or layout.get(ep) is None:
+def _arrow_element(k: Diagram, layout: dict, ep: Endpoint) -> CircularArc | Segment | None:
+    """Return the element of the layout with the arrow of an ingoing endpoint, or None if the arc is not drawn."""
+    if layout.get(ep) is None:
         return None
+    arc = k.arcs[ep]
+    if layout.get(arc) is not None:
+        return layout[arc]
+    # the arc of a leaf is drawn by the endpoint at the leaf
+    return next((layout[e] for e in arc if k.degree(e.node) == 1 and layout.get(e) is not None), None)
 
-    # is the start of the element closer to the endpoint?
+
+def _arrow_direction(layout: dict, ep: Endpoint, element: CircularArc | Segment) -> complex:
+    """Return the unit tangent vector at the middle of the element, directed towards the endpoint."""
     end = layout[ep.node] if element is layout[ep] else layout[ep].B
-    is_reversed = abs(element.A - end) < abs(element.B - end)
 
     if isinstance(element, CircularArc):
-        angle = length / element.radius
-        return element.A, element(element.theta1 + (angle if is_reversed else -angle))
+        direction = 1j * cmath.exp(1j * (element.theta1 + 0.5 * element.angle()))  # counterclockwise
+        start_point, end_point = element(element.theta1), element(element.theta2)
+    else:
+        direction = (element.B - element.A) / element.length()
+        start_point, end_point = element.A, element.B
 
-    direction = (element.B - element.A) / element.length() * (-1 if is_reversed else 1)
-    return middle(element) + 0.5 * length * direction, middle(element) - 0.5 * length * direction
+    return -direction if abs(start_point - end) < abs(end_point - end) else direction
+
+
+def _distance(point: complex, element: CircularArc | Segment | complex) -> float:
+    """Return the distance from the point to an element of the layout."""
+    if isinstance(element, complex):
+        return abs(point - element)
+    if isinstance(element, CircularArc):
+        angle = cmath.phase(point - element.center)
+        if (angle - element.theta1) % (2 * math.pi) <= element.angle():
+            return abs(abs(point - element.center) - element.radius)
+    else:
+        direction = element.B - element.A
+        if 0 < ((point - element.A) * direction.conjugate()).real < abs(direction) ** 2:
+            return abs(((point - element.A) * direction.conjugate()).imag) / abs(direction)
+    return min(abs(point - element.A), abs(point - element.B))
+
+
+def _uncrowded_endpoints(k: Diagram, layout: dict, ax, arrow_size: float) -> list[Endpoint]:
+    """Return the ingoing endpoints whose arcs get an arrow.
+
+    Each edge or closed component gets an arrow where it has the most free space around. Other arcs get an arrow only if
+    it is not close to nodes, other arcs, and other arrows. The size of the arrow is in points.
+    """
+    arc_names = {arc: _original_arc(k, arc) for arc in k.arcs if all(map(_visible, arc))}
+    obstacles = [(None, layout[node]) for node in k.nodes if _visible(k.nodes[node]) and layout.get(node) is not None]
+    for arc, name in arc_names.items():
+        obstacles += [(name, layout[key]) for key in (arc, *arc) if layout.get(key) is not None]
+
+    # free space around the middles of the arcs
+    middles, space = {}, {}
+    for arc, name in arc_names.items():
+        ep = next((ep for ep in arc if isinstance(ep, IngoingEndpoint)), None)
+        element = None if ep is None else _arrow_element(k, layout, ep)
+        if element is not None:
+            middles[ep] = middle(element)
+            space[ep] = min((_distance(middles[ep], g) for other, g in obstacles if other != name), default=math.inf)
+    if not middles:
+        return []
+
+    bottom_left, top_right = bounding_box([g for _, g in obstacles])
+    box = top_right - bottom_left
+    size = abs(box)
+    # approximate size of the arrow in the units of the layout
+    arrow_size *= ax.figure.dpi / 72 * max(box.real / ax.bbox.width, box.imag / ax.bbox.height)
+    min_space = max(arrow_size, _ARROW_SPACE * size)
+    min_distance = max(3 * arrow_size, _ARROW_DISTANCE * size)
+
+    by_space = sorted(middles, key=lambda ep: -round(space[ep], 6))
+    edge_of = {ep: i for i, edge in enumerate(_visible_edges(k)) for ep in edge}
+    result = list({edge_of[ep]: ep for ep in reversed(by_space)}.values())
+    for ep in by_space:
+        if space[ep] >= min_space and all(abs(middles[ep] - middles[other]) >= min_distance for other in result):
+            result.append(ep)
+    return result
 
 
 def draw_arrows(
@@ -282,13 +349,17 @@ def draw_arrows(
     arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
     cmap=DEFAULTS._DEFAULT_CMAP,
 ) -> None:
-    """Draw an arrow on each arc of an oriented diagram.
+    """Draw arrows on the arcs of an oriented diagram.
+
+    Each edge or closed component has at least one arrow, arcs where arrows would be crowded have none.
 
     Args:
         k: Diagram, in an unoriented diagram there are no arrows.
         layout: Layout of the diagram.
-        endpoints_to_draw: Endpoints, if None, consider all endpoints. The arrows are on the arcs of the ingoing ones.
+        endpoints_to_draw: Endpoints, an arrow is drawn on the arc of each ingoing one. If None, choose arcs where the
+            arrows are not crowded.
         ax: Matplotlib axes, if None, use the current axes.
+        arrow_line_width: Width of the arcs, the unit for ``arrow_length`` and ``arrow_width``.
         arrow_style: "open" (V-shaped) or "closed" (filled triangle).
         arrow_position: Currently only "middle" is supported.
 
@@ -296,7 +367,8 @@ def draw_arrows(
         ValueError: If the arrow style is not supported.
     """
     from matplotlib.lines import Line2D
-    from matplotlib.patches import Polygon
+    from matplotlib.markers import MarkerStyle
+    from matplotlib.path import Path
 
     if arrow_style not in ("open", "closed"):
         raise ValueError(f"Unsupported arrow style: {arrow_style}")
@@ -306,35 +378,43 @@ def draw_arrows(
     ax = _current_axes(ax)
     colors = _endpoint_and_arc_colors(k, cmap)
 
-    for ep in k.endpoints if endpoints_to_draw is None else map(k.endpoint_from_pair, endpoints_to_draw):
-        if not isinstance(ep, IngoingEndpoint):
-            continue
-        arrow = _arrow_head_and_tail(k, layout, ep, arrow_length)
-        if arrow is None:
+    if endpoints_to_draw is None:
+        endpoints_to_draw = _uncrowded_endpoints(k, layout, ax, max(arrow_length, arrow_width) * arrow_line_width)
+
+    is_closed = arrow_style == "closed"
+    # end, head, and end of an arrow directed to the right, scaled by 2
+    points = [complex(-arrow_length, arrow_width), complex(arrow_length, 0), complex(-arrow_length, -arrow_width)]
+
+    for ep in map(k.endpoint_from_pair, endpoints_to_draw):
+        element = _arrow_element(k, layout, ep) if isinstance(ep, IngoingEndpoint) else None
+        if element is None:
             continue
 
-        head, tail = arrow
-        side = 1j * (tail - head) / abs(tail - head) * (arrow_width * 0.5)
-        points = [(z.real, z.imag) for z in (tail + side, head, tail - side)]
+        direction = _arrow_direction(layout, ep, element)
+        rotated = [z * direction for z in points]
+        path = Path([(z.real, z.imag) for z in rotated + rotated[:1] * is_closed], closed=is_closed)
+        # the largest coordinate of a marker is scaled to 0.5
+        marker_size = max(max(abs(z.real), abs(z.imag)) for z in rotated) * arrow_line_width
+        marker = MarkerStyle(path, fillstyle="full" if is_closed else "none", capstyle=arrow_cap_style,
+                             joinstyle="round")
+        position = middle(element)
         color = arrow_color
         if color is None:
             color = _element_color(*_sorted_arc(k.arcs[ep]), default=colors.get(ep, arc_color))
 
-        if arrow_style == "closed":
-            # TODO: add stroke
-            ax.add_patch(Polygon(points, closed=True, edgecolor="none", facecolor=color, alpha=arrow_alpha, linewidth=0,
-                                 zorder=DEFAULTS._Z_ARROW))
-            continue
+        def add_arrow(color, line_width, alpha, zorder):
+            ax.add_line(Line2D([position.real], [position.imag], linestyle="none", marker=marker, color=color,
+                               markersize=marker_size, markeredgewidth=line_width, alpha=alpha,
+                               clip_on=False, zorder=zorder))
 
-        lines = [tuple(zip(*points[:2])), tuple(zip(*points[1:]))]
+        if is_closed:
+            # TODO: add stroke
+            add_arrow(color, 0, arrow_alpha, DEFAULTS._Z_ARROW)
+            continue
         if arc_stroke_width:
-            for x, y in lines:
-                ax.add_line(Line2D(x, y, color=arc_stroke_color, linewidth=arrow_line_width + 2 * arc_stroke_width,
-                                   zorder=DEFAULTS._Z_ENDPOINT_STROKE_UNDER, solid_capstyle=arrow_cap_style,
-                                   alpha=arc_stroke_alpha))
-        for x, y in lines:
-            ax.add_line(Line2D(x, y, color=color, linewidth=arrow_line_width, zorder=DEFAULTS._Z_ARROW,
-                               solid_capstyle=arrow_cap_style, alpha=arrow_alpha))
+            add_arrow(arc_stroke_color, arrow_line_width + 2 * arc_stroke_width, arc_stroke_alpha,
+                      DEFAULTS._Z_ENDPOINT_STROKE_UNDER)
+        add_arrow(color, arrow_line_width, arrow_alpha, DEFAULTS._Z_ARROW)
 
 
 def _add_label(
@@ -535,8 +615,9 @@ def draw_from_layout(
     arcs = select("arc_")
     draw_arcs(k, layout, ax=ax, cmap=cmap, **arcs)
     draw_endpoints(k, layout, ax=ax, gap=gap, cmap=cmap, **arcs)
-    draw_arrows(k, layout, ax=ax, cmap=cmap, arc_color=arc_color, **select("arc_stroke_", "arrow_"))
-    draw_vertices(k, layout, ax=ax, **select("vertex_"))
+    draw_arrows(k, layout, ax=ax, cmap=cmap, arc_color=arc_color, arrow_line_width=arc_width,
+                **select("arc_stroke_", "arrow_"))
+    draw_vertices(k, layout, ax=ax, arc_width=arc_width, **select("vertex_"))
 
     labels = select("label_", exclude=("label_nodes", "label_endpoints", "label_arcs"))
     if label_nodes:
@@ -624,8 +705,10 @@ def draw(
         arc_stroke_width: Width of the border around the arcs, with ``arc_stroke_color`` and ``arc_stroke_alpha``.
         gap: Length of the gap at under-passings.
         cmap: Name of a Matplotlib colormap (or a colormap), the color changes along each edge or component.
-        vertex_color, vertex_size, vertex_alpha: Style of the vertices, and ``vertex_stroke_...`` of their border.
+        vertex_size: Diameter of the vertices relative to the width of the arcs, e.g. 2.5 for 2.5 times the arc width.
+        vertex_color, vertex_alpha: Style of the vertices, and ``vertex_stroke_...`` of their border.
         arrow_style: Style of the arrows in oriented diagrams, "open" or "closed".
+        arrow_length, arrow_width: Size of the arrows relative to the width of the arcs.
         arrow_color: Color of the arrows, by default the color of the arc.
         label_nodes, label_endpoints, label_arcs: If True, write the names of nodes, endpoints, or arcs.
         title: String, or True for the name of the diagram (the notation, if it has no name), or False for no title.

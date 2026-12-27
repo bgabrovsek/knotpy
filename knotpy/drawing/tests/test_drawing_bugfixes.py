@@ -12,9 +12,10 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
-from matplotlib.patches import Arc, Circle, Polygon
+from matplotlib.patches import Arc
 
 import knotpy as kp
+from knotpy.classes.endpoint import IngoingEndpoint
 from knotpy.drawing._support import _add_support_arcs, _visible
 from knotpy.drawing.alignment import canonically_rotate_circles
 from knotpy.drawing.draw_tangle import TangleProduct, TangleSum, crossings, draw as draw_tangle, draw_smooth, integral
@@ -46,6 +47,10 @@ def _arrows(ax):
     return [line for line in ax.lines if line.get_zorder() == 5]
 
 
+def _vertices(ax):
+    return [line for line in ax.lines if line.get_marker() == "o"]
+
+
 def _texts(ax):
     return sorted(text.get_text() for text in ax.texts)
 
@@ -56,11 +61,11 @@ def _texts(ax):
 @pytest.mark.parametrize("notation, number_of_arrows", [
     ("a=V(b0 b2 b1) b=V(a0 a2 a1)", 3),  # straight arcs
     ("a=V(b0) b=V(a0)", 1),
-    ("a=V(b0) b=X(a0 c0 c3 d0) c=X(b1 d2 d1 b2) d=X(b3 c2 c1 e0) e=V(d3)", 7),  # arcs of leaves
+    ("a=V(b0) b=X(a0 c0 c3 d0) c=X(b1 d2 d1 b2) d=X(b3 c2 c1 e0) e=V(d3)", 5),  # no room at the leaves
 ])
 def test_oriented_graphs(notation, number_of_arrows):
     ax = _draw(kp.orient(kp.from_knotpy_notation(notation)))
-    assert len(_arrows(ax)) == 2 * number_of_arrows  # an arrow has two lines
+    assert len(_arrows(ax)) == number_of_arrows
 
 
 def test_oriented_diagrams_with_support_arcs():
@@ -78,7 +83,7 @@ def test_oriented_diagrams_with_support_arcs():
 ])
 def test_trees_and_bridges(notation):
     ax = _draw(notation)
-    assert sum(isinstance(patch, Circle) for patch in ax.patches) == len(kp.from_knotpy_notation(notation))
+    assert len(_vertices(ax)) == len(kp.from_knotpy_notation(notation))
     _draw(kp.orient(kp.from_knotpy_notation(notation)))
 
 
@@ -116,7 +121,7 @@ def test_leaf_on_vertex_is_not_drawn_over_an_arc():
 ])
 def test_stroke(notation):
     ax = _draw(notation, arc_stroke_width=2, arc_stroke_color="red", arc_color="blue", gap=0)
-    strands = [a for a in [*ax.lines, *ax.patches] if isinstance(a, (Line2D, Arc))]
+    strands = [a for a in [*ax.lines, *ax.patches] if isinstance(a, (Line2D, Arc)) and a not in _vertices(ax)]
     wide = [a for a in strands if a.get_linewidth() == 8]
     assert len(strands) == 2 * len(wide)
     for a in wide:
@@ -167,10 +172,10 @@ def test_colormap_is_continuous_at_support_nodes():
 
 def test_closed_arrows():
     ax = _draw(kp.orient(kp.knot("3_1")), arrow_style="closed", arc_color="red")
-    arrows = [patch for patch in ax.patches if isinstance(patch, Polygon)]
+    arrows = _arrows(ax)
     assert len(arrows) == 6
-    assert all(patch.get_zorder() == 5 for patch in arrows)  # above the arcs
-    assert all(matplotlib.colors.same_color(patch.get_facecolor(), "red") for patch in arrows)
+    assert all(line.get_fillstyle() == "full" for line in arrows)
+    assert all(matplotlib.colors.same_color(line.get_markerfacecolor(), "red") for line in arrows)
 
 
 def test_arrows_have_the_color_of_the_arc():
@@ -181,8 +186,70 @@ def test_arrows_have_the_color_of_the_arc():
     assert all(line.get_color() == "black" for line in _arrows(_draw(k, arrow_color="black")))
 
 
+@pytest.mark.parametrize("notation", ["a=V()", "a=V(b0) b=V(a0)", KNOTOID])
+def test_vertex_size_is_relative_to_the_arc_width(notation):
+    for kwargs, size in [({}, 10), ({"arc_width": 2}, 5), ({"arc_width": 3, "vertex_size": 4}, 12)]:
+        vertices = _vertices(_draw(notation, **kwargs))
+        assert vertices and all(vertex.get_markersize() == size for vertex in vertices)
+
+
+def _position(line):
+    return complex(line.get_xdata()[0], line.get_ydata()[0])
+
+
+def _arrow_points(line):
+    """Return the ends and the head of the arrow in points, relative to the position of the arrow."""
+    vertices = line.get_marker().vertices
+    points = vertices * line.get_markersize() * 0.5 / abs(vertices).max()  # the scale used by Matplotlib
+    return [complex(x, y) for x, y in points[:3]]
+
+
+@pytest.mark.parametrize("notation", ["a=V(b0) b=V(a0)", "a=V(b0 b2 b1) b=V(a0 a2 a1)", KNOTOID])
+@pytest.mark.parametrize("style", ["open", "closed"])
+def test_arrow_size_is_relative_to_the_arc_width(notation, style):
+    k = kp.orient(kp.from_knotpy_notation(notation))
+    for arc_width in (2, 4):
+        arrows = _arrows(_draw(k, arc_width=arc_width, arrow_length=3, arrow_width=5, arrow_style=style))
+        assert arrows
+        for line in arrows:
+            end1, head, end2 = _arrow_points(line)
+            assert abs(end1 - end2) == pytest.approx(5 * arc_width)
+            assert abs(head - (end1 + end2) / 2) == pytest.approx(3 * arc_width)
+            assert line.get_markeredgewidth() == (arc_width if style == "open" else 0)
+
+
+def test_arrows_are_directed_from_outgoing_to_ingoing_endpoints():
+    k = kp.orient(kp.from_knotpy_notation("a=V(b0) b=V(a0)"))
+    ax = _draw(k, label_nodes=True)
+    nodes = {text.get_text(): complex(*text.get_position()) for text in ax.texts}
+    tail, head = sorted("ab", key=lambda node: isinstance(k.endpoint_from_pair((node, 0)), IngoingEndpoint))
+    end1, tip, end2 = _arrow_points(_arrows(ax)[0])
+    direction = (tip - (end1 + end2) / 2) / (nodes[head] - nodes[tail])
+    assert direction.real > 0 and direction.imag == pytest.approx(0)
+
+
+@pytest.mark.parametrize("k", [kp.knot("8_19"), kp.knot("10_132"), kp.from_knotpy_notation(KNOTOID)])
+def test_arrows_are_not_crowded(k):
+    ax = _draw(kp.orient(k))
+    middles = [_position(line) for line in _arrows(ax)]
+    assert 4 <= len(middles) < len(k.arcs)
+    assert all(abs(z - w) > 0.4 for i, z in enumerate(middles) for w in middles[:i])
+    nodes = [_position(line) for line in _vertices(ax)]
+    assert all(abs(z - node) > 0.14 for z in middles for node in nodes)
+
+
+@pytest.mark.parametrize("k", [kp.link("L6a4"), kp.theta("t5_3"), kp.handcuff("h0_1"), kp.unknot(3)])
+def test_each_edge_has_an_arrow(k):
+    k = kp.orient(k)
+    for i, edge in enumerate(kp.edges(k)):
+        for ep in edge:
+            k.endpoints[ep].attr["color"] = i
+    colors = {line.get_color() for line in _arrows(_draw(k))}
+    assert len(colors) == len(kp.edges(k))
+
+
 def test_unknot_has_no_vertex():
-    assert not any(isinstance(patch, Circle) for patch in _draw(kp.knot("0_1")).patches)
+    assert not _vertices(_draw(kp.knot("0_1")))
 
 
 def test_support_arcs_are_invisible():

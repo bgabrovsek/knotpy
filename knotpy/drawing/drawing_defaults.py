@@ -13,15 +13,15 @@ _DEFAULT_GAP = 0.1  # arc break at under-passing
 _DEFAULT_CMAP = None
 # Vertex
 _DEFAULT_VERTEX_COLOR = "black"
-_DEFAULT_VERTEX_SIZE = 0.15
+_DEFAULT_VERTEX_SIZE = 2.5  # diameter, relative to the arc width
 _DEFAULT_VERTEX_ALPHA = None
 _DEFAULT_VERTEX_STROKE_COLOR = "black"
 _DEFAULT_VERTEX_STROKE_WIDTH = 0
 _DEFAULT_VERTEX_STROKE_ALPHA = None
 # Arrow
 _DEFAULT_ARROW_COLOR = None  # defaults to the arc color
-_DEFAULT_ARROW_WIDTH = 0.15
-_DEFAULT_ARROW_LENGTH = 0.12
+_DEFAULT_ARROW_WIDTH = 3.5  # relative to the arc width
+_DEFAULT_ARROW_LENGTH = 2.8  # relative to the arc width
 _DEFAULT_ARROW_STYLE = "open"  # or "closed"
 _DEFAULT_ARROW_CAP_STYLE = "round"
 _DEFAULT_ARROW_POSITION = "middle"
