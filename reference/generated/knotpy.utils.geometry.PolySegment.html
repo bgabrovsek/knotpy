@@ -585,6 +585,8 @@
 </ul>
 </details></li>
 <li class="toctree-l2"><a class="reference internal" href="knotpy.drawing.layout_circle_packing.html">layout_circle_packing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="knotpy.drawing.layout_orthogonal.html">layout_orthogonal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="knotpy.drawing.layout_relaxed.html">layout_relaxed</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.drawing.save.html">save</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.drawing.save.export_pdf.html">export_pdf</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.drawing.save.export_pdf_groups.html">export_pdf_groups</a></li>
@@ -881,6 +883,10 @@
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.laurent.tuples_to_laurent.html">tuples_to_laurent</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.utils.min_cost_flow.html">min_cost_flow</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.utils.min_cost_flow.min_cost_flow.html">min_cost_flow</a></li>
+</ul>
+</details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.utils.module.html">module</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.module.Module.html">Module</a></li>
 </ul>
@@ -994,6 +1000,24 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.utils.geometry.PolySegment.sample" title="knotpy.utils.geometry.PolySegment.sample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sample</span></code></a>(n)</p></td>
 <td><p>Return n ≥ 2 points on the polyline, evenly spaced by arc length, both ends included.</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#knotpy.utils.geometry.PolySegment.shorten" title="knotpy.utils.geometry.PolySegment.shorten"><code class="xref py py-obj docutils literal notranslate"><span class="pre">shorten</span></code></a>(length, side)</p></td>
+<td><p>Cut off a piece of given length at the side 'A' or 'B'.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.utils.geometry.PolySegment.subpath" title="knotpy.utils.geometry.PolySegment.subpath"><code class="xref py py-obj docutils literal notranslate"><span class="pre">subpath</span></code></a>(start, end)</p></td>
+<td><p>Return the part between two distances from the start point, where 0 ≤ start &lt; end ≤ length.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Attributes</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#knotpy.utils.geometry.PolySegment.A" title="knotpy.utils.geometry.PolySegment.A"><code class="xref py py-obj docutils literal notranslate"><span class="pre">A</span></code></a></p></td>
+<td><p>Start point.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#knotpy.utils.geometry.PolySegment.B" title="knotpy.utils.geometry.PolySegment.B"><code class="xref py py-obj docutils literal notranslate"><span class="pre">B</span></code></a></p></td>
+<td><p>End point.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -1006,6 +1030,42 @@
 <dd class="field-odd"><p>float</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="knotpy.utils.geometry.PolySegment.A">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">A</span></span><a class="headerlink" href="#knotpy.utils.geometry.PolySegment.A" title="Link to this definition">#</a></dt>
+<dd><p>Start point.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="knotpy.utils.geometry.PolySegment.B">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">B</span></span><a class="headerlink" href="#knotpy.utils.geometry.PolySegment.B" title="Link to this definition">#</a></dt>
+<dd><p>End point.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="knotpy.utils.geometry.PolySegment.subpath">
+<span class="sig-name descname"><span class="pre">subpath</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">start</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.geometry.PolySegment.subpath" title="Link to this definition">#</a></dt>
+<dd><p>Return the part between two distances from the start point, where 0 ≤ start &lt; end ≤ length.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>start</strong> (<em>float</em>)</p></li>
+<li><p><strong>end</strong> (<em>float</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#knotpy.utils.geometry.PolySegment" title="knotpy.utils.geometry.PolySegment"><em>PolySegment</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="knotpy.utils.geometry.PolySegment.shorten">
+<span class="sig-name descname"><span class="pre">shorten</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">side</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.geometry.PolySegment.shorten" title="Link to this definition">#</a></dt>
+<dd><p>Cut off a piece of given length at the side ‘A’ or ‘B’.</p>
+<p>Return the new polyline, or None if the polyline is not longer than <code class="docutils literal notranslate"><span class="pre">length</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1043,6 +1103,10 @@
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.geometry.PolySegment"><code class="docutils literal notranslate"><span class="pre">PolySegment</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.geometry.PolySegment.length"><code class="docutils literal notranslate"><span class="pre">PolySegment.length()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.geometry.PolySegment.A"><code class="docutils literal notranslate"><span class="pre">PolySegment.A</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.geometry.PolySegment.B"><code class="docutils literal notranslate"><span class="pre">PolySegment.B</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.geometry.PolySegment.subpath"><code class="docutils literal notranslate"><span class="pre">PolySegment.subpath()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.geometry.PolySegment.shorten"><code class="docutils literal notranslate"><span class="pre">PolySegment.shorten()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.geometry.PolySegment.sample"><code class="docutils literal notranslate"><span class="pre">PolySegment.sample()</span></code></a></li>
 </ul>
 </li>

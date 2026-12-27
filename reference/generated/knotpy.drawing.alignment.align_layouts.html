@@ -585,6 +585,8 @@
 </ul>
 </details></li>
 <li class="toctree-l2"><a class="reference internal" href="knotpy.drawing.layout_circle_packing.html">layout_circle_packing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="knotpy.drawing.layout_orthogonal.html">layout_orthogonal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="knotpy.drawing.layout_relaxed.html">layout_relaxed</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.drawing.save.html">save</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.drawing.save.export_pdf.html">export_pdf</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.drawing.save.export_pdf_groups.html">export_pdf_groups</a></li>
@@ -881,6 +883,10 @@
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.laurent.tuples_to_laurent.html">tuples_to_laurent</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.utils.min_cost_flow.html">min_cost_flow</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.utils.min_cost_flow.min_cost_flow.html">min_cost_flow</a></li>
+</ul>
+</details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.utils.module.html">module</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.module.Module.html">Module</a></li>
 </ul>
@@ -979,12 +985,14 @@
 <h1>align_layouts<a class="headerlink" href="#align-layouts" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="knotpy.drawing.alignment.align_layouts">
-<span class="sig-name descname"><span class="pre">align_layouts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">layout_circles_pairs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.drawing.alignment.align_layouts" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">align_layouts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">layout_circles_pairs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.drawing.alignment.align_layouts" title="Link to this definition">#</a></dt>
 <dd><p>Place the layouts side by side, from left to right.</p>
-<p>The gap between two layouts is twice the mean radius of the circles.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>layout_circles_pairs</strong> (<em>list</em><em>[</em><em>tuple</em><em>[</em><em>dict</em><em>, </em><em>dict</em><em>]</em><em>]</em>) – List of pairs (layout, circles), changed in place.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>layout_circles_pairs</strong> (<em>list</em><em>[</em><em>tuple</em><em>[</em><em>dict</em><em>, </em><em>dict</em><em>]</em><em>]</em>) – List of pairs (layout, circles), changed in place.</p></li>
+<li><p><strong>gap</strong> (<em>float</em><em> | </em><em>None</em>) – Distance between two layouts, by default twice the mean radius of the circles.</p></li>
+</ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>None</p>

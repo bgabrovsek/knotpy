@@ -402,7 +402,7 @@
                   
   <section id="drawing">
 <h1>Drawing<a class="headerlink" href="#drawing" title="Link to this heading">#</a></h1>
-<p>The function <code class="docutils literal notranslate"><span class="pre">draw</span></code> draws a diagram with Matplotlib. The positions of crossings and vertices are computed by circle packing.
+<p>The function <code class="docutils literal notranslate"><span class="pre">draw</span></code> draws a diagram with Matplotlib. The positions of crossings and vertices are computed by circle packing, see <a class="reference internal" href="#layouts"><span class="xref myst">Layouts</span></a> for other options.
 In a script, use <code class="docutils literal notranslate"><span class="pre">show=True</span></code> to open the picture in a window.</p>
 <section id="arcs">
 <h2>Arcs<a class="headerlink" href="#arcs" title="Link to this heading">#</a></h2>
@@ -438,6 +438,30 @@ In a script, use <code class="docutils literal notranslate"><span class="pre">sh
 </div>
 <div class="cell_output docutils container">
 <img alt="../_images/b7928e75d7e2bfd992a04bf26d9f1c18893c3197b2c9f60ebbe96b9f440aecac.png" src="../_images/b7928e75d7e2bfd992a04bf26d9f1c18893c3197b2c9f60ebbe96b9f440aecac.png" />
+</div>
+</div>
+</section>
+<section id="layouts">
+<h2>Layouts<a class="headerlink" href="#layouts" title="Link to this heading">#</a></h2>
+<p>The argument <code class="docutils literal notranslate"><span class="pre">layout</span></code> determines the positions of nodes and the shapes of arcs:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;circle_packing&quot;</span></code> is the default. Arcs are circular, but some parts of large diagrams can be very small.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;relaxed&quot;</span></code> draws smooth curves that repel each other, so the distances are more even. Nodes can have any degree.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;orthogonal&quot;</span></code> draws horizontal and vertical segments with rounded corners. It is fast and suitable for large diagrams,
+but the nodes must have degree at most 4.</p></li>
+</ul>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">layout</span><span class="p">,</span> <span class="n">ax</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">([</span><span class="s2">"circle_packing"</span><span class="p">,</span> <span class="s2">"relaxed"</span><span class="p">,</span> <span class="s2">"orthogonal"</span><span class="p">],</span> <span class="n">axes</span><span class="p">):</span>
+    <span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"12a_300"</span><span class="p">),</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="n">layout</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="n">layout</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/98d8aa16a0b87ca6379580f5292ce0ed511bf2677e7260212d3ffd6025634ec5.png" src="../_images/98d8aa16a0b87ca6379580f5292ce0ed511bf2677e7260212d3ffd6025634ec5.png" />
 </div>
 </div>
 </section>
@@ -592,6 +616,7 @@ colors.</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#arcs">Arcs</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#layouts">Layouts</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#colors-of-single-arcs">Colors of single arcs</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vertices">Vertices</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#arrows">Arrows</a></li>

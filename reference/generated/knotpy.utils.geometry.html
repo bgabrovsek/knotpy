@@ -581,6 +581,8 @@
 </ul>
 </details></li>
 <li class="toctree-l2"><a class="reference internal" href="knotpy.drawing.layout_circle_packing.html">layout_circle_packing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="knotpy.drawing.layout_orthogonal.html">layout_orthogonal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="knotpy.drawing.layout_relaxed.html">layout_relaxed</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.drawing.save.html">save</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.drawing.save.export_pdf.html">export_pdf</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.drawing.save.export_pdf_groups.html">export_pdf_groups</a></li>
@@ -877,6 +879,10 @@
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.laurent.tuples_to_laurent.html">tuples_to_laurent</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.utils.min_cost_flow.html">min_cost_flow</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.utils.min_cost_flow.min_cost_flow.html">min_cost_flow</a></li>
+</ul>
+</details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.utils.module.html">module</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.module.Module.html">Module</a></li>
 </ul>
@@ -1007,7 +1013,7 @@ bisectors, tangents and perpendicular arcs. Points are complex numbers, angles a
 <td><p>Return True if <code class="docutils literal notranslate"><span class="pre">theta2</span></code> lies on the CCW arc from <code class="docutils literal notranslate"><span class="pre">theta1</span></code> to <code class="docutils literal notranslate"><span class="pre">theta3</span></code> (mod 2π).</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="knotpy.utils.geometry.middle.html#knotpy.utils.geometry.middle" title="knotpy.utils.geometry.middle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">middle</span></code></a>(g)</p></td>
-<td><p>Return the midpoint of an arc or a segment (a point is its own midpoint).</p></td>
+<td><p>Return the midpoint of an arc, a segment, or a polyline (a point is its own midpoint).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="knotpy.utils.geometry.orient_arc.html#knotpy.utils.geometry.orient_arc" title="knotpy.utils.geometry.orient_arc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">orient_arc</span></code></a>(g[, start_point, end_point])</p></td>
 <td><p>Return the arc (or segment) oriented from <code class="docutils literal notranslate"><span class="pre">start_point</span></code> to <code class="docutils literal notranslate"><span class="pre">end_point</span></code>.</p></td>
