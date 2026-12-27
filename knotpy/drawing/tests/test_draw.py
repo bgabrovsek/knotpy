@@ -1,12 +1,10 @@
 import os
 
 import matplotlib.pyplot as plt
-from knotpy import to_knotpy_notation
 from knotpy.drawing.save import export_pdf
 from knotpy.drawing.draw import draw
 from knotpy.notation.pd import from_pd_notation
 from knotpy.notation.native import from_knotpy_notation
-from knotpy.algorithms.canonical import canonical
 
 from knotpy.tables.tests._helper import _safe_delete_file, _unique
 
@@ -130,9 +128,10 @@ def test_draw_theta():
 
 
 
-def DO_NOTtest_draw_bridges():
+def test_draw_bridges():
     graph_with_bridge = from_pd_notation("[[0,1,2],[0,3,4],[5,6,7,2],[1,7,6,5],[4,8,9,10],[8,3,10,9]]")
-    print(graph_with_bridge)
+    draw(graph_with_bridge)
+    plt.close()
 
 
 def test_draw_bonded():

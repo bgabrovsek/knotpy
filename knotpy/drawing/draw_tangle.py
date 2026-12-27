@@ -1,50 +1,32 @@
-"""
-Drawing utilities for algebraic tangles.
+"""Drawing of algebraic tangles.
 
-This module provides a lightweight way to render “algebraic” tangles built
-from the formal sum/product of elementary pieces (-1, 0, 1). It converts
-symbolic tangle expressions into geometric zig-zag polylines and offers two
-renderers:
+An algebraic tangle is an expression with sums and products of the elementary tangles -1, 0, and 1. The expression is
+converted to polylines, which are drawn directly (:func:`draw`) or by B-splines (:func:`draw_smooth`, needs SciPy).
 
-- `draw(expr)`: quick polyline rendering
-- `draw_smooth(expr)`: smooth rendering using B-splines
-
-Notes:
-- Heavy dependencies (matplotlib, numpy, scipy) are imported locally inside
-  the functions that require them to keep `import knotpy` fast.
+Example:
+    >>> tangle = integral(3) * 0 + integral(2)
+    >>> tangle
+    (((1 + (1 + 1)) * 0) + (1 + 1))
+    >>> crossings(tangle)
+    5
+    >>> draw_smooth(tangle)  # doctest: +SKIP
 """
 
-from itertools import combinations
-from math import atan2, degrees
+from __future__ import annotations
 
 __all__ = [
-    "TangleExpr",
-    "TangleSum",
-    "TangleProduct",
-    "integral",
-    "angle_between_points",
-    "ZigZag",
-    "connect",
-    "crossings",
-    "to_zigzag",
-    "add_corners_and_smoothen",
-    "draw",
-    "are_continuation",
-    "draw_smooth",
+    "TangleExpr", "TangleSum", "TangleProduct", "integral", "ZigZag", "connect", "crossings", "to_zigzag",
+    "add_corners_and_smoothen", "draw", "draw_smooth",
 ]
-
-__version__ = "0.2"
+__version__ = "1.0"
 __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
-# Rendering/config constants
-ETS = 1  # elementary tangle size
-GAP = 0.475
+from itertools import combinations
+
+GAP = 0.475  # gap at under-passing
 LINE_WIDTH = 4.0
 ENDPOINT_SIZE = 60
-SUBTANGLE_DISTANCE = 0.75  # distance between subtangles when adding/multiplying
-
-ANGLE_LIMIT = 10  # if three points differ by this angle, remove the middle point
-LENGTH_MIN = 3 * 1.4142
+SUBTANGLE_DISTANCE = 0.75  # distance between subtangles in a sum or product
 
 FIT_INTO_SQUARE = True
 SHOW_GRID = False
@@ -53,113 +35,86 @@ SHOW_AXIS = False
 STRAND_COLOR = "black"
 EP_COLOR = "gray"
 
-COL = ["#185674", "#3F6D44", "#A04D5A", "#593C60", "#61615B", "#6B504F"]
-
 
 class TangleExpr:
-    """General expression for a tangle; a binary tree of sums/products.
+    """Algebraic expression, a binary tree of sums and products with leaves -1, 0, and 1."""
 
-    The expression nodes hold two terms. Leaf values are integers in {-1, 0, 1}.
-
-    Args:
-        term1: Left term.
-        term2: Right term.
-    """
-
-    def __init__(self, term1, term2):
+    def __init__(self, term1: TangleExpr | int, term2: TangleExpr | int):
         self.terms = (term1, term2)
 
     def __add__(self, other):
         return TangleSum(self, other)
 
+    def __radd__(self, other):
+        return TangleSum(other, self)
+
     def __mul__(self, other):
         return TangleProduct(self, other)
+
+    def __rmul__(self, other):
+        return TangleProduct(other, self)
 
     def __iter__(self):
         return iter(self.terms)
 
 
 class TangleSum(TangleExpr):
-    """Formal sum of tangles."""
+    """Sum of two tangles."""
 
     def __repr__(self):
         return f"({self.terms[0]} + {self.terms[1]})"
 
 
 class TangleProduct(TangleExpr):
-    """Formal product of tangles."""
+    """Product of two tangles."""
 
     def __repr__(self):
         return f"({self.terms[0]} * {self.terms[1]})"
 
 
-def integral(n: int):
-    """Build an integral tangle as a nested sum of ±1 and 0.
+def integral(n: int) -> TangleExpr | int:
+    """Return the integral tangle n as a nested sum of n tangles 1 or -n tangles -1.
 
-    For |n| ≤ 1 returns the integer directly. Otherwise returns
-    TangleSum(±1, integral(n∓1)) recursively.
-
-    Args:
-        n: Integer tangle value.
-
-    Return:
-        int | TangleExpr: The expression representing the integral tangle.
+    If n is -1, 0, or 1, return the integer. Between two integers, use ``TangleSum`` and ``TangleProduct`` instead of
+    ``+`` and ``*``.
     """
     if -1 <= n <= 1:
         return n
-    if n > 1:
-        return TangleSum(1, integral(n - 1))
-    # n < -1
-    return TangleSum(-1, integral(n + 1))
-
-
-def angle_between_points(z1: complex, z2: complex, z3: complex) -> float:
-    """Return signed angle (degrees) at z2 determined by points z1–z2–z3.
-
-    Positive means left turn, negative right turn; 0 means collinear.
-
-    Args:
-        z1: First point.
-        z2: Vertex point.
-        z3: Third point.
-
-    Return:
-        float: Angle in degrees in range (-180, 180].
-    """
-    v1 = z2 - z1
-    v2 = z3 - z2
-    dot = (v1.real * v2.real) + (v1.imag * v2.imag)
-    cross = (v1.real * v2.imag) - (v1.imag * v2.real)
-    return degrees(atan2(cross, dot))
+    sign = 1 if n > 0 else -1
+    return TangleSum(sign, integral(n - sign))
 
 
 class ZigZag:
-    """A zig-zag polyline representation of a tangle.
+    """Tangle given by polylines.
 
-    The geometry is a list of polyline segments, each a list of complex points.
-    We also store a “compass” rectangle (NW, SW, SE, NE) that indicates the
-    bounding endpoints for the left/right/top/bottom boundary of the tangle.
+    Attributes:
+        lines: List of polylines, a polyline is a list of points (complex numbers).
+        NW, SW, SE, NE: Endpoints of the tangle.
     """
 
     def __init__(self):
         self.lines: list[list[complex]] = []
         self.set_compass(0j, 0j, 0j, 0j)
 
-    # Bounding box corners computed from the compass
+    # positions of the sides, given by the endpoints
     @property
-    def N(self) -> complex:  # north y-position as complex (0 + yi)
+    def N(self) -> complex:
+        """North side, a purely imaginary number."""
         return 1j * max(self.NE.imag, self.NW.imag)
 
     @property
-    def S(self) -> complex:  # south y-position
+    def S(self) -> complex:
+        """South side, a purely imaginary number."""
         return 1j * min(self.SW.imag, self.SE.imag)
 
     @property
-    def W(self) -> float:  # west x-position
+    def W(self) -> float:
+        """West side."""
         return min(self.NW.real, self.SW.real)
 
     @property
-    def E(self) -> float:  # east x-position
+    def E(self) -> float:
+        """East side."""
         return max(self.NE.real, self.SE.real)
 
     @property
@@ -171,7 +126,7 @@ class ZigZag:
         return (self.E - self.W).real
 
     def bounding_box(self, compass: str) -> complex | float:
-        """Return tight bounding coordinate for a given compass letter."""
+        """Return the side "N", "S", "W", or "E" of the bounding box of all polylines."""
         if compass == "N":
             return 1j * max(z.imag for line in self.lines for z in line)
         if compass == "S":
@@ -186,17 +141,17 @@ class ZigZag:
         return bool(self.lines)
 
     def add_line(self, line: list[complex]):
-        """Append a non-degenerate polyline to the zig-zag."""
+        """Add a polyline, if it is not a point, and join it with the other ones."""
         if len(line) > 1 and not all(z == line[0] for z in line):
             self.lines.append(line if isinstance(line, list) else list(line))
             self.join()
 
     def set_compass(self, NW: complex, SW: complex, SE: complex, NE: complex):
-        """Set the compass rectangle of the zig-zag."""
+        """Set the endpoints."""
         self.NW, self.SW, self.SE, self.NE = NW, SW, SE, NE
 
     def __add__(self, other: "ZigZag") -> "ZigZag":
-        """Concatenate two zig-zags (and re-join any meeting endpoints)."""
+        """Return the union, with the west endpoints of the first and the east endpoints of the second tangle."""
         z = ZigZag()
         z.lines = self.lines + other.lines
         z.join()
@@ -204,7 +159,7 @@ class ZigZag:
         return z
 
     def mirror(self):
-        """Mirror through the y-axis."""
+        """Reflect through the y-axis."""
         self.lines = [[complex(-z.real, z.imag) for z in line] for line in self.lines]
         self.set_compass(
             NW=complex(-self.NE.real, self.NE.imag),
@@ -214,22 +169,22 @@ class ZigZag:
         )
 
     def rotate(self):
-        """Rotate once CCW (multiply coordinates by 1j)."""
+        """Rotate by 90° CCW."""
         self.lines = [[z * 1j for z in line] for line in self.lines]
         self.set_compass(NW=self.NE * 1j, SW=self.NW * 1j, SE=self.SW * 1j, NE=self.SE * 1j)
 
     def reflect(self):
-        """Reflect (mirror then rotate)."""
+        """Reflect through the line y = -x."""
         self.mirror()
         self.rotate()
 
     def move(self, dz: complex):
-        """Translate the entire zig-zag by complex offset `dz`."""
+        """Translate by ``dz``."""
         self.lines = [[z + dz for z in line] for line in self.lines]
         self.set_compass(self.NW + dz, self.SW + dz, self.SE + dz, self.NE + dz)
 
     def join(self):
-        """Join polyline segments that share endpoints into longer polylines."""
+        """Join the polylines that have a common end."""
         changes = True
         while changes:
             changes = False
@@ -252,25 +207,6 @@ class ZigZag:
                     changes = True
                     break
 
-    def smoothen(self):
-        """Placeholder for point simplification (kept for compatibility)."""
-        return
-
-    def split(self):
-        """Split long nearly straight segments (used for smoothing heuristics)."""
-        new_lines = []
-        for line in self.lines:
-            new_line = [line[0]]
-            for i in range(len(line) - 2):
-                z0, z1, z2 = line[i : i + 3]
-                if not (-ANGLE_LIMIT <= angle_between_points(z0, z1, z2) <= ANGLE_LIMIT) and abs(
-                    z1 - z0
-                ) < LENGTH_MIN and abs(z2 - z1) < LENGTH_MIN:
-                    new_line.append(z1)
-            new_line.append(line[-1])
-            new_lines.append(new_line)
-        self.lines = new_lines
-
     def __iter__(self):
         return iter(self.lines)
 
@@ -279,18 +215,14 @@ class ZigZag:
 
 
 def connect(z: complex, w: complex, pos: str) -> list[complex]:
-    """Return a short polyline connecting z (left) to w (right) by H/V/diag segments.
+    """Return the polyline from z to the point w on the right, made of a diagonal and a horizontal or vertical segment.
 
-    Heuristic that prefers diagonal+horizontal or diagonal+vertical depending on
-    geometry and whether we connect along the “north” or “south” side.
+    If a part would be shorter than 1, return the segment from z to w. If z = w, return an empty list.
 
     Args:
-        z: Left endpoint (complex).
-        w: Right endpoint (complex).
-        pos: "N" or "S" — the side we are connecting across.
-
-    Return:
-        list[complex]: 2 or 3 points forming the connection polyline.
+        z: Left point.
+        w: Right point.
+        pos: "N" or "S", the side of the tangle to which the polyline is as close as possible.
     """
     if z == w:
         return []
@@ -301,20 +233,16 @@ def connect(z: complex, w: complex, pos: str) -> list[complex]:
     d = w - z
     dx, dy = d.real, d.imag
 
-    # Straight lines if axis-aligned or 45°
+    # horizontal, vertical, or diagonal segment
     if z.real == w.real or z.imag == w.imag or abs(dx) == abs(dy):
         return [z, w]
 
-    result = []
-    # diagonal + horizontal
-    if abs(dx) > abs(dy):
+    if abs(dx) > abs(dy):  # diagonal + horizontal
         if (pos == "N" and dy > 0) or (pos == "S" and dy < 0):
             result = [z, z + abs(dy) + 1j * dy, w]
         else:
             result = [z, w - abs(dy) - 1j * dy, w]
-
-    # diagonal + vertical
-    if abs(dx) < abs(dy):
+    else:  # diagonal + vertical
         if (pos == "N" and dy < 0) or (pos == "S" and dy > 0):
             result = [z, z + dx + 1j * sign(dy) * dx, w]
         else:
@@ -325,30 +253,19 @@ def connect(z: complex, w: complex, pos: str) -> list[complex]:
     return result
 
 
-def crossings(expr) -> int:
-    """Return the number of crossings contributed by an expression.
-
-    Args:
-        expr: int or TangleExpr.
-
-    Return:
-        int: Sum of absolute values at integer leaves.
-    """
+def crossings(expr: TangleExpr | int) -> int:
+    """Return the number of crossings of the expression."""
     if isinstance(expr, int):
         return abs(expr)
     return sum(crossings(t) for t in expr)
 
 
-def to_zigzag(expr) -> ZigZag:
-    """Convert an algebraic tangle expression to a geometric zig-zag.
+def to_zigzag(expr: TangleExpr | int) -> ZigZag:
+    """Convert an algebraic expression to polylines.
 
-    Supports leaf tangles −1, 0, 1 and compositions via TangleSum/TangleProduct.
-
-    Args:
-        expr: int in {-1, 0, 1} or a TangleExpr.
-
-    Return:
-        ZigZag: Polyline representation with compass endpoints.
+    Raises:
+        NotImplementedError: If an integer in the expression is not -1, 0, or 1, see :func:`integral`.
+        TypeError: If the expression is not an integer or a ``TangleExpr``.
     """
     if isinstance(expr, int):
         zz = ZigZag()
@@ -368,7 +285,7 @@ def to_zigzag(expr) -> ZigZag:
         return zz
 
     if isinstance(expr, TangleExpr) and isinstance(expr.terms[1], int) and expr.terms[1] == 0:
-        # Addition or multiplication by 0 (right term 0): draw only the left term
+        # adding 0 does not change the tangle, multiplying by 0 reflects it
         zz = to_zigzag(expr.terms[0])
         if isinstance(expr, TangleProduct):
             zz.reflect()
@@ -384,7 +301,7 @@ def to_zigzag(expr) -> ZigZag:
 
         # center the two subtangles vertically
         zr.move(0.5 * (zl.N + zl.S - zr.N - zr.S))
-        # move right tangle to the right
+        # move the right tangle to the right
         if zl.height == 1 and zr.height == 1:
             zr.move(zl.bounding_box("E") - zr.bounding_box("W"))
         else:
@@ -399,14 +316,8 @@ def to_zigzag(expr) -> ZigZag:
     raise TypeError(f"Cannot convert to zig-zag: unsupported type {type(expr)}")
 
 
-def add_corners_and_smoothen(zz: ZigZag):
-    """Add bounding-box corners so the zig-zag starts/ends on the rectangle.
-
-    If `FIT_INTO_SQUARE` is True, the compass rectangle is padded to become a square.
-
-    Args:
-        zz: A ZigZag to modify in place.
-    """
+def add_corners_and_smoothen(zz: ZigZag) -> None:
+    """Extend the endpoints to the corners of the bounding box with a margin, or of a square if ``FIT_INTO_SQUARE``."""
     additional_corner_length = 0.5
 
     N = zz.bounding_box("N") + additional_corner_length * 1j
@@ -433,19 +344,20 @@ def add_corners_and_smoothen(zz: ZigZag):
         zz.add_line(connect(zz.NE, N + E, "N"))
 
     zz.set_compass(NW=N + W, SW=S + W, SE=S + E, NE=N + E)
-    zz.smoothen()
 
 
-def draw(expr, translate: complex = 0j):
-    """Quick polyline drawing of an algebraic tangle.
+def _finish_axes() -> None:
+    """Set the grid, the coordinate axes, and equal aspect ratio."""
+    import matplotlib.pyplot as plt
 
-    Heavy imports are local to keep module import time low.
+    plt.grid(SHOW_GRID)
+    plt.axis("on" if SHOW_AXIS else "off")
+    plt.gca().set_aspect("equal", adjustable="box")
 
-    Args:
-        expr: Tangle expression (int | TangleExpr).
-        translate: Complex offset applied to all points before plotting.
-    """
-    import matplotlib.pyplot as plt  # local import
+
+def draw(expr: TangleExpr | int, translate: complex = 0j) -> None:
+    """Draw a tangle by polylines on the current axes, translated by ``translate``."""
+    import matplotlib.pyplot as plt  # imported here to keep the import of knotpy fast
 
     z = to_zigzag(expr)
     add_corners_and_smoothen(z)
@@ -455,62 +367,22 @@ def draw(expr, translate: complex = 0j):
         y_values = [pt.imag + translate.imag for pt in line]
         plt.plot(x_values, y_values, lw=LINE_WIDTH, color=STRAND_COLOR)
 
-    plt.grid(SHOW_GRID)
-    plt.axis("on" if SHOW_AXIS else "off")
-    plt.gca().set_aspect("equal", adjustable="box")
+    _finish_axes()
 
 
-def are_continuation(a: list[complex], b: list[complex], radius: float) -> bool:
-    """Heuristic test if polyline `b` is a continuation of polyline `a`.
+def draw_smooth(expr: TangleExpr | int) -> None:
+    """Draw a tangle by quadratic B-splines on the current axes. The points of the polylines are the control points."""
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from scipy.interpolate import BSpline
 
-    Args:
-        a: First polyline points.
-        b: Second polyline points.
-        radius: Unused but kept for compatibility.
-
-    Return:
-        bool: True if endpoints are close in one of four adjacency checks.
-    """
-    d = 0.9
-    x, y, z = a[1], a[0], b[0]
-    if abs(z - y) < d:
-        return True
-    x, y, z = a[-2], a[-1], b[0]
-    if abs(z - y) < d:
-        return True
-    x, y, z = a[1], a[0], b[-1]
-    if abs(z - y) < d:
-        return True
-    x, y, z = a[-2], a[-1], b[-1]
-    if abs(z - y) < d:
-        return True
-    return False
-
-
-def draw_smooth(expr):
-    """Smooth B-spline rendering of an algebraic tangle.
-
-    Uses SciPy BSplines and NumPy for sampling. Imports are done locally to
-    keep the library import fast when drawing is not used.
-
-    Args:
-        expr: Tangle expression (int | TangleExpr).
-    """
-    import matplotlib.pyplot as plt  # local import
-    import numpy as np  # local import
-    from scipy.interpolate import BSpline  # local import
-
-    degree = 2  # spline degree (2 or 3 recommended)
-    N = 10  # interpolation density factor
+    samples_per_unit = 10
 
     z = to_zigzag(expr)
     add_corners_and_smoothen(z)
 
-    already: list[tuple[list[complex], int]] = []
-    current_color = -1
-
     for line in z.lines:
-        k = 1 if len(line) == 2 else (2 if len(line) == 3 else degree)
+        degree = min(len(line) - 1, 2)
         control_points = np.array(line)
         length = np.sum(np.abs(np.diff(control_points)))
 
@@ -518,22 +390,11 @@ def draw_smooth(expr):
         y = np.imag(control_points)
 
         n = len(control_points)
-        t = np.concatenate(([0] * k, np.linspace(0, 1, n - k + 1), [1] * k))
-        t_fine = np.linspace(0, 1, max(int(length * N), 2))
+        t = np.concatenate(([0] * degree, np.linspace(0, 1, n - degree + 1), [1] * degree))
+        t_fine = np.linspace(0, 1, max(int(length * samples_per_unit), 2))
 
-        spline_x = BSpline(t, x, k)(t_fine)
-        spline_y = BSpline(t, y, k)(t_fine)
-
-        radius = 1.5
-        found_color = False
-        for other, color in already:
-            if are_continuation(line, other, radius):
-                current_color = color
-                found_color = True
-                break
-        if not found_color:
-            current_color += 1
-            already.append((line, current_color))
+        spline_x = BSpline(t, x, degree)(t_fine)
+        spline_y = BSpline(t, y, degree)(t_fine)
 
         plt.plot(spline_x, spline_y, linewidth=LINE_WIDTH, color=STRAND_COLOR)
 
@@ -543,19 +404,4 @@ def draw_smooth(expr):
         y = np.imag(endpoints)
         plt.scatter(x, y, color=EP_COLOR, marker="o", s=ENDPOINT_SIZE, zorder=10)
 
-    plt.grid(SHOW_GRID)
-    plt.axis("on" if SHOW_AXIS else "off")
-    plt.gca().set_aspect("equal", adjustable="box")
-
-
-if __name__ == "__main__":
-    import matplotlib.pyplot as plt
-
-    # Example:
-    # tangle = (integral(-3) * 0) + (integral(5) * 0) + integral(6)
-    # or a very simple product
-    tangle = TangleProduct(0, 0)
-
-    draw_smooth(-1)
-    plt.savefig("tangle.svg", format="svg", bbox_inches="tight", pad_inches=0)
-    plt.show()
+    _finish_axes()

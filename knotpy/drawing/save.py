@@ -1,199 +1,48 @@
-"""
-Export utilities for rendering planar diagrams to PDF.
+"""Save drawings to files.
 
-This module provides two helpers:
-
-- `export_pdf`: render one or many diagrams, one per page.
-- `export_pdf_groups`: render groups of diagrams in grids, one grid per page.
-
-Both functions rely on `knotpy.drawing.draw.draw` for rendering and add light
-error handling so that problematic diagrams still produce a page with a visible
-error marker.
+The drawing parameters are the same as in :func:`~knotpy.drawing.draw.draw`.
 """
 
-import math
-
-from knotpy.classes.planardiagram import Diagram
-from knotpy.drawing.draw import draw
-from knotpy.notation.native import to_knotpy_notation
-from knotpy.utils.progressbar import bar
-import knotpy.drawing.drawing_defaults as DEFAULTS
+from __future__ import annotations
 
 __all__ = ["export_pdf", "export_pdf_groups", "save_drawing"]
-__version__ = "0.2"
+__version__ = "1.0"
 __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
-DEFAULTS._DEFAULT_IGNORE_DRAWING_ERRORS = False
-DEFAULTS._DEFAULT_SHOW_PROGRESS = True
+import math
+from collections.abc import Iterable
 
-def _draw_error_diagram(k: Diagram, error_text, ax=None) -> None:
-    """Draw a simple placeholder (“X”) and a short error note.
+import knotpy.drawing.drawing_defaults as DEFAULTS
+from knotpy.classes.planardiagram import Diagram
+from knotpy.drawing.draw import draw
+from knotpy.utils.progressbar import bar
 
-    Args:
-        k: The diagram that failed to render.
-        error_text: A string or list of strings describing the error(s).
-        ax: Optional matplotlib Axes to draw into. If omitted, uses `plt.gca()`.
-    """
-    # Local import to keep module import fast.
-    import matplotlib.pyplot as plt
 
-    ax = ax or plt.gca()
-    x_values_1, y_values_1 = [0, 1], [0, 1]
-    x_values_2, y_values_2 = [0, 1], [1, 0]
-
-    ax.plot(x_values_1, y_values_1, color="blue", linewidth=2)
-    ax.plot(x_values_2, y_values_2, color="blue", linewidth=2)
-
-    msg = error_text if isinstance(error_text, str) else ", ".join(error_text)
-    ax.text(0.5, 0.5, f"Error ({msg})", ha="center", va="center",
-            fontsize=12, color="red", weight="bold")
-
-    title = str(k.name) if (k.name is not None and len(str(k.name)) > 0) else k.__class__.__name__
-    ax.set_title(title)
-
+def _draw_error_diagram(k: Diagram, error_text: str, ax) -> None:
+    """Draw a cross and the error message instead of the diagram."""
+    ax.clear()  # remove the unfinished drawing
+    ax.plot([0, 1], [0, 1], color="blue", linewidth=2)
+    ax.plot([0, 1], [1, 0], color="blue", linewidth=2)
+    ax.text(0.5, 0.5, f"Error ({error_text})", ha="center", va="center", fontsize=12, color="red", weight="bold")
+    ax.set_title(str(k.name) if k.name else type(k).__name__)
     ax.set_xlim(-0.5, 1.5)
     ax.set_ylim(-0.5, 1.5)
     ax.set_aspect("equal")
     ax.axis("off")
 
 
-def export_pdf(
-    diagrams,
-    filename: str,
-    rotation=DEFAULTS._DEFAULT_ROTATION,  # degrees, counterclockwise
-    # Arc
-    arc_color=DEFAULTS._DEFAULT_ARC_COLOR,
-    arc_width=DEFAULTS._DEFAULT_ARC_WIDTH,
-    arc_style=DEFAULTS._DEFAULT_ARC_STYLE,
-    arc_alpha=DEFAULTS._DEFAULT_ARC_ALPHA,
-    arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
-    arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
-    arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
-    gap=DEFAULTS._DEFAULT_GAP,
-    cmap=DEFAULTS._DEFAULT_CMAP,
-    # Vertex
-    vertex_color=DEFAULTS._DEFAULT_VERTEX_COLOR,
-    vertex_size=DEFAULTS._DEFAULT_VERTEX_SIZE,
-    vertex_alpha=DEFAULTS._DEFAULT_VERTEX_ALPHA,
-    vertex_stroke_color=DEFAULTS._DEFAULT_VERTEX_STROKE_COLOR,
-    vertex_stroke_width=DEFAULTS._DEFAULT_VERTEX_STROKE_WIDTH,
-    vertex_stroke_alpha=DEFAULTS._DEFAULT_VERTEX_STROKE_ALPHA,
-    # Arrow
-    arrow_color=DEFAULTS._DEFAULT_ARROW_COLOR,
-    arrow_width=DEFAULTS._DEFAULT_ARROW_WIDTH,
-    arrow_length=DEFAULTS._DEFAULT_ARROW_LENGTH,
-    arrow_style=DEFAULTS._DEFAULT_ARROW_STYLE,
-    arrow_cap_style=DEFAULTS._DEFAULT_ARROW_CAP_STYLE,
-    arrow_position=DEFAULTS._DEFAULT_ARROW_POSITION,
-    arrow_alpha=DEFAULTS._DEFAULT_ARROW_ALPHA,
-    # Labels
-    label_endpoints=DEFAULTS._DEFAULT_LABEL_ENDPOINTS,
-    label_arcs=DEFAULTS._DEFAULT_LABEL_ARCS,
-    label_nodes=DEFAULTS._DEFAULT_LABEL_NODES,
-    label_color=DEFAULTS._DEFAULT_LABEL_COLOR,
-    label_font_size=DEFAULTS._DEFAULT_LABEL_FONT_SIZE,
-    label_font_family=DEFAULTS._DEFAULT_LABEL_FONT_FAMILY,
-    label_horizontal_alignment=DEFAULTS._DEFAULT_LABEL_HORIZONTAL_ALIGNMENT,
-    label_vertical_alignment=DEFAULTS._DEFAULT_LABEL_VERTICAL_ALIGNMENT,
-    label_alpha=DEFAULTS._DEFAULT_LABEL_ALPHA,
-    # Title
-    title=DEFAULTS._DEFAULT_TITLE,  # bool or string
-    title_color=DEFAULTS._DEFAULT_TITLE_COLOR,
-    title_font_size=DEFAULTS._DEFAULT_TITLE_FONT_SIZE,
-    title_font_family=DEFAULTS._DEFAULT_TITLE_FONT_FAMILY,
-    title_alpha=DEFAULTS._DEFAULT_TITLE_ALPHA,
-    # Other
-    show_circle_packing=DEFAULTS._DEFAULT_SHOW_CIRCLE_PACKING,
-    padding_fraction=DEFAULTS._DEFAULT_PADDING_FRACTION,
-    show_axis=DEFAULTS._DEFAULT_SHOW_AXIS,
-    show_progress=DEFAULTS._DEFAULT_SHOW_PROGRESS,
-    ignore_errors=DEFAULTS._DEFAULT_IGNORE_DRAWING_ERRORS,
-    ) -> None:
-
-    """Render planar diagram(s) to a multi-page PDF (one diagram per page).
-
-    If any diagram cannot be drawn (e.g., contains unsupported features),
-    a placeholder page with an “X” and a brief error message is written instead.
-
-    Args:
-        diagrams: A `PlanarDiagram` or an iterable of `PlanarDiagram` objects.
-        filename: Output PDF path.
-        show_progress: If True and 10+ diagrams, shows a progress bar.
-
-    Returns:
-        None
-    """
-    #TODO: minimize the number of arguments by adding **kwargs with non-essential arguments (alpha,...)
-
-    args = dict(locals())
-
-    # Local imports to keep import time small.
-    import matplotlib.pyplot as plt
-    from matplotlib.backends.backend_pdf import PdfPages
-
-    diagrams = [diagrams] if isinstance(diagrams, Diagram) else list(diagrams or [])
-    show_progress = show_progress and len(diagrams) >= 10
-
-    if plt.get_fignums():  # close any open figures to avoid mixing content
-        plt.close()
-
-    pdf = PdfPages(filename)
-
-    draw_args = {k:v for k,v in args.items() if k not in ("diagrams", "filename", "show_progress", "ignore_errors")}
-
-
+def _draw_or_error(k: Diagram, ax, ignore_errors: bool, options: dict) -> None:
+    """Draw the diagram. If ``ignore_errors`` is True, draw the error message if the diagram cannot be drawn."""
     try:
-        iterator = bar(diagrams, comment="exporting to PDF") if show_progress else diagrams
-
-        for iii, k in enumerate(iterator):
-
-            #print(">>>>>", iii, "of", len(diagrams), ignore_errors)
-
-            fig, ax = plt.subplots()
-            if ignore_errors:
-                try:
-                    draw(k, **draw_args, show=False, ax=ax)
-                except Exception as e:
-                    print("ERROR", e)
-                    _draw_error_diagram(k, str(e), ax=ax)
-            else:
-                draw(k, **draw_args, show=False, ax=ax)
-
-            # Save the current figure to the PDF and close it to free memory.
-            #pdf.savefig(bbox_inches="tight", pad_inches=0)
-            pdf.savefig(fig, pad_inches=0)
-            plt.close()
-    except Exception as e:
-        print("ERROR (MAIN)", e)
-        print(k)
-    finally:
-        pdf.close()
+        draw(k, ax=ax, show=False, **options)
+    except Exception as error:
+        if not ignore_errors:
+            raise
+        _draw_error_diagram(k, str(error), ax)
 
 
-def _flatten_axes(axes):
-    """Flatten a matplotlib axes object into a simple list without NumPy.
-
-    Args:
-        axes: A single Axes, a 1D/2D list/tuple of Axes, or a nested structure.
-
-    Returns:
-        list: A flat list of Axes.
-    """
-    if axes is None:
-        return []
-    if hasattr(axes, "flatten") and not isinstance(axes, (list, tuple)):
-        # Matplotlib often returns a numpy-like array with .flatten()
-        return list(axes.flatten())
-    if isinstance(axes, (list, tuple)):
-        flat = []
-        for item in axes:
-            flat.extend(_flatten_axes(item))
-        return flat
-    return [axes]
-
-
-def export_pdf_groups(
-    groups,
+def export_pdf(
+    diagrams: Diagram | Iterable[Diagram],
     filename: str,
     rotation=DEFAULTS._DEFAULT_ROTATION,  # degrees, counterclockwise
     # Arc
@@ -244,151 +93,221 @@ def export_pdf_groups(
     show_progress=DEFAULTS._DEFAULT_SHOW_PROGRESS,
     ignore_errors=DEFAULTS._DEFAULT_IGNORE_DRAWING_ERRORS,
 ) -> None:
-    """Render groups of diagrams in grids; one grid per PDF page.
-
-    Each item in `groups` is a sequence (list/tuple/set) of diagrams. For each
-    group, a near-square grid (rows × cols) is chosen and the diagrams are drawn
-    into that grid on a single page.
+    """Save diagrams to a PDF file, one diagram per page.
 
     Args:
-        groups: Iterable of diagram groups, where each group is an iterable of
-            `PlanarDiagram` objects.
-        filename: Output PDF path.
-        draw_circles: If True, also draws auxiliary packing circles (debugging).
-        with_labels: If True, draw node/endpoint/arc labels.
-        with_title: If True, add per-diagram titles as in `export_pdf`.
-        show_progress: If True and total diagrams across all groups ≥ 10, show a progress bar.
+        diagrams: Diagram or an iterable of diagrams.
+        filename: Path of the PDF file.
+        show_progress: If True, show a progress bar if there are at least 10 diagrams.
+        ignore_errors: If True, a diagram that cannot be drawn is replaced by a page with the error message.
 
-    Returns:
-        None
+    For other parameters, see :func:`~knotpy.drawing.draw.draw`.
+
+    Example:
+        >>> import knotpy as kp
+        >>> kp.export_pdf(kp.knots(5), "knots.pdf")  # doctest: +SKIP
+    """
+    # TODO: minimize the number of arguments by adding **kwargs with non-essential arguments (alpha, ...)
+    options = dict(locals())
+    for key in ("diagrams", "filename", "show_progress", "ignore_errors"):
+        del options[key]
+
+    import matplotlib.pyplot as plt  # imported here to keep the import of knotpy fast
+    from matplotlib.backends.backend_pdf import PdfPages
+
+    diagrams = [diagrams] if isinstance(diagrams, Diagram) else list(diagrams)
+    if show_progress and len(diagrams) >= 10:
+        diagrams = bar(diagrams, comment="exporting to PDF")
+
+    with PdfPages(filename) as pdf:
+        for k in diagrams:
+            fig, ax = plt.subplots()
+            try:
+                _draw_or_error(k, ax, ignore_errors, options)
+                pdf.savefig(fig, pad_inches=0)
+            finally:
+                plt.close(fig)
+
+
+def export_pdf_groups(
+    groups: Iterable[Iterable[Diagram]],
+    filename: str,
+    rotation=DEFAULTS._DEFAULT_ROTATION,  # degrees, counterclockwise
+    # Arc
+    arc_color=DEFAULTS._DEFAULT_ARC_COLOR,
+    arc_width=DEFAULTS._DEFAULT_ARC_WIDTH,
+    arc_style=DEFAULTS._DEFAULT_ARC_STYLE,
+    arc_alpha=DEFAULTS._DEFAULT_ARC_ALPHA,
+    arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
+    arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
+    arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
+    gap=DEFAULTS._DEFAULT_GAP,
+    cmap=DEFAULTS._DEFAULT_CMAP,
+    # Vertex
+    vertex_color=DEFAULTS._DEFAULT_VERTEX_COLOR,
+    vertex_size=DEFAULTS._DEFAULT_VERTEX_SIZE,
+    vertex_alpha=DEFAULTS._DEFAULT_VERTEX_ALPHA,
+    vertex_stroke_color=DEFAULTS._DEFAULT_VERTEX_STROKE_COLOR,
+    vertex_stroke_width=DEFAULTS._DEFAULT_VERTEX_STROKE_WIDTH,
+    vertex_stroke_alpha=DEFAULTS._DEFAULT_VERTEX_STROKE_ALPHA,
+    # Arrow
+    arrow_color=DEFAULTS._DEFAULT_ARROW_COLOR,
+    arrow_width=DEFAULTS._DEFAULT_ARROW_WIDTH,
+    arrow_length=DEFAULTS._DEFAULT_ARROW_LENGTH,
+    arrow_style=DEFAULTS._DEFAULT_ARROW_STYLE,
+    arrow_cap_style=DEFAULTS._DEFAULT_ARROW_CAP_STYLE,
+    arrow_position=DEFAULTS._DEFAULT_ARROW_POSITION,
+    arrow_alpha=DEFAULTS._DEFAULT_ARROW_ALPHA,
+    # Labels
+    label_endpoints=DEFAULTS._DEFAULT_LABEL_ENDPOINTS,
+    label_arcs=DEFAULTS._DEFAULT_LABEL_ARCS,
+    label_nodes=DEFAULTS._DEFAULT_LABEL_NODES,
+    label_color=DEFAULTS._DEFAULT_LABEL_COLOR,
+    label_font_size=DEFAULTS._DEFAULT_LABEL_FONT_SIZE,
+    label_font_family=DEFAULTS._DEFAULT_LABEL_FONT_FAMILY,
+    label_horizontal_alignment=DEFAULTS._DEFAULT_LABEL_HORIZONTAL_ALIGNMENT,
+    label_vertical_alignment=DEFAULTS._DEFAULT_LABEL_VERTICAL_ALIGNMENT,
+    label_alpha=DEFAULTS._DEFAULT_LABEL_ALPHA,
+    # Title
+    title=DEFAULTS._DEFAULT_TITLE,  # bool or string
+    title_color=DEFAULTS._DEFAULT_TITLE_COLOR,
+    title_font_size=DEFAULTS._DEFAULT_TITLE_FONT_SIZE,
+    title_font_family=DEFAULTS._DEFAULT_TITLE_FONT_FAMILY,
+    title_alpha=DEFAULTS._DEFAULT_TITLE_ALPHA,
+    # Other
+    show_circle_packing=DEFAULTS._DEFAULT_SHOW_CIRCLE_PACKING,
+    padding_fraction=DEFAULTS._DEFAULT_PADDING_FRACTION,
+    show_axis=DEFAULTS._DEFAULT_SHOW_AXIS,
+    show_progress=DEFAULTS._DEFAULT_SHOW_PROGRESS,
+    ignore_errors=DEFAULTS._DEFAULT_IGNORE_DRAWING_ERRORS,
+) -> None:
+    """Save groups of diagrams to a PDF file, one group per page. The diagrams of a group are drawn in a grid.
+
+    Args:
+        groups: Iterable of groups, where a group is an iterable of diagrams.
+        filename: Path of the PDF file.
+        show_progress: If True, show a progress bar if there are at least 10 diagrams.
+        ignore_errors: If True, a diagram that cannot be drawn is replaced by the error message.
+
+    For other parameters, see :func:`~knotpy.drawing.draw.draw`.
 
     Raises:
-        TypeError: If `groups` is not a sequence of sequences.
+        TypeError: If a group is a diagram.
+
+    Example:
+        >>> import knotpy as kp
+        >>> kp.export_pdf_groups([kp.knots(5), kp.knots(6)], "knots.pdf")  # doctest: +SKIP
     """
-    #TODO: minimize the number of arguments by adding **kwargs with non-essential arguments (alpha,...)
+    # TODO: minimize the number of arguments by adding **kwargs with non-essential arguments (alpha, ...)
+    options = dict(locals())
+    for key in ("groups", "filename", "show_progress", "ignore_errors"):
+        del options[key]
 
-
-    args = dict(locals())
-
-    # Local imports to keep import time small.
     import matplotlib.pyplot as plt
     from matplotlib.backends.backend_pdf import PdfPages
 
-    if not isinstance(groups, (list, set, tuple)):
-        raise TypeError("groups must be a list/tuple/set of groups")
-    groups = list(groups)
+    groups = [groups] if isinstance(groups, Diagram) else list(groups)
+    if any(isinstance(group, Diagram) for group in groups):
+        raise TypeError("groups must be a sequence of sequences of diagrams")
+    groups = [list(group) for group in groups]
     if not groups:
         return
-    if not isinstance(next(iter(groups)), (list, set, tuple)):
-        raise TypeError("groups must be a sequence of sequences (each a group of diagrams)")
+    if show_progress and sum(map(len, groups)) >= 10:
+        groups = bar(groups, comment="exporting to PDF")
 
-    total = sum(len(g) for g in groups)
-    show_progress = show_progress and total >= 10
-
-    if plt.get_fignums():
-        plt.close()
-
-    pdf = PdfPages(filename)
-    draw_args = {k:v for k,v in args.items() if k not in ("groups", "filename", "show_progress", "ignore_errors")}
-
-    try:
-        iterator = bar(groups, comment="exporting to PDF") if show_progress else groups
-        for group in iterator:
-            group = list(group)
-            n = len(group)
-            if n == 0:
-                # still generate an empty page for consistency
-                fig = plt.figure()
-                pdf.savefig(bbox_inches="tight", pad_inches=0.05, dpi=plt.gcf().dpi)
-                plt.close()
-                continue
-
-            cols = math.ceil(math.sqrt(n))
-            rows = math.ceil(n / cols)
-            fig, axes = plt.subplots(rows, cols, figsize=(3 * cols, 3 * rows))
-            axes_list = _flatten_axes(axes)
-
-            # Draw each diagram into its own Axes; extras (if any) are hidden.
-            for k, ax in zip(group, axes_list):
-
-                if ignore_errors:
-                    try:
-                        draw(k, **draw_args, show=False, ax=ax)
-                    except Exception as e:
-                        _draw_error_diagram(k, str(e), ax=ax)
-                else:
-                    draw(k, **draw_args, show=False, ax=ax)
-
-                # try:
-                #     draw(k, draw_circles=draw_circles, with_labels=with_labels, with_title=with_title, ax=ax)
-                # except Exception as e:
-                #     _draw_error_diagram(k, str(e), ax=ax)
-
-            # Hide any leftover axes if grid larger than group size.
-            for ax in axes_list[len(group):]:
-                ax.axis("off")
-
-            #plt.tight_layout()
-            pdf.savefig(bbox_inches="tight", pad_inches=0.05, dpi=plt.gcf().dpi)
-            plt.close()
-    finally:
-        pdf.close()
+    with PdfPages(filename) as pdf:
+        for group in groups:
+            cols = max(math.ceil(math.sqrt(len(group))), 1)
+            rows = max(math.ceil(len(group) / cols), 1)
+            fig, axes = plt.subplots(rows, cols, figsize=(3 * cols, 3 * rows), squeeze=False)
+            try:
+                for ax in axes.flat[len(group):]:
+                    ax.axis("off")
+                for k, ax in zip(group, axes.flat):
+                    _draw_or_error(k, ax, ignore_errors, options)
+                pdf.savefig(fig, bbox_inches="tight", pad_inches=0.05, dpi=fig.dpi)
+            finally:
+                plt.close(fig)
 
 
 def save_drawing(
-        k: Diagram,
-        filename: str,
-        ax=None,
-        rotation=DEFAULTS._DEFAULT_ROTATION,  # degrees, counterclockwise
-        # Arc
-        arc_color=DEFAULTS._DEFAULT_ARC_COLOR,
-        arc_width=DEFAULTS._DEFAULT_ARC_WIDTH,
-        arc_style=DEFAULTS._DEFAULT_ARC_STYLE,
-        arc_alpha=DEFAULTS._DEFAULT_ARC_ALPHA,
-        arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
-        arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
-        arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
-        gap=DEFAULTS._DEFAULT_GAP,
-        cmap=DEFAULTS._DEFAULT_CMAP,
-        # Vertex
-        vertex_color=DEFAULTS._DEFAULT_VERTEX_COLOR,
-        vertex_size=DEFAULTS._DEFAULT_VERTEX_SIZE,
-        vertex_alpha=DEFAULTS._DEFAULT_VERTEX_ALPHA,
-        vertex_stroke_color=DEFAULTS._DEFAULT_VERTEX_STROKE_COLOR,
-        vertex_stroke_width=DEFAULTS._DEFAULT_VERTEX_STROKE_WIDTH,
-        vertex_stroke_alpha=DEFAULTS._DEFAULT_VERTEX_STROKE_ALPHA,
-        # Arrow
-        arrow_color=DEFAULTS._DEFAULT_ARROW_COLOR,
-        arrow_width=DEFAULTS._DEFAULT_ARROW_WIDTH,
-        arrow_length=DEFAULTS._DEFAULT_ARROW_LENGTH,
-        arrow_style=DEFAULTS._DEFAULT_ARROW_STYLE,
-        arrow_cap_style=DEFAULTS._DEFAULT_ARROW_CAP_STYLE,
-        arrow_position=DEFAULTS._DEFAULT_ARROW_POSITION,
-        arrow_alpha=DEFAULTS._DEFAULT_ARROW_ALPHA,
-        # Labels
-        label_endpoints=DEFAULTS._DEFAULT_LABEL_ENDPOINTS,
-        label_arcs=DEFAULTS._DEFAULT_LABEL_ARCS,
-        label_nodes=DEFAULTS._DEFAULT_LABEL_NODES,
-        label_color=DEFAULTS._DEFAULT_LABEL_COLOR,
-        label_font_size=DEFAULTS._DEFAULT_LABEL_FONT_SIZE,
-        label_font_family=DEFAULTS._DEFAULT_LABEL_FONT_FAMILY,
-        label_horizontal_alignment=DEFAULTS._DEFAULT_LABEL_HORIZONTAL_ALIGNMENT,
-        label_vertical_alignment=DEFAULTS._DEFAULT_LABEL_VERTICAL_ALIGNMENT,
-        label_alpha=DEFAULTS._DEFAULT_LABEL_ALPHA,
-        # Title
-        title=DEFAULTS._DEFAULT_TITLE,  # bool or string
-        title_color=DEFAULTS._DEFAULT_TITLE_COLOR,
-        title_font_size=DEFAULTS._DEFAULT_TITLE_FONT_SIZE,
-        title_font_family=DEFAULTS._DEFAULT_TITLE_FONT_FAMILY,
-        title_alpha=DEFAULTS._DEFAULT_TITLE_ALPHA,
-        # Other
-        show_circle_packing=DEFAULTS._DEFAULT_SHOW_CIRCLE_PACKING,
-        padding_fraction=DEFAULTS._DEFAULT_PADDING_FRACTION,
-        show_axis=DEFAULTS._DEFAULT_SHOW_AXIS
-    ):
-    args = dict(locals())
-    from matplotlib import pyplot as plt
-    args = {k: v for k, v in args.items() if k not in ("filename")}
-    draw(**args, show=False)
-    plt.savefig(filename, bbox_inches="tight", pad_inches=0.05, dpi=plt.gcf().dpi)
-    plt.close()
+    k: Diagram,
+    filename: str,
+    ax=None,
+    rotation=DEFAULTS._DEFAULT_ROTATION,  # degrees, counterclockwise
+    # Arc
+    arc_color=DEFAULTS._DEFAULT_ARC_COLOR,
+    arc_width=DEFAULTS._DEFAULT_ARC_WIDTH,
+    arc_style=DEFAULTS._DEFAULT_ARC_STYLE,
+    arc_alpha=DEFAULTS._DEFAULT_ARC_ALPHA,
+    arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
+    arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
+    arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
+    gap=DEFAULTS._DEFAULT_GAP,
+    cmap=DEFAULTS._DEFAULT_CMAP,
+    # Vertex
+    vertex_color=DEFAULTS._DEFAULT_VERTEX_COLOR,
+    vertex_size=DEFAULTS._DEFAULT_VERTEX_SIZE,
+    vertex_alpha=DEFAULTS._DEFAULT_VERTEX_ALPHA,
+    vertex_stroke_color=DEFAULTS._DEFAULT_VERTEX_STROKE_COLOR,
+    vertex_stroke_width=DEFAULTS._DEFAULT_VERTEX_STROKE_WIDTH,
+    vertex_stroke_alpha=DEFAULTS._DEFAULT_VERTEX_STROKE_ALPHA,
+    # Arrow
+    arrow_color=DEFAULTS._DEFAULT_ARROW_COLOR,
+    arrow_width=DEFAULTS._DEFAULT_ARROW_WIDTH,
+    arrow_length=DEFAULTS._DEFAULT_ARROW_LENGTH,
+    arrow_style=DEFAULTS._DEFAULT_ARROW_STYLE,
+    arrow_cap_style=DEFAULTS._DEFAULT_ARROW_CAP_STYLE,
+    arrow_position=DEFAULTS._DEFAULT_ARROW_POSITION,
+    arrow_alpha=DEFAULTS._DEFAULT_ARROW_ALPHA,
+    # Labels
+    label_endpoints=DEFAULTS._DEFAULT_LABEL_ENDPOINTS,
+    label_arcs=DEFAULTS._DEFAULT_LABEL_ARCS,
+    label_nodes=DEFAULTS._DEFAULT_LABEL_NODES,
+    label_color=DEFAULTS._DEFAULT_LABEL_COLOR,
+    label_font_size=DEFAULTS._DEFAULT_LABEL_FONT_SIZE,
+    label_font_family=DEFAULTS._DEFAULT_LABEL_FONT_FAMILY,
+    label_horizontal_alignment=DEFAULTS._DEFAULT_LABEL_HORIZONTAL_ALIGNMENT,
+    label_vertical_alignment=DEFAULTS._DEFAULT_LABEL_VERTICAL_ALIGNMENT,
+    label_alpha=DEFAULTS._DEFAULT_LABEL_ALPHA,
+    # Title
+    title=DEFAULTS._DEFAULT_TITLE,  # bool or string
+    title_color=DEFAULTS._DEFAULT_TITLE_COLOR,
+    title_font_size=DEFAULTS._DEFAULT_TITLE_FONT_SIZE,
+    title_font_family=DEFAULTS._DEFAULT_TITLE_FONT_FAMILY,
+    title_alpha=DEFAULTS._DEFAULT_TITLE_ALPHA,
+    # Other
+    show_circle_packing=DEFAULTS._DEFAULT_SHOW_CIRCLE_PACKING,
+    padding_fraction=DEFAULTS._DEFAULT_PADDING_FRACTION,
+    show_axis=DEFAULTS._DEFAULT_SHOW_AXIS,
+) -> None:
+    """Save the drawing of a diagram to a file. The format is given by the extension, e.g. "png", "pdf", or "svg".
+
+    Args:
+        k: Diagram.
+        filename: Path of the file.
+        ax: Matplotlib axes, if given, save the whole figure of the axes.
+
+    For other parameters, see :func:`~knotpy.drawing.draw.draw`.
+
+    Example:
+        >>> import knotpy as kp
+        >>> kp.save_drawing(kp.knot("4_1"), "4_1.png")  # doctest: +SKIP
+    """
+    options = dict(locals())
+    for key in ("k", "filename", "ax"):
+        del options[key]
+
+    import matplotlib.pyplot as plt
+
+    if ax is not None:
+        draw(k, ax=ax, show=False, **options)
+        ax.figure.savefig(filename, bbox_inches="tight", pad_inches=0.05, dpi=ax.figure.dpi)
+        return
+
+    fig, ax = plt.subplots(constrained_layout=True)
+    try:
+        draw(k, ax=ax, show=False, **options)
+        fig.savefig(filename, bbox_inches="tight", pad_inches=0.05, dpi=fig.dpi)
+    finally:
+        plt.close(fig)

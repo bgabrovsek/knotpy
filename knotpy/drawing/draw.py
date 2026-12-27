@@ -1,959 +1,683 @@
-"""
-Drawing planar diagrams using Matplotlib.
+"""Drawing of diagrams with Matplotlib.
 
-This module renders planar diagrams given a geometric layout.
-It draws arcs/segments, endpoints (with gaps at undercrossings), vertices,
-orientation arrows, and optional labels.
-
-
-Notes
------
-- Layouts are expected to be produced by `knotpy.drawing.layout_circle_packing`.
-- Elements in the layout are instances of `CircularArc` or `Segment`.
-- A small gap is rendered at underpassing endpoints of crossings to visualize
-  over/under information.
+The elements are drawn from a layout, see :mod:`knotpy.drawing.layout_circle_packing`. The under-passing endpoints of
+crossings are shortened by a small gap. Nodes and endpoints with the attribute ``_support=True`` are not drawn.
 """
 
+from __future__ import annotations
 
-import math
-
-from knotpy import sanity_check
-from knotpy.classes.endpoint import IngoingEndpoint
-from knotpy.classes import Crossing
-from knotpy.algorithms.disjoint_union import disjoint_union_decomposition
-from knotpy.classes.planardiagram import Diagram  # alias: PlanarDiagram | OrientedPlanarDiagram
-from knotpy.drawing.layout_circle_packing import layout_circle_packing
-from knotpy.utils.geometry import CircularArc, Segment, middle
-from knotpy.drawing.alignment import align_layouts
-from knotpy.drawing._support import _add_support_arcs, non_leaf_bridges, _visible
-from knotpy.algorithms.topology import edges
-
-
-__all__ = [
-    "draw",
-    "draw_from_layout",
-]
-__version__ = "0.2"
+__all__ = ["draw", "draw_from_layout"]
+__version__ = "1.0"
 __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
-import knotpy.drawing.drawing_defaults as DEFAULTS
+import math
+from collections.abc import Hashable, Iterable
 
+import knotpy.drawing.drawing_defaults as DEFAULTS
+from knotpy.algorithms.disjoint_union import disjoint_union_decomposition
+from knotpy.algorithms.sanity import sanity_check
+from knotpy.algorithms.topology import _is_vertex_an_unknot, edges
+from knotpy.classes.endpoint import Arc, Endpoint, IngoingEndpoint
+from knotpy.classes.node import Crossing
+from knotpy.classes.planardiagram import Diagram
+from knotpy.drawing._support import _add_support_arcs, _visible
+from knotpy.drawing.alignment import align_layouts
+from knotpy.drawing.layout_circle_packing import layout_circle_packing
+from knotpy.utils.geometry import CircularArc, Segment, middle
+
+# colors of endpoints with integer colors
 _std_colors = [
     "tab:blue", "tab:orange", "tab:green", "tab:red", "tab:purple",
-    "tab:brown", "tab:pink", "tab:gray", "tab:olive", "tab:cyan"]
+    "tab:brown", "tab:pink", "tab:gray", "tab:olive", "tab:cyan",
+]
 
-def _mpl_axes():
-    """Local Matplotlib imports to keep package import time low."""
-    import matplotlib.pyplot as plt
-    from matplotlib.axes import Axes  # noqa: F401  # type-only style import
-    return plt
 
-def _endpoint_and_arc_colors(k:Diagram, cmap):
-    """Return a dictionary where keys are elements (endpoints or arcs) and values are RGBA colors according to the cmap."""
-    from matplotlib.pyplot import get_cmap
-    if cmap is None:
-        return None
-    if isinstance(cmap, str):
-        cmap = get_cmap(cmap)
-    result = {}
-    all_edges = edges(k)
-    for edge in all_edges:
-        seq = [_ for i in range(len(edge) - 1) for _ in (edge[i], frozenset([edge[i], edge[i + 1]]))] + [edge[-1]]
-        for i, item in enumerate(seq):
-            result[item] = cmap(i / (len(seq) - 1))
+def _current_axes(ax=None):
+    """Return ``ax``, or the current axes if it is None."""
+    import matplotlib.pyplot as plt  # imported here to keep the import of knotpy fast
+
+    return plt.gca() if ax is None else ax
+
+
+def _visible_edges(k: Diagram) -> list[list[Endpoint]]:
+    """Return the edges (see :func:`~knotpy.algorithms.topology.edges`) without support, joined at support nodes."""
+    paths = [path for path in edges(k) if _visible(path[0])]
+    result = []
+    while paths:
+        path = paths.pop(next((i for i, p in enumerate(paths) if _visible(k.nodes[p[0].node])), 0))
+        while not _visible(k.nodes[path[-1].node]):
+            i, next_path = next(
+                ((i, p if p[0].node == path[-1].node else p[::-1]) for i, p in enumerate(paths)
+                 if path[-1].node in (p[0].node, p[-1].node)), (None, None)
+            )
+            if next_path is None:
+                break
+            path = path + next_path
+            del paths[i]
+        result.append(path)
     return result
 
 
+def _endpoint_and_arc_colors(k: Diagram, cmap) -> dict[Endpoint | Arc, tuple]:
+    """Return the colors of endpoints and arcs, which change along each edge according to the colormap.
+
+    If ``cmap`` is None, return an empty dictionary.
+    """
+    if cmap is None:
+        return {}
+    if isinstance(cmap, str):
+        from matplotlib.pyplot import get_cmap
+        cmap = get_cmap(cmap)
+
+    colors = {}
+    for edge in _visible_edges(k):
+        elements = [edge[0]]
+        for ep1, ep2 in zip(edge, edge[1:]):
+            elements += [frozenset((ep1, ep2)), ep2]
+        for i, element in enumerate(elements):
+            colors[element] = cmap(i / (len(elements) - 1))
+    return colors
+
+
+def _element_color(*endpoints: Endpoint, default):
+    """Return the attribute "color" of the first endpoint that has it, or the default color."""
+    color = next((ep.attr["color"] for ep in endpoints if "color" in ep.attr), default)
+    return _std_colors[color % len(_std_colors)] if isinstance(color, int) else color
+
+
+def _sorted_arc(arc: Arc) -> list[Endpoint]:
+    """Return the endpoints of the arc in a fixed order."""
+    return sorted(arc, key=str)
+
+
+def _draw_element(ax, element, cut=False, **kwargs) -> None:
+    """Draw a circular arc or a segment. The keyword arguments are passed to Matplotlib.
+
+    The ends of a segment are extended by half of the line width, except if ``cut`` is True, i.e. if the segment is
+    shortened at an under-passing.
+    """
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Arc as ArcPatch
+
+    if isinstance(element, CircularArc):
+        ax.add_patch(ArcPatch(
+            xy=(element.center.real, element.center.imag),
+            width=2 * element.radius,
+            height=2 * element.radius,
+            theta1=math.degrees(element.theta1),
+            theta2=math.degrees(element.theta2),
+            **kwargs,
+        ))
+    elif isinstance(element, Segment):
+        if cut:
+            kwargs["solid_capstyle"] = "butt"
+        ax.add_line(Line2D((element.A.real, element.B.real), (element.A.imag, element.B.imag), **kwargs))
+
+
 def draw_arcs(
-        k: Diagram,
-        layout: dict,
-        arcs_to_draw: list | None = None,
-        ax=None,
-        arc_color=DEFAULTS._DEFAULT_ARC_COLOR,
-        arc_width=DEFAULTS._DEFAULT_ARC_WIDTH,
-        arc_style=DEFAULTS._DEFAULT_ARC_STYLE,
-        arc_alpha=DEFAULTS._DEFAULT_ARC_ALPHA,
-        arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
-        arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
-        arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
-        cmap=DEFAULTS._DEFAULT_CMAP,
-    ):
-    """Draw circular arcs and straight segments corresponding to diagram arcs.
+    k: Diagram,
+    layout: dict,
+    arcs_to_draw: Iterable[Arc] | None = None,
+    ax=None,
+    arc_color=DEFAULTS._DEFAULT_ARC_COLOR,
+    arc_width=DEFAULTS._DEFAULT_ARC_WIDTH,
+    arc_style=DEFAULTS._DEFAULT_ARC_STYLE,
+    arc_alpha=DEFAULTS._DEFAULT_ARC_ALPHA,
+    arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
+    arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
+    arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
+    cmap=DEFAULTS._DEFAULT_CMAP,
+) -> None:
+    """Draw the arcs. An arc is only the middle part of the strand, see :func:`draw_endpoints` for the other two parts.
 
     Args:
-        k (Diagram): Diagram whose arcs will be drawn.
-        layout (dict): Mapping from each arc (frozenset of two endpoints) to a
-            `CircularArc` or `Segment`.
-        arcs_to_draw (list | None): Subset of arcs to draw. If None, draw all `k.arcs`.
-        ax: Optional Matplotlib axes. If None, uses `plt.gca()`.
+        k: Diagram.
+        layout: Layout of the diagram, arcs that are not in the layout are skipped.
+        arcs_to_draw: Arcs, if None, draw all arcs.
+        ax: Matplotlib axes, if None, use the current axes.
     """
-
-
-    from matplotlib.patches import Arc
-    from matplotlib.lines import Line2D
-    plt = _mpl_axes()
-    element_colors = None
-
-    if ax is None:
-        ax = plt.gca()
-
+    ax = _current_axes(ax)
     colors = _endpoint_and_arc_colors(k, cmap)
 
-    if arcs_to_draw is None:
-        arcs_to_draw = list(k.arcs)
-
-    for arc in arcs_to_draw:
-        if arc not in layout:
-            continue
-        g_element = layout[arc]
-        color = arc_color if colors is None or arc not in colors else colors[arc]
-
-        # are arcs colored?
-        ep1, ep2 = arc
-        ep_color = ep2.attr.get("color", ep1.attr.get("color", color))
-        if isinstance(ep_color, int):
-            ep_color = _std_colors[ep_color % len(_std_colors)]
-
-        #print("arc draw:", arc)
-
-        if isinstance(g_element, CircularArc):
-
-            if arc_stroke_width:
-                # border around the arc
-                ax.add_patch(
-                    Arc(
-                        xy=(g_element.center.real, g_element.center.imag),
-                        width=2 * g_element.radius,
-                        height=2 * g_element.radius,
-                        theta1=math.degrees(g_element.theta1),
-                        theta2=math.degrees(g_element.theta2),
-                        color=arc_stroke_color,
-                        linewidth=arc_width + arc_stroke_width * 2,
-                        linestyle="solid",
-                        alpha=arc_stroke_alpha,
-                        zorder=DEFAULTS._Z_ARC_STROKE,
-                    )
-                )
-
-            ax.add_patch(
-                Arc(
-                    xy=(g_element.center.real, g_element.center.imag),
-                    width=2 * g_element.radius,
-                    height=2 * g_element.radius,
-                    theta1=math.degrees(g_element.theta1),
-                    theta2=math.degrees(g_element.theta2),
-                    color=ep_color,#color,
-                    linewidth=arc_width,
-                    linestyle=arc_style,
-                    alpha=arc_alpha,
-                    zorder=DEFAULTS._Z_ARC,
-                )
-            )
-
-        elif isinstance(g_element, Segment):
-
-            if arc_stroke_width:
-                # border around the arc
-                ax.add_line(
-                    Line2D(
-                        (g_element.A.real, g_element.B.real),
-                        (g_element.A.imag, g_element.B.imag),
-                        color=ep_color,
-                        linewidth=arc_width + arc_stroke_width * 2,
-                        linestyle="solid",
-                        alpha=arc_stroke_alpha,
-                        zorder=DEFAULTS.DEFAULTS._Z_ARC_STROKE,
-                    )
-                )
-
-            ax.add_line(
-                Line2D(
-                    (g_element.A.real, g_element.B.real),
-                    (g_element.A.imag, g_element.B.imag),
-                    color=ep_color,
-                    linewidth=arc_width,
-                    linestyle=arc_style,
-                    alpha=arc_alpha,
-                    zorder=DEFAULTS._Z_ARC,
-                )
-            )
-
-
-def _is_start(element, point):
-    """Return True if `point` is closer to the start of `element` than to its end."""
-    if isinstance(element, CircularArc):
-        return abs(element(element.theta1) - point) < abs(element(element.theta2) - point)
-    if isinstance(element, Segment):
-        return abs(element(element.A) - point) < abs(element(element.B) - point)
-    raise ValueError(f"Unsupported element type: {type(element)}")
+    for arc in k.arcs if arcs_to_draw is None else arcs_to_draw:
+        element = layout.get(arc)
+        color = _element_color(*_sorted_arc(arc), default=colors.get(arc, arc_color))
+        if arc_stroke_width:
+            _draw_element(ax, element, color=arc_stroke_color, linewidth=arc_width + arc_stroke_width * 2,
+                          linestyle="solid", alpha=arc_stroke_alpha, zorder=DEFAULTS._Z_ARC_STROKE)
+        _draw_element(ax, element, color=color, linewidth=arc_width, linestyle=arc_style, alpha=arc_alpha,
+                      zorder=DEFAULTS._Z_ARC)
 
 
 def draw_endpoints(
-        k: Diagram,
-        layout: dict,
-        endpoints_to_draw: list | None = None,
-        ax=None,
-        arc_color=DEFAULTS._DEFAULT_ARC_COLOR,
-        arc_width=DEFAULTS._DEFAULT_ARC_WIDTH,
-        arc_style=DEFAULTS._DEFAULT_ARC_STYLE,
-        arc_alpha=DEFAULTS._DEFAULT_ARC_ALPHA,
-        arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
-        arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
-        arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
-        gap=DEFAULTS._DEFAULT_GAP,
-        cmap=DEFAULTS._DEFAULT_CMAP,
-    ):
-    """Draw endpoint-adjacent sub-arcs for all endpoints, adding gaps under crossings.
+    k: Diagram,
+    layout: dict,
+    endpoints_to_draw: Iterable[Endpoint] | None = None,
+    ax=None,
+    arc_color=DEFAULTS._DEFAULT_ARC_COLOR,
+    arc_width=DEFAULTS._DEFAULT_ARC_WIDTH,
+    arc_style=DEFAULTS._DEFAULT_ARC_STYLE,
+    arc_alpha=DEFAULTS._DEFAULT_ARC_ALPHA,
+    arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
+    arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
+    arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
+    gap=DEFAULTS._DEFAULT_GAP,
+    cmap=DEFAULTS._DEFAULT_CMAP,
+) -> None:
+    """Draw the parts of the strands between the nodes and the arcs.
 
     Args:
-        k (Diagram): Diagram whose endpoint sub-arcs will be drawn.
-        layout (dict): Mapping from endpoint to `CircularArc` or `Segment` (or None).
-        endpoints_to_draw (list | None): Subset of endpoints to draw. If None, draw all endpoints.
-        gap (float): Width of the gap carved out at under-passing endpoints of crossings.
-        ax: Optional Matplotlib axes. If None, uses `plt.gca()`.
-
-    Notes:
-        Uses a small shortening near under-passing endpoints (even positions) to visualize over/under.
+        k: Diagram.
+        layout: Layout of the diagram.
+        endpoints_to_draw: Endpoints, if None, draw all endpoints.
+        ax: Matplotlib axes, if None, use the current axes.
+        gap: Length that is cut off at the under-passing endpoints (even positions) of crossings.
     """
-    plt = _mpl_axes()
-    from matplotlib.patches import Arc
-    from matplotlib.lines import Line2D
+    ax = _current_axes(ax)
+    colors = _endpoint_and_arc_colors(k, cmap)
 
-    if ax is None:
-        ax = plt.gca()
-
-    colors = _endpoint_and_arc_colors(k, cmap)  # TODO: do not call this again, somehow pass it
-
-    if endpoints_to_draw is None:
-        endpoints_to_draw = list(k.endpoints)
-
-    for ep in endpoints_to_draw:
-
-        if not _visible(ep):
+    for ep in k.endpoints if endpoints_to_draw is None else endpoints_to_draw:
+        element = layout.get(ep)
+        if element is None or not _visible(ep):
             continue
 
-        #print("PLOT", ep)
-
-        g_arc = layout[ep]
-        color = arc_color if colors is None or ep not in colors else colors[ep]
-
-        ep_color = ep.attr.get("color", color)
-        if isinstance(ep_color, int):
-            ep_color = _std_colors[ep_color % len(_std_colors)]
-
+        color = _element_color(ep, default=colors.get(ep, arc_color))
         z, z_stroke = DEFAULTS._Z_ENDPOINT_UNDER, DEFAULTS._Z_ENDPOINT_STROKE_UNDER
-        # Shorten at under-passing endpoints of crossings (even positions).
-        if ep.node in k.crossings:
-            # make a gap for under-passing endpoints
-            if gap > 0 and not ep.position % 2 and g_arc is not None:
-                g_arc = g_arc.shorten(gap, side="A", inplace=False)
-            # increase z-value for over-passing endpoint
+        cut = False
+        if isinstance(k.nodes[ep.node], Crossing):
             if ep.position % 2:
                 z, z_stroke = DEFAULTS._Z_ENDPOINT_OVER, DEFAULTS._Z_ENDPOINT_STROKE_OVER
+            elif gap > 0:
+                element = element.shorten(gap, side="A")
+                cut = True
 
-        if isinstance(g_arc, CircularArc):
-
-            if arc_stroke_width:
-                ax.add_patch(
-                    Arc(
-                        xy=(g_arc.center.real, g_arc.center.imag),
-                        width=2 * g_arc.radius,
-                        height=2 * g_arc.radius,
-                        theta1=math.degrees(g_arc.theta1),
-                        theta2=math.degrees(g_arc.theta2),
-                        color=arc_stroke_color,
-                        linewidth=arc_width + arc_stroke_width * 2,
-                        linestyle="solid",
-                        alpha=arc_stroke_alpha,
-                        zorder=z_stroke,
-                    )
-                )
-
-            ax.add_patch(
-                Arc(
-                    xy=(g_arc.center.real, g_arc.center.imag),
-                    width=2 * g_arc.radius,
-                    height=2 * g_arc.radius,
-                    theta1=math.degrees(g_arc.theta1),
-                    theta2=math.degrees(g_arc.theta2),
-                    color=ep_color,
-                    linewidth=arc_width,
-                    linestyle=arc_style,
-                    alpha=arc_alpha,
-                    zorder=z,
-                )
-            )
-        elif isinstance(g_arc, Segment):
-
-            if arc_stroke_width:
-                ax.add_line(
-                    Line2D(
-                        (g_arc.A.real, g_arc.B.real),
-                        (g_arc.A.imag, g_arc.B.imag),
-                        color=arc_stroke_color,
-                        linewidth=arc_width + arc_stroke_width * 2,
-                        linestyle="solid",
-                        alpha=arc_stroke_alpha,
-                        zorder=z_stroke,
-                    )
-                )
-
-            ax.add_line(
-                Line2D(
-                    (g_arc.A.real, g_arc.B.real),
-                    (g_arc.A.imag, g_arc.B.imag),
-                    color=ep_color,
-                    linewidth=arc_width,
-                    linestyle=arc_style,
-                    alpha=arc_alpha,
-                    zorder=z,
-                )
-            )
+        if arc_stroke_width:
+            _draw_element(ax, element, cut, color=arc_stroke_color, linewidth=arc_width + arc_stroke_width * 2,
+                          linestyle="solid", alpha=arc_stroke_alpha, zorder=z_stroke)
+        _draw_element(ax, element, cut, color=color, linewidth=arc_width, linestyle=arc_style, alpha=arc_alpha,
+                      zorder=z)
 
 
 def draw_vertices(
-        k: Diagram,
-        layout: dict,
-        vertices_to_draw: list | None = None,
-        ax=None,
-        vertex_color=DEFAULTS._DEFAULT_VERTEX_COLOR,
-        vertex_size=DEFAULTS._DEFAULT_VERTEX_SIZE,
-        vertex_alpha=DEFAULTS._DEFAULT_VERTEX_ALPHA,
-        vertex_stroke_color=DEFAULTS._DEFAULT_VERTEX_STROKE_COLOR,
-        vertex_stroke_width=DEFAULTS._DEFAULT_VERTEX_STROKE_WIDTH,
-        vertex_stroke_alpha=DEFAULTS._DEFAULT_VERTEX_STROKE_ALPHA,
-    ):
-
-    #print("draw v", k)
-
-    """Draw solid disks for vertex nodes.
+    k: Diagram,
+    layout: dict,
+    vertices_to_draw: Iterable[Hashable] | None = None,
+    ax=None,
+    vertex_color=DEFAULTS._DEFAULT_VERTEX_COLOR,
+    vertex_size=DEFAULTS._DEFAULT_VERTEX_SIZE,
+    vertex_alpha=DEFAULTS._DEFAULT_VERTEX_ALPHA,
+    vertex_stroke_color=DEFAULTS._DEFAULT_VERTEX_STROKE_COLOR,
+    vertex_stroke_width=DEFAULTS._DEFAULT_VERTEX_STROKE_WIDTH,
+    vertex_stroke_alpha=DEFAULTS._DEFAULT_VERTEX_STROKE_ALPHA,
+) -> None:
+    """Draw the vertices as disks.
 
     Args:
-        k (Diagram): Diagram whose vertices will be drawn.
-        layout (dict): Mapping from node -> complex center for vertices.
-        vertices_to_draw (list | None): Subset of vertices to draw. If None, draw all vertices.
-        ax: Optional Matplotlib axes. If None, uses `plt.gca()`.
+        k: Diagram.
+        layout: Layout of the diagram, vertices that are not in the layout are skipped.
+        vertices_to_draw: Vertices, if None, draw all vertices except the ones that represent an unknot.
+        ax: Matplotlib axes, if None, use the current axes.
     """
-    plt = _mpl_axes()
+    from matplotlib.colors import to_rgba
+    from matplotlib.patches import Circle
 
-    if ax is None:
-        ax = plt.gca()
+    ax = _current_axes(ax)
+    if vertex_stroke_alpha is None:
+        vertex_stroke_alpha = vertex_alpha
 
     if vertices_to_draw is None:
-        vertices_to_draw = list(k.vertices)
-
-    vertices_to_draw = [v for v in vertices_to_draw if v in layout]
-    """
-     edgecolor=None,
-                 facecolor=None,
-                 color=None,
-                 linewidth=None,
-                 linestyle=None,
-                 antialiased=None,
-                 hatch=None,
-                 fill=True,
-                 capstyle=None,
-                 joinstyle=None,
-                 """
+        vertices_to_draw = [v for v in k.vertices if not _is_vertex_an_unknot(k, v)]
 
     for v in vertices_to_draw:
-        xy = layout[v]
+        xy = layout.get(v)
         if xy is None:
             continue
-        ax.add_patch(
-            plt.Circle(
-                xy=(xy.real, xy.imag),
-                radius=vertex_size / 2,
-                facecolor=vertex_color,
-                alpha=vertex_alpha,
-                edgecolor=vertex_stroke_color,
-                linewidth=vertex_stroke_width,
-                zorder=DEFAULTS._Z_VERTEX,
-            )
-        )
+        ax.add_patch(Circle(
+            xy=(xy.real, xy.imag),
+            radius=vertex_size / 2,
+            facecolor=to_rgba(vertex_color, vertex_alpha),
+            edgecolor=to_rgba(vertex_stroke_color, vertex_stroke_alpha),
+            linewidth=vertex_stroke_width,
+            zorder=DEFAULTS._Z_VERTEX,
+        ))
+
+
+def _arrow_head_and_tail(k: Diagram, layout: dict, ep: Endpoint, length: float) -> tuple[complex, complex] | None:
+    """Return the head and the tail of the arrow on the arc of an ingoing endpoint, or None if the arc is not drawn."""
+    arc = k.arcs[ep]
+    element = layout.get(arc)
+    if element is None:  # the arc of a leaf is drawn by the endpoint at the leaf
+        element = next((layout.get(e) for e in arc if k.degree(e.node) == 1), None)
+    if element is None or layout.get(ep) is None:
+        return None
+
+    # is the start of the element closer to the endpoint?
+    end = layout[ep.node] if element is layout[ep] else layout[ep].B
+    is_reversed = abs(element.A - end) < abs(element.B - end)
+
+    if isinstance(element, CircularArc):
+        angle = length / element.radius
+        return element.A, element(element.theta1 + (angle if is_reversed else -angle))
+
+    direction = (element.B - element.A) / element.length() * (-1 if is_reversed else 1)
+    return middle(element) + 0.5 * length * direction, middle(element) - 0.5 * length * direction
 
 
 def draw_arrows(
-        k: Diagram,
-        layout: dict,
-        endpoint_to_draw: list | None = None,
-        ax=None,
-        arrow_line_width=DEFAULTS._DEFAULT_ARC_WIDTH,
-        arrow_color=DEFAULTS._DEFAULT_ARROW_COLOR,
-        arrow_width=DEFAULTS._DEFAULT_ARROW_WIDTH,
-        arrow_length=DEFAULTS._DEFAULT_ARROW_LENGTH,
-        arrow_style=DEFAULTS._DEFAULT_ARROW_STYLE,
-        arrow_cap_style=DEFAULTS._DEFAULT_ARROW_CAP_STYLE,
-        arrow_position=DEFAULTS._DEFAULT_ARROW_POSITION,
-        arrow_alpha=DEFAULTS._DEFAULT_ARROW_ALPHA,
-        arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
-        arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
-        arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
-        cmap=DEFAULTS._DEFAULT_CMAP,
-):
-    """Draw orientation arrows along arcs (for ingoing endpoints).
+    k: Diagram,
+    layout: dict,
+    endpoints_to_draw: Iterable[Endpoint] | None = None,
+    ax=None,
+    arrow_line_width=DEFAULTS._DEFAULT_ARC_WIDTH,
+    arrow_color=DEFAULTS._DEFAULT_ARROW_COLOR,
+    arrow_width=DEFAULTS._DEFAULT_ARROW_WIDTH,
+    arrow_length=DEFAULTS._DEFAULT_ARROW_LENGTH,
+    arrow_style=DEFAULTS._DEFAULT_ARROW_STYLE,
+    arrow_cap_style=DEFAULTS._DEFAULT_ARROW_CAP_STYLE,
+    arrow_position=DEFAULTS._DEFAULT_ARROW_POSITION,
+    arrow_alpha=DEFAULTS._DEFAULT_ARROW_ALPHA,
+    arc_color=DEFAULTS._DEFAULT_ARC_COLOR,
+    arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
+    arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
+    arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
+    cmap=DEFAULTS._DEFAULT_CMAP,
+) -> None:
+    """Draw an arrow on each arc of an oriented diagram.
 
     Args:
-        k (Diagram): Diagram whose orientation will be drawn.
-        layout (dict): Mapping for arcs and endpoints to their geometric elements.
-        endpoint_to_draw (list | None): Optional subset of endpoints; if None, all endpoints are considered.
-        position (str): Where to place arrows. Currently only "middle" is supported.
-        style (str): "open" (V-shaped) or "closed" (filled triangle).
-        ax: Optional Matplotlib axes. If None, uses `plt.gca()`.
+        k: Diagram, in an unoriented diagram there are no arrows.
+        layout: Layout of the diagram.
+        endpoints_to_draw: Endpoints, if None, consider all endpoints. The arrows are on the arcs of the ingoing ones.
+        ax: Matplotlib axes, if None, use the current axes.
+        arrow_style: "open" (V-shaped) or "closed" (filled triangle).
+        arrow_position: Currently only "middle" is supported.
+
+    Raises:
+        ValueError: If the arrow style is not supported.
     """
-    plt = _mpl_axes()
-    from matplotlib.patches import Polygon
     from matplotlib.lines import Line2D
+    from matplotlib.patches import Polygon
 
-    if ax is None:
-        ax = plt.gca()
+    if arrow_style not in ("open", "closed"):
+        raise ValueError(f"Unsupported arrow style: {arrow_style}")
+    if arrow_position != "middle":
+        return
 
-    colors = _endpoint_and_arc_colors(k, cmap)  # TODO: do not call this again, somehow pass it
+    ax = _current_axes(ax)
+    colors = _endpoint_and_arc_colors(k, cmap)
 
-    if endpoint_to_draw is None:
-        endpoint_to_draw = list(k.endpoints)
-    endpoint_to_draw = [k.endpoint_from_pair(ep) for ep in endpoint_to_draw]
-    endpoint_to_draw = [ep for ep in endpoint_to_draw if type(ep) is IngoingEndpoint]
+    for ep in k.endpoints if endpoints_to_draw is None else map(k.endpoint_from_pair, endpoints_to_draw):
+        if not isinstance(ep, IngoingEndpoint):
+            continue
+        arrow = _arrow_head_and_tail(k, layout, ep, arrow_length)
+        if arrow is None:
+            continue
 
-    if arrow_position == "middle":
-        for arc in k.arcs:
-            if arc not in layout:
-                continue
-            ep1, ep2 = arc
-            ep = ep1 if ep1 in endpoint_to_draw else (ep2 if ep2 in endpoint_to_draw else None)
-            if not ep:
-                continue
+        head, tail = arrow
+        side = 1j * (tail - head) / abs(tail - head) * (arrow_width * 0.5)
+        points = [(z.real, z.imag) for z in (tail + side, head, tail - side)]
+        color = arrow_color
+        if color is None:
+            color = _element_color(*_sorted_arc(k.arcs[ep]), default=colors.get(ep, arc_color))
 
-            element = layout[arc]
-            color = arrow_color if colors is None or ep not in colors else colors[ep]
-            sign = 1 if _is_start(element, layout[ep.node]) else -1
+        if arrow_style == "closed":
+            # TODO: add stroke
+            ax.add_patch(Polygon(points, closed=True, edgecolor="none", facecolor=color, alpha=arrow_alpha, linewidth=0,
+                                 zorder=DEFAULTS._Z_ARROW))
+            continue
 
-            # Arrow geometry on circular arcs/segments.
-            arrow_angle = arrow_length / element.radius
-            a = element(element.theta1)  # arrow head
-            b = element(element.theta1 + sign * arrow_angle)  # arrow tail
-            d = b - a
-            p = 1j * d / abs(d)  # unit perpendicular
-            pts = [b + p * (arrow_width * 0.5), a, b - p * (arrow_width * 0.5)]
-            pts_xy = [(w.real, w.imag) for w in pts]
+        lines = [tuple(zip(*points[:2])), tuple(zip(*points[1:]))]
+        if arc_stroke_width:
+            for x, y in lines:
+                ax.add_line(Line2D(x, y, color=arc_stroke_color, linewidth=arrow_line_width + 2 * arc_stroke_width,
+                                   zorder=DEFAULTS._Z_ENDPOINT_STROKE_UNDER, solid_capstyle=arrow_cap_style,
+                                   alpha=arc_stroke_alpha))
+        for x, y in lines:
+            ax.add_line(Line2D(x, y, color=color, linewidth=arrow_line_width, zorder=DEFAULTS._Z_ARROW,
+                               solid_capstyle=arrow_cap_style, alpha=arrow_alpha))
 
-            if arrow_style == "open":
-                x, y = zip(*pts_xy)
 
-                if arc_stroke_width:
-                    ax.add_line(
-                        Line2D(x[:2], y[:2],
-                               color=arc_stroke_color, linewidth=arrow_line_width + 2 * arc_stroke_width,
-                               zorder=DEFAULTS._Z_ENDPOINT_STROKE_UNDER, solid_capstyle=arrow_cap_style, alpha=arc_stroke_alpha,)
-                    )
-                    ax.add_line(
-                        Line2D(x[1:], y[1:],
-                               color=arc_stroke_color, linewidth=arrow_line_width + 2 * arc_stroke_width,
-                               zorder=DEFAULTS._Z_ENDPOINT_STROKE_UNDER, solid_capstyle=arrow_cap_style, alpha=arc_stroke_alpha )
-                    )
-
-                ax.add_line(
-                    Line2D(x[:2], y[:2],
-                           color=color, linewidth=arrow_line_width,
-                           zorder=DEFAULTS._Z_ARROW, solid_capstyle=arrow_cap_style, alpha=arrow_alpha,)
-                )
-                ax.add_line(
-                    Line2D(x[1:], y[1:],
-                           color=color, linewidth=arrow_line_width,
-                           zorder=DEFAULTS._Z_ARROW, solid_capstyle=arrow_cap_style, alpha=arrow_alpha,)
-                )
-
-            elif arrow_style == "closed":
-                # TODO: add stroke, add z-order
-                ax.add_patch(
-                    Polygon(pts_xy, closed=True, edgecolor="none", facecolor=arrow_color, alpha=arrow_alpha, linewidth=0)
-                )
-            else:
-                raise ValueError(f"Unsupported arrow style: {arrow_style}")
+def _add_label(
+        ax, position: complex, text: str, label_color, label_font_size, label_font_family,
+        label_horizontal_alignment, label_vertical_alignment, label_alpha,
+) -> None:
+    """Write a text at the position."""
+    ax.text(
+        position.real, position.imag, text,
+        color=label_color,
+        fontsize=label_font_size,
+        fontfamily=label_font_family,
+        horizontalalignment=label_horizontal_alignment,
+        verticalalignment=label_vertical_alignment,
+        alpha=label_alpha,
+        zorder=DEFAULTS._Z_TEXT,
+    )
 
 
 def draw_node_labels(
-        k: Diagram,
-        layout: dict,
-        nodes_to_draw: list | None = None,
-        ax=None,
-        label_color=DEFAULTS._DEFAULT_LABEL_COLOR,
-        label_font_size=DEFAULTS._DEFAULT_LABEL_FONT_SIZE,
-        label_font_family=DEFAULTS._DEFAULT_LABEL_FONT_FAMILY,
-        label_horizontal_alignment=DEFAULTS._DEFAULT_LABEL_HORIZONTAL_ALIGNMENT,
-        label_vertical_alignment=DEFAULTS._DEFAULT_LABEL_VERTICAL_ALIGNMENT,
-        label_alpha=DEFAULTS._DEFAULT_LABEL_ALPHA,
-    ):
-    """Annotate nodes (crossings/vertices) with their identifiers.
+    k: Diagram,
+    layout: dict,
+    nodes_to_draw: Iterable[Hashable] | None = None,
+    ax=None,
+    label_color=DEFAULTS._DEFAULT_LABEL_COLOR,
+    label_font_size=DEFAULTS._DEFAULT_LABEL_FONT_SIZE,
+    label_font_family=DEFAULTS._DEFAULT_LABEL_FONT_FAMILY,
+    label_horizontal_alignment=DEFAULTS._DEFAULT_LABEL_HORIZONTAL_ALIGNMENT,
+    label_vertical_alignment=DEFAULTS._DEFAULT_LABEL_VERTICAL_ALIGNMENT,
+    label_alpha=DEFAULTS._DEFAULT_LABEL_ALPHA,
+) -> None:
+    """Write the names of the nodes.
 
     Args:
-        k (Diagram): Diagram whose node labels will be drawn.
-        layout (dict): Mapping node -> complex position for label placement.
-        nodes_to_draw (list | None): Subset of nodes; if None, label all nodes in layout.
-        font_size (int): Font size.
-        font_color (str): Text color.
-        verticalalignment (str): Matplotlib text vertical alignment.
-        horizontalalignment (str): Matplotlib text horizontal alignment.
-        ax: Optional Matplotlib axes. If None, uses `plt.gca()`.
+        k: Diagram.
+        layout: Layout of the diagram, nodes that are not in the layout are skipped.
+        nodes_to_draw: Nodes, if None, label all nodes.
+        ax: Matplotlib axes, if None, use the current axes.
     """
-    plt = _mpl_axes()
-
-    if ax is None:
-        ax = plt.gca()
-
-    if nodes_to_draw is None:
-        nodes_to_draw = list(k.nodes)
-
-    nodes_to_draw = [v for v in nodes_to_draw if v in layout]
-
-    for v in nodes_to_draw:
-        xy = layout[v]
-        if xy is None:
-            continue
-        ax.text(
-            xy.real,
-            xy.imag,
-            str(v),
-            fontsize=label_font_size,
-            color=label_color,
-            alpha=label_alpha,
-            verticalalignment=label_vertical_alignment,
-            horizontalalignment=label_horizontal_alignment,
-            zorder=DEFAULTS._Z_TEXT,
-        )
-        #TODO font family
+    ax = _current_axes(ax)
+    for node in k.nodes if nodes_to_draw is None else nodes_to_draw:
+        if layout.get(node) is not None:
+            _add_label(ax, layout[node], str(node), label_color, label_font_size, label_font_family,
+                       label_horizontal_alignment, label_vertical_alignment, label_alpha)
 
 
 def draw_endpoint_labels(
-        k: Diagram,
-        layout: dict,
-        endpoints_to_draw: list | None = None,
-        ax=None,
-        label_color=DEFAULTS._DEFAULT_LABEL_COLOR,
-        label_font_size=DEFAULTS._DEFAULT_LABEL_FONT_SIZE,
-        label_font_family=DEFAULTS._DEFAULT_LABEL_FONT_FAMILY,
-        label_horizontal_alignment=DEFAULTS._DEFAULT_LABEL_HORIZONTAL_ALIGNMENT,
-        label_vertical_alignment=DEFAULTS._DEFAULT_LABEL_VERTICAL_ALIGNMENT,
-        label_alpha=DEFAULTS._DEFAULT_LABEL_ALPHA,
-    ):
-    """Annotate endpoints with their (node, position) labels near the middle of their sub-arc.
+    k: Diagram,
+    layout: dict,
+    endpoints_to_draw: Iterable[Endpoint] | None = None,
+    ax=None,
+    label_color=DEFAULTS._DEFAULT_LABEL_COLOR,
+    label_font_size=DEFAULTS._DEFAULT_LABEL_FONT_SIZE,
+    label_font_family=DEFAULTS._DEFAULT_LABEL_FONT_FAMILY,
+    label_horizontal_alignment=DEFAULTS._DEFAULT_LABEL_HORIZONTAL_ALIGNMENT,
+    label_vertical_alignment=DEFAULTS._DEFAULT_LABEL_VERTICAL_ALIGNMENT,
+    label_alpha=DEFAULTS._DEFAULT_LABEL_ALPHA,
+) -> None:
+    """Write the names of the endpoints, e.g. "a0", next to the endpoints.
 
     Args:
-        k (Diagram): Diagram whose endpoint labels will be drawn.
-        layout (dict): Mapping endpoint -> `CircularArc` or `Segment`.
-        endpoints_to_draw (list | None): Subset of endpoints; if None, label all.
-        font_size (int): Font size.
-        font_color (str): Text color.
-        verticalalignment (str): Matplotlib text vertical alignment.
-        horizontalalignment (str): Matplotlib text horizontal alignment.
-        ax: Optional Matplotlib axes. If None, uses `plt.gca()`.
+        k: Diagram.
+        layout: Layout of the diagram.
+        endpoints_to_draw: Endpoints, if None, label all endpoints. Endpoints at support nodes are skipped.
+        ax: Matplotlib axes, if None, use the current axes.
     """
-    plt = _mpl_axes()
+    ax = _current_axes(ax)
+    for ep in k.endpoints if endpoints_to_draw is None else map(k.endpoint_from_pair, endpoints_to_draw):
+        if layout.get(ep) is not None and _visible(k.nodes[ep.node]):
+            _add_label(ax, middle(layout[ep]), str(ep), label_color, label_font_size, label_font_family,
+                       label_horizontal_alignment, label_vertical_alignment, label_alpha)
 
-    if ax is None:
-        ax = plt.gca()
 
-    endpoints = list(k.endpoints) if endpoints_to_draw is None else [k.endpoint_from_pair(ep) for ep in endpoints_to_draw]
-
-    for ep in endpoints:
-        garc = layout[ep]
-        if garc is None:
-            continue
-        xy = middle(garc)
-        ax.text(
-            xy.real,
-            xy.imag,
-            str(ep),
-            fontsize=label_font_size,
-            color=label_color,
-            verticalalignment=label_vertical_alignment,
-            horizontalalignment=label_horizontal_alignment,
-            alpha=label_alpha,
-            zorder=DEFAULTS._Z_TEXT,
-        )
-        # TODO font family
+def _original_arc(k: Diagram, arc: Arc) -> Arc:
+    """Return the arc of the diagram without support that contains the given visible arc."""
+    ends = []
+    for ep in arc:
+        while not _visible(k.nodes[ep.node]):
+            ep = k.twin(next(e for e in k.endpoints[ep.node] if _visible(e) and e != ep))
+        ends.append(ep)
+    return frozenset(ends)
 
 
 def draw_arc_labels(
-        k: Diagram,
-        layout: dict,
-        arcs_to_draw: list | None = None,
-        ax=None,
-        label_color=DEFAULTS._DEFAULT_LABEL_COLOR,
-        label_font_size=DEFAULTS._DEFAULT_LABEL_FONT_SIZE,
-        label_font_family=DEFAULTS._DEFAULT_LABEL_FONT_FAMILY,
-        label_horizontal_alignment=DEFAULTS._DEFAULT_LABEL_HORIZONTAL_ALIGNMENT,
-        label_vertical_alignment=DEFAULTS._DEFAULT_LABEL_VERTICAL_ALIGNMENT,
-        label_alpha=DEFAULTS._DEFAULT_LABEL_ALPHA,
-    ):
-    """Annotate arcs by listing their two endpoint labels near the middle of the arc.
+    k: Diagram,
+    layout: dict,
+    arcs_to_draw: Iterable[Arc] | None = None,
+    ax=None,
+    label_color=DEFAULTS._DEFAULT_LABEL_COLOR,
+    label_font_size=DEFAULTS._DEFAULT_LABEL_FONT_SIZE,
+    label_font_family=DEFAULTS._DEFAULT_LABEL_FONT_FAMILY,
+    label_horizontal_alignment=DEFAULTS._DEFAULT_LABEL_HORIZONTAL_ALIGNMENT,
+    label_vertical_alignment=DEFAULTS._DEFAULT_LABEL_VERTICAL_ALIGNMENT,
+    label_alpha=DEFAULTS._DEFAULT_LABEL_ALPHA,
+) -> None:
+    """Write the names of the arcs, e.g. "a0,b1", at the middle of the arcs.
+
+    If an arc is subdivided by support nodes, the label is written once, at the longest part.
 
     Args:
-        k (Diagram): Diagram whose arc labels will be drawn.
-        layout (dict): Mapping arc -> `CircularArc` or `Segment`.
-        arcs_to_draw (list | None): Subset of arcs; if None, label all `k.arcs`.
-        font_size (int): Font size.
-        font_color (str): Text color.
-        verticalalignment (str): Matplotlib text vertical alignment.
-        horizontalalignment (str): Matplotlib text horizontal alignment.
-        ax: Optional Matplotlib axes. If None, uses `plt.gca()`.
+        k: Diagram.
+        layout: Layout of the diagram, arcs that are not in the layout are skipped.
+        arcs_to_draw: Arcs, if None, label all arcs.
+        ax: Matplotlib axes, if None, use the current axes.
     """
-    plt = _mpl_axes()
+    ax = _current_axes(ax)
+    elements = {}
+    for arc in k.arcs if arcs_to_draw is None else arcs_to_draw:
+        if layout.get(arc) is not None:
+            elements.setdefault(_original_arc(k, arc), []).append(layout[arc])
+    for arc, parts in elements.items():
+        longest = max(parts, key=lambda element: element.length())
+        text = ",".join(map(str, _sorted_arc(arc)))
+        _add_label(ax, middle(longest), text, label_color, label_font_size, label_font_family,
+                       label_horizontal_alignment, label_vertical_alignment, label_alpha)
 
-    if ax is None:
-        ax = plt.gca()
 
-    if arcs_to_draw is None:
-        arcs_to_draw = list(k.arcs)
-
-    for arc in arcs_to_draw:
-        garc = layout[arc]
-        if garc is None:
-            continue
-        xy = middle(garc)
-        ax.text(
-            xy.real,
-            xy.imag,
-            ",".join(str(ep) for ep in arc),
-            fontsize=label_font_size,
-            color=label_color,
-            verticalalignment=label_vertical_alignment,
-            horizontalalignment=label_horizontal_alignment,
-            alpha=label_alpha,
-        )
-        # TODO font family
-
-def autoscale_with_padding(ax, pad_frac: float = 0.05):
-    """Autoscale the axes to fit current artists, apply padding, and set equal aspect.
-
-    Args:
-        ax: Matplotlib axes.
-        pad_frac (float): Fractional padding to apply to both x and y ranges.
-    """
+def autoscale_with_padding(ax, pad_frac: float = DEFAULTS._DEFAULT_PADDING_FRACTION) -> None:
+    """Fit the axes to the drawing with equal aspect ratio and add padding, a fraction of the width and height."""
     ax.relim()
     ax.autoscale_view()
 
-    xlim = ax.get_xlim()
-    ylim = ax.get_ylim()
-
-    xpad = (xlim[1] - xlim[0]) * pad_frac
-    ypad = (ylim[1] - ylim[0]) * pad_frac
-
-    ax.set_xlim(xlim[0] - xpad, xlim[1] + xpad)
-    ax.set_ylim(ylim[0] - ypad, ylim[1] + ypad)
-
+    (x0, x1), (y0, y1) = ax.get_xlim(), ax.get_ylim()
+    x_pad, y_pad = (x1 - x0) * pad_frac, (y1 - y0) * pad_frac
+    ax.set_xlim(x0 - x_pad, x1 + x_pad)
+    ax.set_ylim(y0 - y_pad, y1 + y_pad)
     ax.set_aspect("equal", adjustable="box")
 
 
 def draw_from_layout(
-        k: Diagram,
-        layout: dict,
-        ax=None,
-        # Arc
-        arc_color=DEFAULTS._DEFAULT_ARC_COLOR,
-        arc_width=DEFAULTS._DEFAULT_ARC_WIDTH,
-        arc_style=DEFAULTS._DEFAULT_ARC_STYLE,
-        arc_alpha=DEFAULTS._DEFAULT_ARC_ALPHA,
-        arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
-        arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
-        arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
-        gap=DEFAULTS._DEFAULT_GAP,
-        cmap=DEFAULTS._DEFAULT_CMAP,
-        # Vertex
-        vertex_color=DEFAULTS._DEFAULT_VERTEX_COLOR,
-        vertex_size=DEFAULTS._DEFAULT_VERTEX_SIZE,
-        vertex_alpha=DEFAULTS._DEFAULT_VERTEX_ALPHA,
-        vertex_stroke_color=DEFAULTS._DEFAULT_VERTEX_STROKE_COLOR,
-        vertex_stroke_width=DEFAULTS._DEFAULT_VERTEX_STROKE_WIDTH,
-        vertex_stroke_alpha=DEFAULTS._DEFAULT_VERTEX_STROKE_ALPHA,
-        # Arrow
-        arrow_color=DEFAULTS._DEFAULT_ARROW_COLOR,
-        arrow_width=DEFAULTS._DEFAULT_ARROW_WIDTH,
-        arrow_length=DEFAULTS._DEFAULT_ARROW_LENGTH,
-        arrow_style=DEFAULTS._DEFAULT_ARROW_STYLE,
-        arrow_cap_style=DEFAULTS._DEFAULT_ARROW_CAP_STYLE,
-        arrow_position=DEFAULTS._DEFAULT_ARROW_POSITION,
-        arrow_alpha=DEFAULTS._DEFAULT_ARROW_ALPHA,
-        # Labels
-        label_endpoints=DEFAULTS._DEFAULT_LABEL_ENDPOINTS,
-        label_arcs=DEFAULTS._DEFAULT_LABEL_ARCS,
-        label_nodes=DEFAULTS._DEFAULT_LABEL_NODES,
-        label_color=DEFAULTS._DEFAULT_LABEL_COLOR,
-        label_font_size=DEFAULTS._DEFAULT_LABEL_FONT_SIZE,
-        label_font_family=DEFAULTS._DEFAULT_LABEL_FONT_FAMILY,
-        label_horizontal_alignment=DEFAULTS._DEFAULT_LABEL_HORIZONTAL_ALIGNMENT,
-        label_vertical_alignment=DEFAULTS._DEFAULT_LABEL_VERTICAL_ALIGNMENT,
-        label_alpha=DEFAULTS._DEFAULT_LABEL_ALPHA,
-        # Title
-        title=DEFAULTS._DEFAULT_TITLE,  # bool or string
-        title_color=DEFAULTS._DEFAULT_TITLE_COLOR,
-        title_font_size=DEFAULTS._DEFAULT_TITLE_FONT_SIZE,
-        title_font_family=DEFAULTS._DEFAULT_TITLE_FONT_FAMILY,
-        title_alpha=DEFAULTS._DEFAULT_TITLE_ALPHA,
-        # Other
-        padding_fraction=DEFAULTS._DEFAULT_PADDING_FRACTION,
-        show_axis=DEFAULTS._DEFAULT_SHOW_AXIS,
-        show=DEFAULTS._DEFAULT_SHOW,
-        ):
-    """Render a diagram from a precomputed layout onto given axes.
+    k: Diagram,
+    layout: dict,
+    ax=None,
+    # Arc
+    arc_color=DEFAULTS._DEFAULT_ARC_COLOR,
+    arc_width=DEFAULTS._DEFAULT_ARC_WIDTH,
+    arc_style=DEFAULTS._DEFAULT_ARC_STYLE,
+    arc_alpha=DEFAULTS._DEFAULT_ARC_ALPHA,
+    arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
+    arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
+    arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
+    gap=DEFAULTS._DEFAULT_GAP,
+    cmap=DEFAULTS._DEFAULT_CMAP,
+    # Vertex
+    vertex_color=DEFAULTS._DEFAULT_VERTEX_COLOR,
+    vertex_size=DEFAULTS._DEFAULT_VERTEX_SIZE,
+    vertex_alpha=DEFAULTS._DEFAULT_VERTEX_ALPHA,
+    vertex_stroke_color=DEFAULTS._DEFAULT_VERTEX_STROKE_COLOR,
+    vertex_stroke_width=DEFAULTS._DEFAULT_VERTEX_STROKE_WIDTH,
+    vertex_stroke_alpha=DEFAULTS._DEFAULT_VERTEX_STROKE_ALPHA,
+    # Arrow
+    arrow_color=DEFAULTS._DEFAULT_ARROW_COLOR,
+    arrow_width=DEFAULTS._DEFAULT_ARROW_WIDTH,
+    arrow_length=DEFAULTS._DEFAULT_ARROW_LENGTH,
+    arrow_style=DEFAULTS._DEFAULT_ARROW_STYLE,
+    arrow_cap_style=DEFAULTS._DEFAULT_ARROW_CAP_STYLE,
+    arrow_position=DEFAULTS._DEFAULT_ARROW_POSITION,
+    arrow_alpha=DEFAULTS._DEFAULT_ARROW_ALPHA,
+    # Labels
+    label_endpoints=DEFAULTS._DEFAULT_LABEL_ENDPOINTS,
+    label_arcs=DEFAULTS._DEFAULT_LABEL_ARCS,
+    label_nodes=DEFAULTS._DEFAULT_LABEL_NODES,
+    label_color=DEFAULTS._DEFAULT_LABEL_COLOR,
+    label_font_size=DEFAULTS._DEFAULT_LABEL_FONT_SIZE,
+    label_font_family=DEFAULTS._DEFAULT_LABEL_FONT_FAMILY,
+    label_horizontal_alignment=DEFAULTS._DEFAULT_LABEL_HORIZONTAL_ALIGNMENT,
+    label_vertical_alignment=DEFAULTS._DEFAULT_LABEL_VERTICAL_ALIGNMENT,
+    label_alpha=DEFAULTS._DEFAULT_LABEL_ALPHA,
+    # Title
+    title=DEFAULTS._DEFAULT_TITLE,  # bool or string
+    title_color=DEFAULTS._DEFAULT_TITLE_COLOR,
+    title_font_size=DEFAULTS._DEFAULT_TITLE_FONT_SIZE,
+    title_font_family=DEFAULTS._DEFAULT_TITLE_FONT_FAMILY,
+    title_alpha=DEFAULTS._DEFAULT_TITLE_ALPHA,
+    # Other
+    padding_fraction=DEFAULTS._DEFAULT_PADDING_FRACTION,
+    show_axis=DEFAULTS._DEFAULT_SHOW_AXIS,
+    show=DEFAULTS._DEFAULT_SHOW,
+) -> None:
+    """Draw a diagram from a layout.
 
     Args:
-        k (Diagram): Diagram to draw.
-        layout (dict): Mapping of arcs/endpoints/nodes to geometric elements or positions.
-        ax: Matplotlib axes to draw on.
-        with_labels (bool): If True, draw node/endpoint/arc labels.
-    """
-    if arrow_color is None:
-        arrow_color = arc_color
-    args = dict(locals())
-    plt = _mpl_axes()
+        k: Diagram.
+        layout: Layout of the diagram, see :func:`~knotpy.drawing.layout_circle_packing.layout_circle_packing`.
+        ax: Matplotlib axes, if None, create a new figure.
 
-    # Prepare axes.
+    For other parameters, see :func:`draw`.
+    """
+    options = dict(locals())
+    import matplotlib.pyplot as plt
+
     if ax is None:
         _, ax = plt.subplots()
-        ax = plt.gca()
 
+    def select(*prefixes, exclude=()):
+        return {key: value for key, value in options.items() if key.startswith(prefixes) and key not in exclude}
 
-    args_arcs = {key: value for key, value in args.items() if key.startswith("arc")}
-    draw_arcs(k, layout, ax=ax, cmap=cmap, **args_arcs)
-    draw_endpoints(k, layout, ax=ax, gap=gap, cmap=cmap, **args_arcs)
+    arcs = select("arc_")
+    draw_arcs(k, layout, ax=ax, cmap=cmap, **arcs)
+    draw_endpoints(k, layout, ax=ax, gap=gap, cmap=cmap, **arcs)
+    draw_arrows(k, layout, ax=ax, cmap=cmap, arc_color=arc_color, **select("arc_stroke_", "arrow_"))
+    draw_vertices(k, layout, ax=ax, **select("vertex_"))
 
-    args_arcs = {key: value for key, value in args.items() if key.startswith("arrow")}
-    draw_arrows(k, layout, ax=ax, cmap=cmap,
-                arc_stroke_color=arc_stroke_color, arc_stroke_width=arc_stroke_width, arc_stroke_alpha=arc_stroke_alpha,
-                **args_arcs)
-
-    args_vertex = {key: value for key, value in args.items() if key.startswith("vertex")}
-    draw_vertices(k, layout, ax=ax, **args_vertex)
-
-
-    args_label = {key: value for key, value in args.items() if key.startswith("label")}
-    for key in ("label_endpoints", "label_arcs", "label_nodes"):
-        del args_label[key]
-
+    labels = select("label_", exclude=("label_nodes", "label_endpoints", "label_arcs"))
     if label_nodes:
-        draw_node_labels(k, layout, ax=ax, **args_label)
+        draw_node_labels(k, layout, ax=ax, **labels)
     if label_endpoints:
-        draw_endpoint_labels(k, layout, ax=ax, **args_label)
+        draw_endpoint_labels(k, layout, ax=ax, **labels)
     if label_arcs:
-        draw_arc_labels(k, layout, ax=ax, **args_label)
-
+        draw_arc_labels(k, layout, ax=ax, **labels)
 
     autoscale_with_padding(ax, pad_frac=padding_fraction)
 
     if title:
-        if isinstance(title, str):
-            title_text = title
-        else:
-            title_text = k.name if bool(k.name) else str(k)
-
         ax.set_title(
-            title_text,
-            color=title_color,
-            fontsize=title_font_size,
-            fontfamily=title_font_family,
-            alpha=title_alpha,
+            title if isinstance(title, str) else k.name or str(k),
+            color=title_color, fontsize=title_font_size, fontfamily=title_font_family, alpha=title_alpha,
         )
-
     if not show_axis:
         ax.set_axis_off()
-
     if show:
         plt.show()
 
 
 def draw(
-        k: Diagram,
-        ax=None,
-        rotation=DEFAULTS._DEFAULT_ROTATION,  # degrees, counterclockwise
-        # Arc
-        arc_color=DEFAULTS._DEFAULT_ARC_COLOR,
-        arc_width=DEFAULTS._DEFAULT_ARC_WIDTH,
-        arc_style=DEFAULTS._DEFAULT_ARC_STYLE,
-        arc_alpha=DEFAULTS._DEFAULT_ARC_ALPHA,
-        arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
-        arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
-        arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
-        gap=DEFAULTS._DEFAULT_GAP,
-        cmap=DEFAULTS._DEFAULT_CMAP,
-        # Vertex
-        vertex_color=DEFAULTS._DEFAULT_VERTEX_COLOR,
-        vertex_size=DEFAULTS._DEFAULT_VERTEX_SIZE,
-        vertex_alpha=DEFAULTS._DEFAULT_VERTEX_ALPHA,
-        vertex_stroke_color=DEFAULTS._DEFAULT_VERTEX_STROKE_COLOR,
-        vertex_stroke_width=DEFAULTS._DEFAULT_VERTEX_STROKE_WIDTH,
-        vertex_stroke_alpha=DEFAULTS._DEFAULT_VERTEX_STROKE_ALPHA,
-        # Arrow
-        arrow_color=DEFAULTS._DEFAULT_ARROW_COLOR,
-        arrow_width=DEFAULTS._DEFAULT_ARROW_WIDTH,
-        arrow_length=DEFAULTS._DEFAULT_ARROW_LENGTH,
-        arrow_style=DEFAULTS._DEFAULT_ARROW_STYLE,
-        arrow_cap_style=DEFAULTS._DEFAULT_ARROW_CAP_STYLE,
-        arrow_position=DEFAULTS._DEFAULT_ARROW_POSITION,
-        arrow_alpha=DEFAULTS._DEFAULT_ARROW_ALPHA,
-        # Labels
-        label_endpoints=DEFAULTS._DEFAULT_LABEL_ENDPOINTS,
-        label_arcs=DEFAULTS._DEFAULT_LABEL_ARCS,
-        label_nodes=DEFAULTS._DEFAULT_LABEL_NODES,
-        label_color=DEFAULTS._DEFAULT_LABEL_COLOR,
-        label_font_size=DEFAULTS._DEFAULT_LABEL_FONT_SIZE,
-        label_font_family=DEFAULTS._DEFAULT_LABEL_FONT_FAMILY,
-        label_horizontal_alignment=DEFAULTS._DEFAULT_LABEL_HORIZONTAL_ALIGNMENT,
-        label_vertical_alignment=DEFAULTS._DEFAULT_LABEL_VERTICAL_ALIGNMENT,
-        label_alpha=DEFAULTS._DEFAULT_LABEL_ALPHA,
-        # Title
-        title=DEFAULTS._DEFAULT_TITLE,  # bool or string
-        title_color=DEFAULTS._DEFAULT_TITLE_COLOR,
-        title_font_size=DEFAULTS._DEFAULT_TITLE_FONT_SIZE,
-        title_font_family=DEFAULTS._DEFAULT_TITLE_FONT_FAMILY,
-        title_alpha=DEFAULTS._DEFAULT_TITLE_ALPHA,
-        # Other
-        show_circle_packing=DEFAULTS._DEFAULT_SHOW_CIRCLE_PACKING,
-        padding_fraction=DEFAULTS._DEFAULT_PADDING_FRACTION,
-        show_axis=DEFAULTS._DEFAULT_SHOW_AXIS,
-        show=DEFAULTS._DEFAULT_SHOW,
-    ):
+    k: Diagram,
+    ax=None,
+    rotation=DEFAULTS._DEFAULT_ROTATION,  # degrees, counterclockwise
+    # Arc
+    arc_color=DEFAULTS._DEFAULT_ARC_COLOR,
+    arc_width=DEFAULTS._DEFAULT_ARC_WIDTH,
+    arc_style=DEFAULTS._DEFAULT_ARC_STYLE,
+    arc_alpha=DEFAULTS._DEFAULT_ARC_ALPHA,
+    arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
+    arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
+    arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
+    gap=DEFAULTS._DEFAULT_GAP,
+    cmap=DEFAULTS._DEFAULT_CMAP,
+    # Vertex
+    vertex_color=DEFAULTS._DEFAULT_VERTEX_COLOR,
+    vertex_size=DEFAULTS._DEFAULT_VERTEX_SIZE,
+    vertex_alpha=DEFAULTS._DEFAULT_VERTEX_ALPHA,
+    vertex_stroke_color=DEFAULTS._DEFAULT_VERTEX_STROKE_COLOR,
+    vertex_stroke_width=DEFAULTS._DEFAULT_VERTEX_STROKE_WIDTH,
+    vertex_stroke_alpha=DEFAULTS._DEFAULT_VERTEX_STROKE_ALPHA,
+    # Arrow
+    arrow_color=DEFAULTS._DEFAULT_ARROW_COLOR,
+    arrow_width=DEFAULTS._DEFAULT_ARROW_WIDTH,
+    arrow_length=DEFAULTS._DEFAULT_ARROW_LENGTH,
+    arrow_style=DEFAULTS._DEFAULT_ARROW_STYLE,
+    arrow_cap_style=DEFAULTS._DEFAULT_ARROW_CAP_STYLE,
+    arrow_position=DEFAULTS._DEFAULT_ARROW_POSITION,
+    arrow_alpha=DEFAULTS._DEFAULT_ARROW_ALPHA,
+    # Labels
+    label_endpoints=DEFAULTS._DEFAULT_LABEL_ENDPOINTS,
+    label_arcs=DEFAULTS._DEFAULT_LABEL_ARCS,
+    label_nodes=DEFAULTS._DEFAULT_LABEL_NODES,
+    label_color=DEFAULTS._DEFAULT_LABEL_COLOR,
+    label_font_size=DEFAULTS._DEFAULT_LABEL_FONT_SIZE,
+    label_font_family=DEFAULTS._DEFAULT_LABEL_FONT_FAMILY,
+    label_horizontal_alignment=DEFAULTS._DEFAULT_LABEL_HORIZONTAL_ALIGNMENT,
+    label_vertical_alignment=DEFAULTS._DEFAULT_LABEL_VERTICAL_ALIGNMENT,
+    label_alpha=DEFAULTS._DEFAULT_LABEL_ALPHA,
+    # Title
+    title=DEFAULTS._DEFAULT_TITLE,  # bool or string
+    title_color=DEFAULTS._DEFAULT_TITLE_COLOR,
+    title_font_size=DEFAULTS._DEFAULT_TITLE_FONT_SIZE,
+    title_font_family=DEFAULTS._DEFAULT_TITLE_FONT_FAMILY,
+    title_alpha=DEFAULTS._DEFAULT_TITLE_ALPHA,
+    # Other
+    show_circle_packing=DEFAULTS._DEFAULT_SHOW_CIRCLE_PACKING,
+    padding_fraction=DEFAULTS._DEFAULT_PADDING_FRACTION,
+    show_axis=DEFAULTS._DEFAULT_SHOW_AXIS,
+    show=DEFAULTS._DEFAULT_SHOW,
+) -> None:
+    """Draw a diagram.
 
-    """High-level convenience function to draw a diagram.
-
-    This function:
-      1) Adds support arcs (to eliminate bridges etc.) for robust drawing,
-      2) Decomposes the diagram into disjoint components,
-      3) Computes a circle-packing layout for each component,
-      4) Aligns components horizontally,
-      5) Renders the composed result to Matplotlib.
+    Support arcs are added around bridges and cut-vertices, the layout of each connected component is computed by circle
+    packing, and the components are drawn side by side.
 
     Args:
-        k (Diagram): The diagram to draw.
-        **kwds: Optional keyword arguments:
-            - ax: Matplotlib axes to draw on. If omitted, a new figure/axes is created.
-            - with_labels (bool): If True, draw node/endpoint/arc labels. Default False.
-            - show (bool): If True, call `plt.show()` at the end. Default False.
+        k: Diagram.
+        ax: Matplotlib axes, if None, create a new figure.
+        rotation: Rotation in degrees, counterclockwise.
+        arc_color: Color of the arcs. The attribute "color" of endpoints (a color or an integer) has priority.
+        arc_width: Width of the arcs, similarly ``arc_style`` ("solid", "dashed", ...) and ``arc_alpha`` (transparency).
+        arc_stroke_width: Width of the border around the arcs, with ``arc_stroke_color`` and ``arc_stroke_alpha``.
+        gap: Length of the gap at under-passings.
+        cmap: Name of a Matplotlib colormap (or a colormap), the color changes along each edge or component.
+        vertex_color, vertex_size, vertex_alpha: Style of the vertices, and ``vertex_stroke_...`` of their border.
+        arrow_style: Style of the arrows in oriented diagrams, "open" or "closed".
+        arrow_color: Color of the arrows, by default the color of the arc.
+        label_nodes, label_endpoints, label_arcs: If True, write the names of nodes, endpoints, or arcs.
+        title: String, or True for the name of the diagram (the notation, if it has no name), or False for no title.
+        show_circle_packing: If True, draw also the circles of the circle packing.
+        padding_fraction: Padding around the diagram as a fraction of its size.
+        show_axis: If True, show the coordinate axes.
+        show: If True, show the figure.
+
+    Raises:
+        ValueError: If the diagram is not valid.
+
+    Example:
+        >>> import knotpy as kp
+        >>> kp.draw(kp.knot("4_1"), arc_color="black", show=True)  # doctest: +SKIP
     """
-    #TODO: minimize the number of arguments by adding **kwargs with non-essential arguments (alpha,...)
-
-
-    from knotpy.algorithms.topology import kinks, loops, bridges
+    # TODO: minimize the number of arguments by adding **kwargs with non-essential arguments (alpha, ...)
+    options = dict(locals())
+    for key in ("k", "ax", "rotation", "show_circle_packing"):
+        del options[key]
+    import matplotlib.pyplot as plt
 
     if not sanity_check(k):
         raise ValueError("Diagram is not a valid knotted diagram.")
 
-    if arrow_color is None:
-        arrow_color = arc_color
-    args = dict(locals())
-
-    plt = _mpl_axes()
-
-    #print("\n****************************\nDrawing", k)
-
-    # add support arcs (bridges/cut-vertices handling for reliable plotting)
     supported_k = _add_support_arcs(k)
 
-    #print("Supported:", supported_k)
+    pairs = [
+        layout_circle_packing(component, rotation=rotation, return_circles=True)
+        for component in (disjoint_union_decomposition(supported_k) if len(k) else ())
+    ]
+    align_layouts(pairs)
 
-    # check for loops and bridges
-    #if bridges(supported_k):
-    if non_leaf_bridges(supported_k):
-        raise ValueError("Diagram contains (non-leaf) bridges, which are not supported for drawing.")
-    if loops_ := loops(supported_k):
-        if any([supported_k.degree(ep1.node) != 2 or supported_k.degree(ep2.node) != 2 for ep1, ep2 in loops_]):  # only count kinks that are not trivial components
-            raise ValueError(f"Diagram contains loops, which are not supported for drawing.\n{supported_k}")
+    layout, circles = {}, {}
+    for component_layout, component_circles in pairs:
+        layout |= component_layout
+        circles |= component_circles
 
-    if kinks_ := kinks(supported_k):
-        raise ValueError("Diagram contains kinks, which are not supported for drawing.")
-
-    #print("start:", k)
-    #print("supported:", supported_k)
-
-
-    #print(kinks(supported_k), bool(kinks(supported_k)))
-
-    # decompose into disjoint components
-    components = disjoint_union_decomposition(supported_k)
-
-
-    # compute layout per component (and keep the circle packing for alignment)
-    layout_circles_pairs = [layout_circle_packing(comp, rotation=rotation, return_circles=True) for comp in components]
-
-
-    # align components horizontally
-    align_layouts(layout_circles_pairs)
-
-    # for l in layout_circles_pairs:
-    #     print(l)
-    #     for o in l:
-    #         print("   ", o)
-    #         for key, value in o.items():
-    #             print("      ", key, value)
-
-    # merge per-component layouts into a joint layout
-    joint_layout, joint_circles = {}, {}
-    for layout, circles in layout_circles_pairs:
-        joint_layout.update(layout)
-        joint_circles.update(circles)
-
-    # prepare axes
     if ax is None:
         _, ax = plt.subplots(constrained_layout=True)
-        #plt.subplots_adjust(left=0.1, right=0.9, bottom=0.1, top=0.9)
-        #ax = plt.gca()
-
-    align_layouts(layout_circles_pairs)  # keeps relative spacing if recomputed upstream
-
-    # optional: visualize circle regions used in packing
     if show_circle_packing:
-        _plot_circles(supported_k, joint_circles, ax=ax)
+        _plot_circles(supported_k, circles, ax)
 
-    # render
-    for key in ("show_circle_packing", "rotation", "ax", "k", "kinks", "loops", "bridges") :
-        del args[key]
-    draw_from_layout(k=supported_k, layout=joint_layout, ax=ax, **args)
-
+    if title and not isinstance(title, str):
+        options["title"] = k.name or str(k)  # without support
+    draw_from_layout(supported_k, layout, ax=ax, **options)
 
 
-
-
-def _plot_circles(k: Diagram, circles: dict, ax=None):
-    """Lightweight visualization of circle-packing regions (useful for debugging/alignment)."""
-    plt = _mpl_axes()
-
-    if ax is None:
-        ax = plt.gca()
+def _plot_circles(k: Diagram, circles: dict, ax) -> None:
+    """Draw the circles of the circle packing: nodes are blue, arcs are red, and faces are green."""
+    from matplotlib.patches import Circle
 
     for key, circle in circles.items():
-        if key in k.nodes:
-            color = "b"
-        elif key in list(k.arcs):
-            color = "r"
-        else:
-            color = "g"
-        ax.add_patch(
-            plt.Circle(
-                (circle.center.real, circle.center.imag),
-                circle.radius,
-                alpha=0.05,
-                facecolor=color,
-                ls="none",
-                zorder=DEFAULTS._Z_CIRCLES,
-            )
-        )
-if __name__ == "__main__":
-    import knotpy as kp
-    k = kp.knot("3_1")
-    kp.draw(k, show=True)
-    exit()
-
-    k3 = kp.orient(kp.knot("3_1"))
-    #kp.draw(k3, show=True, gap=0, arc_stroke_width=6, arc_width=4, arc_stroke_color="white") #cmap="jet"
-    #kp.draw(k3, show=True, gap=0, arc_color="white", arc_stroke_width=6, arc_width=4, arc_stroke_color="black") #cmap="jet"
-    k = kp.theta("t3_1")
-    # kp.draw(k, show=True, gap=0, arc_stroke_width=6, arc_width=4, arc_stroke_color="white",
-    #         vertex_color="white", vertex_stroke_color="black", vertex_stroke_width=4)
-    a = kp.orient(kp.knot("3_1"))
-    b = kp.orient(kp.knot("4_1"))
-    k = kp.connected_sum(a, b )
-    #kp.add_unknot(k, inplace=True)
-    kk = kp.reidemeister_1_add_kink(k, kp.choose_reidemeister_1_add_kink(k))
-    kp.draw(kk, show=True) #cmap="jet"
-
-    pass
+        color = "b" if key in k.nodes else "r" if key in k.arcs else "g"
+        ax.add_patch(Circle((circle.center.real, circle.center.imag), circle.radius, alpha=0.05, facecolor=color,
+                            ls="none", zorder=DEFAULTS._Z_CIRCLES))
