@@ -5,3 +5,5 @@ Tutorial
    :maxdepth: 2
 
    tutorial
+   tables
+   diagrams

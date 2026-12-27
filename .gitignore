@@ -1,6 +1,7 @@
 /docs/logo/
 /tests/
-/sandbox/
+/sandbox/*
+!/sandbox/Plantri/
 /tmp/
 /TODO.txt
 
