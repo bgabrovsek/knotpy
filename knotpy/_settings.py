@@ -1,144 +1,104 @@
-"""
-Global settings/flags of KnotPy.
-Using descriptors for verifying the input.
+"""Global settings of KnotPy.
+
+The settings are attributes of the object ``settings``:
+
+- ``allowed_moves``: moves that may be used, a subset of R1, R2, R3, R4, R5, FLIP, and FLYPE; by default R1 - R5. The
+  value is a string or a collection of strings, e.g. ``"r1,r2,r3"`` or ``["R1", "R2", "R3"]``, or None for the default,
+- ``trace_moves``: if True, the sequence of moves is stored in the diagram; by default False,
+- ``r5_only_trivalent``: if True, R5 moves are made only at vertices of degree 3; by default False,
+- ``framed``: reserved for framed diagrams, currently it has no effect; by default False,
+- ``flype_crossings_only``: if True, only tangles without vertices are flyped; by default True,
+- ``use_precomputed_invariants``: if True, invariants of knots and links from the tables are not computed, but read from
+  the tables; by default True.
+
+Example:
+    >>> import knotpy as kp
+    >>> kp.settings.allowed_moves = "r1,r2,r3"
+    >>> kp.settings.allowed_moves
+    ['R1', 'R2', 'R3']
+    >>> kp.settings.load({})  # default settings
 """
 
+from __future__ import annotations
+
 __all__ = ["settings"]
-__version__ = "0.1"
+__version__ = "1.0"
 __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
 import re
+from collections.abc import Iterable
+from typing import Any
 
-_DEFAULT_ALLOWED_MOVES = ["R1", "R2", "R3", "R4", "R5"]
-_EXISTING_REIDEMEISTER_MOVES = ["R1", "R2", "R3", "R4", "R5", "FLIP", "FLYPE"]
+_MOVES = ("R1", "R2", "R3", "R4", "R5", "FLIP", "FLYPE")
 
-_DEFAULT_TRACE_MOVES = False  # let the Reidemeister moves be traced
-_DEFAULT_ALLOW_R4_ONLY_ON_TRIVALENT_VERTICES = False  # by default graphs are topological (not rigid)
-_DEFAULT_FRAMED = False  # track framing on Reidemeister moves (R1, R4)
-#_DEFAULT_R1_INCREASE_SIMPLIFICATION = False  # use increasing R1 move to simplify knots
-_DEFAULT_FLYPE_CROSSINGS_ONLY = True  # allow flyping only tangles consisting only of crossings
-_DEFAULT_USE_PRECOMPUTED_INVARIANTS = True
-
-def _clean_allowed_moves(allowed_moves) -> list:
-    """From the input parameter, e.g. "R1,R2,R3" or {"R1", "R2", "R3"}, return a set of allowed moves as a a set of ."""
-
-    # If no moves are given, set it at the default (R1, R2, R3)
-    if allowed_moves is None:
-        return list(_DEFAULT_ALLOWED_MOVES)
-
-    # If string is given, parse from string
-    if isinstance(allowed_moves, str):
-        allowed_moves = allowed_moves.split(",")
-
-    # Clean the set
-    allowed_moves = [re.sub(r'[^A-Za-z0-9]', '', s).upper() for s in allowed_moves]
-    allowed_moves = {s for s in allowed_moves if s}
-
-    if not allowed_moves.issubset(_EXISTING_REIDEMEISTER_MOVES):
-        raise ValueError(f"Unknown (Reidemeister) moves {set(allowed_moves) - set(_EXISTING_REIDEMEISTER_MOVES)}")
-
-    return list(allowed_moves)
+_DEFAULTS = {
+    "allowed_moves": ("R1", "R2", "R3", "R4", "R5"),
+    "trace_moves": False,
+    "r5_only_trivalent": False,
+    "framed": False,
+    "flype_crossings_only": True,
+    "use_precomputed_invariants": True,
+}
 
 
-# Use descriptors
-class SettingProxyBool:
+def _clean_allowed_moves(moves: str | Iterable[str] | None) -> list[str]:
+    """Return the sorted list of moves, e.g. ["R1", "R2"] for "r2, r1", or the default moves for None."""
+    if moves is None:
+        moves = _DEFAULTS["allowed_moves"]
+    elif isinstance(moves, str):
+        moves = moves.split(",")
 
-    def __init__(self, default_value):
-        self._value = default_value
-
-    def __get__(self, obj, objtype=None):
-        return self._value
-
-    def __set__(self, obj, value):
-        if value not in [True, False]:
-            raise ValueError("Value must be True or False")
-        self._value = value
+    names = {re.sub(r"[^A-Za-z0-9]", "", move).upper() for move in moves} - {""}
+    if unknown := names.difference(_MOVES):
+        raise ValueError(f"Unknown moves {sorted(unknown)}, the moves are {', '.join(_MOVES)}")
+    return [move for move in _MOVES if move in names]
 
 
-class SettingProxyReidemeisterMoves:
-
-    def __init__(self, default_value):
-        self._value = _clean_allowed_moves(default_value)
-
-    def __get__(self, obj, objtype=None):
-        return self._value
-
-    def __set__(self, obj, value):
-        self._value = _clean_allowed_moves(value)
+def _clean_value(name: str, value: Any) -> Any:
+    """Return the value in the form in which it is stored. Raise an error if the name or the value is not valid."""
+    if name not in _DEFAULTS:
+        raise AttributeError(f"Unknown setting {name!r}, the settings are {', '.join(_DEFAULTS)}")
+    if name == "allowed_moves":
+        return _clean_allowed_moves(value)
+    if value not in (True, False):
+        raise ValueError(f"The value of {name!r} must be True or False, not {value!r}")
+    return bool(value)
 
 
 class Settings:
-    allowed_moves = SettingProxyReidemeisterMoves(_DEFAULT_ALLOWED_MOVES)
-    trace_moves = SettingProxyBool(_DEFAULT_TRACE_MOVES)
-    r5_only_trivalent = SettingProxyBool(_DEFAULT_ALLOW_R4_ONLY_ON_TRIVALENT_VERTICES)
-    framed = SettingProxyBool(_DEFAULT_FRAMED)
-    #r1_increase_simplification = SettingProxyBool(_DEFAULT_R1_INCREASE_SIMPLIFICATION)
-    flype_crossings_only = SettingProxyBool(_DEFAULT_FLYPE_CROSSINGS_ONLY)
-    use_precomputed_invariants = SettingProxyBool(_DEFAULT_USE_PRECOMPUTED_INVARIANTS)
+    """Settings of KnotPy. The values are checked when they are set."""
 
-    def add_allowed_move(self, move):
-        self.allowed_moves.extend(_clean_allowed_moves(move))
+    allowed_moves: list[str]
+    trace_moves: bool
+    r5_only_trivalent: bool
+    framed: bool
+    flype_crossings_only: bool
+    use_precomputed_invariants: bool
 
-    def dump(self) -> dict:
-        # return settings in form of a dictionary
-        return {
-            "allowed_moves": self.allowed_moves,
-            "trace_moves": self.trace_moves,
-            "r5_only_trivalent": self.r5_only_trivalent,
-            "framed": self.framed,
-            #"r1_increase_simplification": self.r1_increase_simplification,
-            "flype_crossings_only": self.flype_crossings_only,
-            "use_precomputed_invariants": self.use_precomputed_invariants
-        }
+    def __init__(self):
+        self.load({})
 
-    def update(self, data: dict):
-        # update the settings
-        if "allowed_moves" in data:
-            self.allowed_moves = data["allowed_moves"]
-        if "trace_moves" in data:
-            self.trace_moves = data["trace_moves"]
-        if "r5_only_trivalent" in data:
-            self.r5_only_trivalent = data["r5_only_trivalent"]
-        if "framed" in data:
-            self.framed = data["framed"]
-        #if "r1_increase_simplification" in data:
-        #    self.r1_increase_simplification = data["r1_increase_simplification"]
-        if "flype_crossings_only" in data:
-            self.flype_crossings_only = data["flype_crossings_only"]
-        if "use_precomputed_invariants" in data:
-            self.use_precomputed_invariants = data["use_precomputed_invariants"]
+    def __setattr__(self, name: str, value: Any) -> None:
+        super().__setattr__(name, _clean_value(name, value))
 
+    def __repr__(self) -> str:
+        return f"Settings({', '.join(f'{name}={value!r}' for name, value in self.dump().items())})"
 
-    def load(self, data: dict):
-        # load settings (default + update data)
-        self.allowed_moves = data["allowed_moves"] if "allowed_moves" in data else _DEFAULT_ALLOWED_MOVES
-        self.trace_moves = data["trace_moves"] if "trace_moves" in data else _DEFAULT_TRACE_MOVES
-        self.r5_only_trivalent = data["r5_only_trivalent"] if "r5_only_trivalent" in data else _DEFAULT_ALLOW_R4_ONLY_ON_TRIVALENT_VERTICES
-        self.framed = data["framed"] if "framed" in data else _DEFAULT_FRAMED
-        #self.r1_increase_simplification = data["r1_increase_simplification"] if "r1_increase_simplification" in data else _DEFAULT_R1_INCREASE_SIMPLIFICATION
-        self.flype_crossings_only = data["flype_crossings_only"] if "flype_crossings_only" in data else _DEFAULT_FLYPE_CROSSINGS_ONLY
-        self.use_precomputed_invariants = data["use_precomputed_invariants"] if "use_precomputed_invariants" in data else _DEFAULT_USE_PRECOMPUTED_INVARIANTS
+    def add_allowed_move(self, move: str | Iterable[str]) -> None:
+        """Allow also the given move or moves, e.g. "flype"."""
+        self.allowed_moves = [*self.allowed_moves, *_clean_allowed_moves(move)]
+
+    def dump(self) -> dict[str, Any]:
+        """Return a dictionary with the current settings, which can be restored with ``load``."""
+        return {name: _clean_value(name, getattr(self, name)) for name in _DEFAULTS}
+
+    def update(self, data: dict[str, Any]) -> None:
+        """Change the settings in the dictionary and keep the others. If a value is not valid, nothing is changed."""
+        self.__dict__.update({name: _clean_value(name, value) for name, value in data.items()})
+
+    def load(self, data: dict[str, Any]) -> None:
+        """Set the settings in the dictionary and set the others to the default values."""
+        self.update(_DEFAULTS | data)
 
 
 settings = Settings()
-
-
-if __name__ == "__main__":
-    data = settings.dump()
-    print(data)
-    settings.r5_only_trivalent = True
-    settings.trace_moves = False
-    print(settings.dump())
-    settings.load(data)
-    print(settings.dump())
-    print()
-    print(settings.allowed_moves)
-    settings.add_allowed_move("flype")
-    print(settings.allowed_moves)
-    settings.load(data)
-    print(settings.allowed_moves)
-    settings.allowed_moves = "r1,r2"
-    print(settings.allowed_moves)
-    # print(settings.allowed_moves)
-    # settings.allowed_moves = "R1,R2"
-    # print(settings.allowed_moves)
