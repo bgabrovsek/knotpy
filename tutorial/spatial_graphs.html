@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Knotoids and spatial graphs &#8212; KnotPy  documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../_static/documentation_options.js?v=7f41d439"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'tutorial/spatial_graphs';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Notation" href="../notation.html" />
+    <link rel="prev" title="Invariants of knots and links" href="invariants.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo.png" class="logo__image only-light" alt="KnotPy  documentation - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="KnotPy  documentation - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../install.html">
+    Install
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Tutorial
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../notation.html">
+    Notation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference/index.html">
+    Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../examples/index.html">
+    Examples
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/bgabrovsek/knotpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fab fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../install.html">
+    Install
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Tutorial
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../notation.html">
+    Notation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference/index.html">
+    Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../examples/index.html">
+    Examples
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/bgabrovsek/knotpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fab fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">Tutorial</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Knotoids and spatial graphs</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="knotoids-and-spatial-graphs">
+<h1>Knotoids and spatial graphs<a class="headerlink" href="#knotoids-and-spatial-graphs" title="Link to this heading">#</a></h1>
+<p>This page is about knotoids, theta curves, handcuffs, bonded knots, and planar graphs.</p>
+<section id="knotoids">
+<h2>Knotoids<a class="headerlink" href="#knotoids" title="Link to this heading">#</a></h2>
+<p>A knotoid diagram has two ends, which are vertices of degree 1. This is the knotoid 2_1:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">knotpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">kp</span>
+
+<span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">from_knotpy_notation</span><span class="p">(</span><span class="s2">"a=V(b0) b=X(a0 c0 c3 c1) c=X(b1 b3 d0 b2) d=V(c2)"</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/042264c6ffc2becdf90ed1706c611e282730e6ece04a3c3ab5f4cb136478bd69.png" src="../_images/042264c6ffc2becdf90ed1706c611e282730e6ece04a3c3ab5f4cb136478bd69.png" />
+</div>
+</div>
+<p>The move R4, which slides an arc over or under a vertex, is not allowed at the ends of a knotoid, so allow only the moves R1, R2,
+and R3.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">allowed_moves</span> <span class="o">=</span> <span class="s2">"R1,R2,R3"</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"Affine index polynomial:"</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">affine_index_polynomial</span><span class="p">(</span><span class="n">k</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Arrow polynomial:"</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">arrow_polynomial</span><span class="p">(</span><span class="n">k</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Mock Alexander polynomial:"</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">mock_alexander_polynomial</span><span class="p">(</span><span class="n">k</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Affine index polynomial: t - 2 + 1/t
+Arrow polynomial: A**(-4) + L1/A**6 - L1/A**10
+Mock Alexander polynomial: w**2 + w - 1/w
+</pre></div>
+</div>
+</div>
+</div>
+<p>The Kauffman bracket skein module gives the diagram as a sum of diagrams without crossings, with polynomial coefficients.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">kauffman_bracket_skein_module</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>[(A**8 + A**6 - A**2, Diagram a → V(b0), b → V(a0) with framing 0)]
+</pre></div>
+</div>
+</div>
+</div>
+<section id="knot-type-knotoids">
+<h3>Knot-type knotoids<a class="headerlink" href="#knot-type-knotoids" title="Link to this heading">#</a></h3>
+<p>If the ends are in the same region, the knotoid is of knot-type. Otherwise, count the arcs between the ends in this diagram.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">trefoil</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"3_1"</span><span class="p">)</span>
+<span class="n">knot_type</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">open_arc</span><span class="p">(</span><span class="n">trefoil</span><span class="p">,</span> <span class="n">trefoil</span><span class="o">.</span><span class="n">arcs</span><span class="p">[</span><span class="s2">"a"</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+
+<span class="n">kp</span><span class="o">.</span><span class="n">is_knot_like_knotoid</span><span class="p">(</span><span class="n">knot_type</span><span class="p">),</span> <span class="n">kp</span><span class="o">.</span><span class="n">is_knot_like_knotoid</span><span class="p">(</span><span class="n">k</span><span class="p">),</span> <span class="n">kp</span><span class="o">.</span><span class="n">open_end_distance</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(True, False, 1)
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="closures">
+<h3>Closures<a class="headerlink" href="#closures" title="Link to this heading">#</a></h3>
+<p>Connect the ends by an arc that goes over or under the other arcs. The two closures can be different knots.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">closure</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">over</span><span class="o">=</span><span class="kc">True</span><span class="p">)),</span> <span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">closure</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">under</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>('3_1', '0_1')
+</pre></div>
+</div>
+</div>
+</div>
+<p>With both arcs, the closure is a theta curve.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">theta</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">closure</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">over</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">under</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/114315b017e4a6972a1d7b81ece72d5902bc6490ffc863666265f9cd25e77fc2.png" src="../_images/114315b017e4a6972a1d7b81ece72d5902bc6490ffc863666265f9cd25e77fc2.png" />
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">allowed_moves</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># default moves</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'T3_1'
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="theta-curves-and-handcuffs">
+<h2>Theta curves and handcuffs<a class="headerlink" href="#theta-curves-and-handcuffs" title="Link to this heading">#</a></h2>
+<p>A theta curve has two vertices and three edges between them. A handcuff has two loops that are connected by an edge. See
+<a class="reference internal" href="tables.html"><span class="std std-doc">Tables</span></a> for the diagrams in the tables.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">t</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">theta</span><span class="p">(</span><span class="s2">"T3_1"</span><span class="p">)</span>
+<span class="n">h</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">handcuff</span><span class="p">(</span><span class="s2">"H2_1"</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">is_theta_curve</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">kp</span><span class="o">.</span><span class="n">is_handcuff</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(True, True)
+</pre></div>
+</div>
+</div>
+</div>
+<section id="yamada-polynomial">
+<h3>Yamada polynomial<a class="headerlink" href="#yamada-polynomial" title="Link to this heading">#</a></h3>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">yamada</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_latex math notranslate nohighlight">
+\[\displaystyle - A^{12} - A^{11} - A^{10} - A^{9} - A^{8} - A^{6} - A^{4} + 1\]</div>
+</div>
+</div>
+<p>The Yamada polynomial of the mirror image is obtained by replacing <em>A</em> by <em>A</em>⁻¹. The function <code class="docutils literal notranslate"><span class="pre">yamada_mirror</span></code> computes it from the polynomial.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">yamada</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">mirror</span><span class="p">(</span><span class="n">t</span><span class="p">))</span> <span class="o">==</span> <span class="n">kp</span><span class="o">.</span><span class="n">yamada_mirror</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">yamada</span><span class="p">(</span><span class="n">t</span><span class="p">)),</span> <span class="n">kp</span><span class="o">.</span><span class="n">yamada</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">mirror</span><span class="p">(</span><span class="n">t</span><span class="p">))</span> <span class="o">==</span> <span class="n">kp</span><span class="o">.</span><span class="n">yamada</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(True, False)
+</pre></div>
+</div>
+</div>
+</div>
+<p>The polynomials are different, so this theta curve is not equal to its mirror image.</p>
+</section>
+<section id="unplugging">
+<h3>Unplugging<a class="headerlink" href="#unplugging" title="Link to this heading">#</a></h3>
+<p>At each vertex, choose two arcs that stay connected and unplug the others. We get a collection of links, which is an invariant of the graph.
+An arc with a free end is not knotted, so it is removed, and some of the links are empty.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">links</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">unplugging</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+<span class="nb">len</span><span class="p">(</span><span class="n">links</span><span class="p">),</span> <span class="p">[</span><span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">link</span><span class="p">)</span> <span class="k">for</span> <span class="n">link</span> <span class="ow">in</span> <span class="n">links</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">link</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(9, ['0_1', '0_1', '3_1'])
+</pre></div>
+</div>
+</div>
+</div>
+<p>The theta curve T3_1 contains one trefoil and two unknots, and the handcuff H2_1 contains the Hopf link.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">link</span><span class="p">)</span> <span class="k">for</span> <span class="n">link</span> <span class="ow">in</span> <span class="n">kp</span><span class="o">.</span><span class="n">unplugging</span><span class="p">(</span><span class="n">h</span><span class="p">)</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">link</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>['0_1', '0_1', '0_1', '0_1', 'L2a_1']
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="fundamental-group">
+<h3>Fundamental group<a class="headerlink" href="#fundamental-group" title="Link to this heading">#</a></h3>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">g</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">fundamental_group</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">orient</span><span class="p">(</span><span class="n">t</span><span class="p">))</span>
+<span class="n">g</span><span class="o">.</span><span class="n">generators</span><span class="p">,</span> <span class="n">g</span><span class="o">.</span><span class="n">relators</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>((x0, x1, x2, x3, x4, x5),
+ [x4*x5**-1*x1**-1*x5,
+  x3*x2*x5**-1*x2**-1,
+  x5*x4**-1*x2**-1*x4,
+  x0**-1*x1**-1*x2**-1,
+  x0*x3*x4])
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="bonded-knots">
+<h2>Bonded knots<a class="headerlink" href="#bonded-knots" title="Link to this heading">#</a></h2>
+<p>A bonded knot is a knot or link with bonds, i.e. edges that connect two of its points. It is given by a graph with vertices of degree 3, where each
+vertex lies on one bond. This one has three crossings and two bonds:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">from_knotpy_notation</span><span class="p">(</span>
+    <span class="s2">"a=V(b0 c0 d0) b=V(a0 e0 f3) c=V(a1 f2 g3) d=V(a2 g2 e1) e=X(b1 d2 g1 f0) f=X(e3 g0 c1 b2) g=X(f1 e2 d1 c2)"</span>
+<span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">is_bonded_knot</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>True
+</pre></div>
+</div>
+</div>
+</div>
+<p>The graph does not say which edges are the bonds. Get all possible choices and color the bonds red.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">colorings</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">bond_colorings</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">bond_color</span><span class="o">=</span><span class="s2">"red"</span><span class="p">,</span> <span class="n">non_bonded_color</span><span class="o">=</span><span class="s2">"blue"</span><span class="p">)</span>
+<span class="nb">len</span><span class="p">(</span><span class="n">colorings</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>3
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">coloring</span><span class="p">,</span> <span class="n">ax</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">colorings</span><span class="p">,</span> <span class="n">axes</span><span class="p">):</span>
+    <span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">coloring</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/352640eb2669ada79b916e702eef36f8db86b272b0bc588096da5999148be381.png" src="../_images/352640eb2669ada79b916e702eef36f8db86b272b0bc588096da5999148be381.png" />
+</div>
+</div>
+<p>The Yamada polynomial does not depend on the colors.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">len</span><span class="p">({</span><span class="n">kp</span><span class="o">.</span><span class="n">yamada</span><span class="p">(</span><span class="n">coloring</span><span class="p">)</span> <span class="k">for</span> <span class="n">coloring</span> <span class="ow">in</span> <span class="n">colorings</span><span class="p">})</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>1
+</pre></div>
+</div>
+</div>
+</div>
+<p>The unplugging of a colored graph keeps the colors, so it can distinguish the colorings. With <code class="docutils literal notranslate"><span class="pre">colors=&quot;set&quot;</span></code>, each component has the set of its
+colors, and with <code class="docutils literal notranslate"><span class="pre">colors=&quot;sequence&quot;</span></code>, the sequence of colors along the component. For example, any edge of the theta curve T3_1 can be
+the bond:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">colorings</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">bond_colorings</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">theta</span><span class="p">(</span><span class="s2">"T3_1"</span><span class="p">),</span> <span class="n">bond_color</span><span class="o">=</span><span class="s2">"red"</span><span class="p">,</span> <span class="n">non_bonded_color</span><span class="o">=</span><span class="s2">"blue"</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">coloring</span><span class="p">,</span> <span class="n">ax</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">colorings</span><span class="p">,</span> <span class="n">axes</span><span class="p">):</span>
+    <span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">coloring</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/a8c516fee78a5067167fe0385f2c31c494ac30e16fd7d38edb9e22d29bf3ca83.png" src="../_images/a8c516fee78a5067167fe0385f2c31c494ac30e16fd7d38edb9e22d29bf3ca83.png" />
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">invariants</span> <span class="o">=</span> <span class="p">[</span><span class="n">kp</span><span class="o">.</span><span class="n">unplugging</span><span class="p">(</span><span class="n">coloring</span><span class="p">,</span> <span class="n">colors</span><span class="o">=</span><span class="s2">"sequence"</span><span class="p">)</span> <span class="k">for</span> <span class="n">coloring</span> <span class="ow">in</span> <span class="n">colorings</span><span class="p">]</span>
+<span class="p">[[</span><span class="n">a</span> <span class="o">==</span> <span class="n">b</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">invariants</span><span class="p">]</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">invariants</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>[[True, False, False], [False, True, True], [False, True, True]]
+</pre></div>
+</div>
+</div>
+</div>
+<p>The first coloring is different from the other two: the two blue edges form a trefoil, and in the other two colorings they form
+an unknot.</p>
+</section>
+<section id="planar-graphs">
+<h2>Planar graphs<a class="headerlink" href="#planar-graphs" title="Link to this heading">#</a></h2>
+<p>Some families of graphs are included.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">graphs</span> <span class="o">=</span> <span class="p">[</span><span class="n">kp</span><span class="o">.</span><span class="n">path_graph</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span> <span class="n">kp</span><span class="o">.</span><span class="n">cycle_graph</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span> <span class="n">kp</span><span class="o">.</span><span class="n">star_graph</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span> <span class="n">kp</span><span class="o">.</span><span class="n">wheel_graph</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span> <span class="n">kp</span><span class="o">.</span><span class="n">bouquet</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">g</span><span class="p">,</span> <span class="n">ax</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">graphs</span><span class="p">,</span> <span class="n">axes</span><span class="p">):</span>
+    <span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/777194d99253cdd3b8bf610917491360e492af531ba5feacb3aba8df6fc4988c.png" src="../_images/777194d99253cdd3b8bf610917491360e492af531ba5feacb3aba8df6fc4988c.png" />
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">tutte</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">wheel_graph</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_latex math notranslate nohighlight">
+\[\displaystyle x^{4} + 4 x^{3} + 4 x^{2} y + 6 x^{2} + 4 x y^{2} + 9 x y + 3 x + y^{4} + 4 y^{3} + 6 y^{2} + 3 y\]</div>
+</div>
+</div>
+<p>The dual graph has a vertex for each face. The wheel graph is equal to its dual.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">wheel</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">wheel_graph</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">canonical</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">dual_planar_diagram</span><span class="p">(</span><span class="n">wheel</span><span class="p">))</span> <span class="o">==</span> <span class="n">kp</span><span class="o">.</span><span class="n">canonical</span><span class="p">(</span><span class="n">wheel</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>True
+</pre></div>
+</div>
+</div>
+</div>
+<section id="graphs-and-knot-diagrams">
+<h3>Graphs and knot diagrams<a class="headerlink" href="#graphs-and-knot-diagrams" title="Link to this heading">#</a></h3>
+<p>The projection replaces crossings by vertices of degree 4, and <code class="docutils literal notranslate"><span class="pre">vertices_to_crossings</span></code> replaces the vertices by crossings. With
+<code class="docutils literal notranslate"><span class="pre">all_crossing_signs=True</span></code>, we get all diagrams with this projection.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">g</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">project</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"4_1"</span><span class="p">))</span>
+<span class="n">diagrams</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">vertices_to_crossings</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">all_crossing_signs</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">len</span><span class="p">(</span><span class="n">diagrams</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>16
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+
+<span class="n">Counter</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">diagrams</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Counter({'0_1': 12, '4_1': 2, '3_1*': 1, '3_1': 1})
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="generate-graphs">
+<h3>Generate graphs<a class="headerlink" href="#generate-graphs" title="Link to this heading">#</a></h3>
+<p>Generate all connected plane graphs with at most 4 vertices of degree 3:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">graphs</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">generate_simple_graphs</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">degrees</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="nb">len</span><span class="p">(</span><span class="n">graphs</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>8
+</pre></div>
+</div>
+</div>
+</div>
+<p>Without parallel edges and loops, there is only the tetrahedron.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">g</span><span class="p">,</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">generate_simple_graphs</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">degrees</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">parallel_edges</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">loops</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">g</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/6a5a8a80f55afaedfc7c3f1573eb06b57a9d418d58b8f7ad55a62514121cc662.png" src="../_images/6a5a8a80f55afaedfc7c3f1573eb06b57a9d418d58b8f7ad55a62514121cc662.png" />
+</div>
+</div>
+</section>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#knotoids">Knotoids</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knot-type-knotoids">Knot-type knotoids</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#closures">Closures</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#theta-curves-and-handcuffs">Theta curves and handcuffs</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#yamada-polynomial">Yamada polynomial</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#unplugging">Unplugging</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fundamental-group">Fundamental group</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bonded-knots">Bonded knots</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#planar-graphs">Planar graphs</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#graphs-and-knot-diagrams">Graphs and knot diagrams</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#generate-graphs">Generate graphs</a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2025, Boštjan Gabrovšek.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

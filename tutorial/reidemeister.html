@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Reidemeister moves &#8212; KnotPy  documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../_static/documentation_options.js?v=7f41d439"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'tutorial/reidemeister';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Invariants of knots and links" href="invariants.html" />
+    <link rel="prev" title="Operations" href="operations.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo.png" class="logo__image only-light" alt="KnotPy  documentation - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="KnotPy  documentation - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../install.html">
+    Install
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Tutorial
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../notation.html">
+    Notation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference/index.html">
+    Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../examples/index.html">
+    Examples
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/bgabrovsek/knotpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fab fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../install.html">
+    Install
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Tutorial
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../notation.html">
+    Notation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference/index.html">
+    Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../examples/index.html">
+    Examples
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/bgabrovsek/knotpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fab fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">Tutorial</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Reidemeister moves</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="reidemeister-moves">
+<h1>Reidemeister moves<a class="headerlink" href="#reidemeister-moves" title="Link to this heading">#</a></h1>
+<p>KnotPy uses the Reidemeister moves of knots and spatial graphs:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Move</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Find</p></th>
+<th class="head"><p>Make</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>R1</p></td>
+<td><p>remove or add a kink</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">find_reidemeister_1_remove_kink</span></code>, <code class="docutils literal notranslate"><span class="pre">find_reidemeister_1_add_kink</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">reidemeister_1_remove_kink</span></code>, <code class="docutils literal notranslate"><span class="pre">reidemeister_1_add_kink</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>R2</p></td>
+<td><p>separate two arcs or move one under the other</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">find_reidemeister_2_unpoke</span></code>, <code class="docutils literal notranslate"><span class="pre">find_reidemeister_2_poke</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">reidemeister_2_unpoke</span></code>, <code class="docutils literal notranslate"><span class="pre">reidemeister_2_poke</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>R3</p></td>
+<td><p>move an arc over or under a crossing</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">find_reidemeister_3_triangle</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">reidemeister_3</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>R4</p></td>
+<td><p>slide an arc over or under a vertex</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">find_reidemeister_4_slide</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">reidemeister_4_slide</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>R5</p></td>
+<td><p>untwist or twist two arcs at a vertex</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">find_reidemeister_5_untwists</span></code>, <code class="docutils literal notranslate"><span class="pre">find_reidemeister_5_twists</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">reidemeister_5_untwist</span></code>, <code class="docutils literal notranslate"><span class="pre">reidemeister_5_twist</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Flype</p></td>
+<td><p>rotate a tangle and move a crossing to its other side</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">find_flypes</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">flype</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="simplify-a-diagram">
+<h2>Simplify a diagram<a class="headerlink" href="#simplify-a-diagram" title="Link to this heading">#</a></h2>
+<p>The culprit is a diagram of the unknot. It has no Reidemeister moves that decrease the number of crossings.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">knotpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">kp</span>
+
+<span class="n">culprit</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"culprit"</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">culprit</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/240726e261e4d0798b46f46b1a266f06a90da3bf174af94751ab7f2ceb45d665.png" src="../_images/240726e261e4d0798b46f46b1a266f06a90da3bf174af94751ab7f2ceb45d665.png" />
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="n">culprit</span><span class="p">)</span>
+<span class="nb">len</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">crossings</span><span class="p">),</span> <span class="n">kp</span><span class="o">.</span><span class="n">is_unknot</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(0, True)
+</pre></div>
+</div>
+</div>
+</div>
+<p>Harder diagrams need more crossing-increasing moves (<code class="docutils literal notranslate"><span class="pre">depth</span></code>) or flypes.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">goeritz</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"goeritz"</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">goeritz</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/32d67aa786d4985eebb7971ddd6b0c2336a146173c6d8e875bdf1493f6d0a895.png" src="../_images/32d67aa786d4985eebb7971ddd6b0c2336a146173c6d8e875bdf1493f6d0a895.png" />
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">len</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="n">goeritz</span><span class="p">)</span><span class="o">.</span><span class="n">crossings</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="n">goeritz</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">flype</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">crossings</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(10, 0)
+</pre></div>
+</div>
+</div>
+</div>
+<p>The time grows very fast with the depth. For many or large diagrams, start with the faster functions:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">simplify_decreasing</span></code> makes only moves that decrease the number of crossings,</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simplify_non_increasing</span></code> makes also R3 moves and R4 moves that do not change the number of crossings,</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simplify</span></code> makes also moves that increase the number of crossings.</p></li>
+</ul>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">f</span><span class="p">(</span><span class="n">culprit</span><span class="p">)</span><span class="o">.</span><span class="n">number_of_crossings</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">simplify_decreasing</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">simplify_non_increasing</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">simplify</span><span class="p">)]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>[10, 10, 0]
+</pre></div>
+</div>
+</div>
+</div>
+<p>None of them proves that the result has the minimal number of crossings.</p>
+</section>
+<section id="make-a-move">
+<h2>Make a move<a class="headerlink" href="#make-a-move" title="Link to this heading">#</a></h2>
+<p>The functions <code class="docutils literal notranslate"><span class="pre">find_...</span></code> iterate over all places where a move can be made, and <code class="docutils literal notranslate"><span class="pre">choose_...</span></code> return one of them, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if
+there are none. Then make the move at this place. The moves return a new diagram, or change the given one with <code class="docutils literal notranslate"><span class="pre">inplace=True</span></code>.</p>
+<section id="r1">
+<h3>R1<a class="headerlink" href="#r1" title="Link to this heading">#</a></h3>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"3_1"</span><span class="p">)</span>
+<span class="n">place</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">choose_reidemeister_1_add_kink</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+<span class="n">place</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(b3, 1)
+</pre></div>
+</div>
+</div>
+</div>
+<p>The place is an endpoint and the sign of the new crossing.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k_kink</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">reidemeister_1_add_kink</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">place</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">k_kink</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/10626d985f750ff01c0fb4df7c0f4ff5049e163f717313bd0c64298894090ca0.png" src="../_images/10626d985f750ff01c0fb4df7c0f4ff5049e163f717313bd0c64298894090ca0.png" />
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">reidemeister_1_remove_kink</span><span class="p">(</span><span class="n">k_kink</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">choose_reidemeister_1_remove_kink</span><span class="p">(</span><span class="n">k_kink</span><span class="p">))</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">k</span><span class="p">),</span> <span class="n">k</span><span class="o">.</span><span class="n">number_of_crossings</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>('3_1', 3)
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="r2">
+<h3>R2<a class="headerlink" href="#r2" title="Link to this heading">#</a></h3>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"3_1"</span><span class="p">)</span>
+<span class="nb">len</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">find_reidemeister_2_poke</span><span class="p">(</span><span class="n">k</span><span class="p">)))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>18
+</pre></div>
+</div>
+</div>
+</div>
+<p>The place of a poke is a pair of endpoints in the same face. The arc at the first endpoint goes under the arc at the second one.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">under</span><span class="p">,</span> <span class="n">over</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">choose_reidemeister_2_poke</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+<span class="n">k_poke</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">reidemeister_2_poke</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="p">(</span><span class="n">under</span><span class="p">,</span> <span class="n">over</span><span class="p">))</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">k_poke</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/efdec23d41860080d331ddbefbbaaacf39a31973c1425334443c50fa095f027d.png" src="../_images/efdec23d41860080d331ddbefbbaaacf39a31973c1425334443c50fa095f027d.png" />
+</div>
+</div>
+</section>
+<section id="r3">
+<h3>R3<a class="headerlink" href="#r3" title="Link to this heading">#</a></h3>
+<p>The place is a triangle that is not alternating.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"8_19"</span><span class="p">)</span>
+<span class="nb">list</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">find_reidemeister_3_triangle</span><span class="p">(</span><span class="n">k</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>[(f3, g0, c2)]
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k_moved</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">reidemeister_3</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">choose_reidemeister_3_triangle</span><span class="p">(</span><span class="n">k</span><span class="p">))</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">canonical</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="o">==</span> <span class="n">kp</span><span class="o">.</span><span class="n">canonical</span><span class="p">(</span><span class="n">k_moved</span><span class="p">),</span> <span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">k_moved</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(False, '8_19')
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="r4">
+<h3>R4<a class="headerlink" href="#r4" title="Link to this heading">#</a></h3>
+<p>The place is a vertex and the positions of the arcs that are crossed.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">t</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">theta</span><span class="p">(</span><span class="s2">"T3_1"</span><span class="p">)</span>
+<span class="n">place</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">choose_reidemeister_4_slide</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+<span class="n">place</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>('a', [1])
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">t_slide</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">reidemeister_4_slide</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">place</span><span class="p">)</span>
+<span class="n">t_slide</span><span class="o">.</span><span class="n">number_of_crossings</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">t_slide</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(4, 'T3_1')
+</pre></div>
+</div>
+</div>
+</div>
+<p>The argument <code class="docutils literal notranslate"><span class="pre">change</span></code> selects the slides that decrease, preserve, or increase the number of crossings.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">find_reidemeister_4_slide</span><span class="p">(</span><span class="n">t_slide</span><span class="p">,</span> <span class="n">change</span><span class="o">=</span><span class="n">c</span><span class="p">)))</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"decrease"</span><span class="p">,</span> <span class="s2">"constant"</span><span class="p">,</span> <span class="s2">"increase"</span><span class="p">)]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>[1, 0, 4]
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="r5">
+<h3>R5<a class="headerlink" href="#r5" title="Link to this heading">#</a></h3>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">t</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">theta</span><span class="p">(</span><span class="s2">"T0_1"</span><span class="p">)</span>
+<span class="n">t_twist</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">reidemeister_5_twist</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">choose_reidemeister_5_twist</span><span class="p">(</span><span class="n">t</span><span class="p">))</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">t_twist</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/0a05509eb93e05769f739b90ec52fd94c77b2c4dd5432fb3591b6b9a882d61d7.png" src="../_images/0a05509eb93e05769f739b90ec52fd94c77b2c4dd5432fb3591b6b9a882d61d7.png" />
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">t</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">reidemeister_5_untwist</span><span class="p">(</span><span class="n">t_twist</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">choose_reidemeister_5_untwist</span><span class="p">(</span><span class="n">t_twist</span><span class="p">))</span>
+<span class="n">t</span><span class="o">.</span><span class="n">number_of_crossings</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>0
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="flypes">
+<h3>Flypes<a class="headerlink" href="#flypes" title="Link to this heading">#</a></h3>
+<p>Flypes are not among the default moves, so allow them first, see Settings below.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">add_allowed_move</span><span class="p">(</span><span class="s2">"flype"</span><span class="p">)</span>
+
+<span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"7_6"</span><span class="p">)</span>
+<span class="n">flyped</span> <span class="o">=</span> <span class="p">{</span><span class="n">kp</span><span class="o">.</span><span class="n">canonical</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">flype</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">place</span><span class="p">))</span> <span class="k">for</span> <span class="n">place</span> <span class="ow">in</span> <span class="n">kp</span><span class="o">.</span><span class="n">find_flypes</span><span class="p">(</span><span class="n">k</span><span class="p">)}</span>
+<span class="nb">len</span><span class="p">(</span><span class="n">flyped</span><span class="p">),</span> <span class="p">{</span><span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">flyped</span><span class="p">}</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(3, {'7_6'})
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">allowed_moves</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># default moves</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="random-moves">
+<h2>Random moves<a class="headerlink" href="#random-moves" title="Link to this heading">#</a></h2>
+<p>Make a more complicated diagram of the same knot. The result is different each time.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">randomize_diagram</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"4_1"</span><span class="p">),</span> <span class="n">number_of_moves</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">max_crossings_increase</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/627e82f6b7127dd6c75f9efe4b242a3546a2e7a94a043c46e8d388263ea15f9a.png" src="../_images/627e82f6b7127dd6c75f9efe4b242a3546a2e7a94a043c46e8d388263ea15f9a.png" />
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'4_1'
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="spaces-of-diagrams">
+<h2>Spaces of diagrams<a class="headerlink" href="#spaces-of-diagrams" title="Link to this heading">#</a></h2>
+<p>Get the set of all diagrams that are obtained by one move, or by at most <code class="docutils literal notranslate"><span class="pre">depth</span></code> moves. The diagrams are in the canonical form,
+so equal diagrams are counted once.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"3_1"</span><span class="p">)</span>
+<span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">all_reidemeister_moves_space</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="n">depth</span><span class="p">))</span> <span class="k">for</span> <span class="n">depth</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>[1, 8, 261]
+</pre></div>
+</div>
+</div>
+</div>
+<p>All diagrams obtained by R3 moves from the diagram of 8_19:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">len</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">crossing_preserving_space</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"8_19"</span><span class="p">)))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>7
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="equivalent-diagrams">
+<h2>Equivalent diagrams<a class="headerlink" href="#equivalent-diagrams" title="Link to this heading">#</a></h2>
+<p>Group the diagrams that are connected by Reidemeister moves.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">groups</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">reduce_equivalent_diagrams</span><span class="p">([</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"3_1"</span><span class="p">),</span> <span class="n">k_kink</span><span class="p">,</span> <span class="n">k_poke</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"4_1"</span><span class="p">)])</span>
+<span class="p">[(</span><span class="n">k</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">others</span><span class="p">))</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">others</span> <span class="ow">in</span> <span class="n">groups</span><span class="o">.</span><span class="n">items</span><span class="p">()]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>[('3_1', 2), ('4_1', 0)]
+</pre></div>
+</div>
+</div>
+</div>
+<p>Two diagrams in the same group are equivalent. Diagrams in different groups can still be equivalent, if the depth is too small, so use
+an <a class="reference internal" href="invariants.html"><span class="std std-doc">invariant</span></a> to prove that they are different.</p>
+</section>
+<section id="framing">
+<h2>Framing<a class="headerlink" href="#framing" title="Link to this heading">#</a></h2>
+<p>A diagram can have a framing, which is changed by R1 moves. By default, diagrams are not framed.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"3_1"</span><span class="p">)</span>
+<span class="n">k</span><span class="o">.</span><span class="n">framing</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="p">[</span><span class="n">kp</span><span class="o">.</span><span class="n">reidemeister_1_add_kink</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="p">((</span><span class="s2">"a"</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">sign</span><span class="p">))</span><span class="o">.</span><span class="n">framing</span> <span class="k">for</span> <span class="n">sign</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>[1, -1]
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="settings">
+<h2>Settings<a class="headerlink" href="#settings" title="Link to this heading">#</a></h2>
+<p>The object <code class="docutils literal notranslate"><span class="pre">kp.settings</span></code> holds the global settings.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">settings</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Settings(allowed_moves=['R1', 'R2', 'R3', 'R4', 'R5'], trace_moves=False, r5_only_trivalent=False, flype_crossings_only=True, use_precomputed_invariants=True)
+</pre></div>
+</div>
+</div>
+</div>
+<p>The setting <code class="docutils literal notranslate"><span class="pre">allowed_moves</span></code> gives the moves that may be used. For example, without R5 moves we study graphs with rigid
+vertices, where a twist at the vertex cannot be removed.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="n">t_twist</span><span class="p">)</span><span class="o">.</span><span class="n">number_of_crossings</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>0
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">allowed_moves</span> <span class="o">=</span> <span class="s2">"R1,R2,R3,R4"</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="n">t_twist</span><span class="p">)</span><span class="o">.</span><span class="n">number_of_crossings</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>1
+</pre></div>
+</div>
+</div>
+</div>
+<p>With <code class="docutils literal notranslate"><span class="pre">trace_moves</span></code>, the diagram remembers the moves that were made.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">allowed_moves</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">trace_moves</span> <span class="o">=</span> <span class="kc">True</span>
+
+<span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">simplify_decreasing</span><span class="p">(</span><span class="n">k_poke</span><span class="p">)</span>
+<span class="n">k</span><span class="o">.</span><span class="n">attr</span><span class="p">[</span><span class="s2">"_sequence"</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'R2-'
+</pre></div>
+</div>
+</div>
+</div>
+<p>Restore the default settings.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">load</span><span class="p">({})</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#simplify-a-diagram">Simplify a diagram</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#make-a-move">Make a move</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#r1">R1</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#r2">R2</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#r3">R3</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#r4">R4</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#r5">R5</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#flypes">Flypes</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#random-moves">Random moves</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spaces-of-diagrams">Spaces of diagrams</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#equivalent-diagrams">Equivalent diagrams</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#framing">Framing</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#settings">Settings</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2025, Boštjan Gabrovšek.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
