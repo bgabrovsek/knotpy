@@ -4,6 +4,8 @@ Circles, circular arcs, lines, segments and polylines, with intersections (opera
 bisectors, tangents and perpendicular arcs. Points are complex numbers, angles are in radians.
 """
 
+from __future__ import annotations
+
 import cmath
 import math
 
@@ -312,6 +314,47 @@ class PolySegment:
         """Return the total length."""
         return sum(abs(q - p) for p, q in zip(self.points, self.points[1:]))
 
+    @property
+    def A(self):
+        """Start point."""
+        return self.points[0]
+
+    @property
+    def B(self):
+        """End point."""
+        return self.points[-1]
+
+    def __neg__(self):
+        """Return the polyline with the opposite direction."""
+        return PolySegment(self.points[::-1])
+
+    def subpath(self, start: float, end: float) -> PolySegment:
+        """Return the part between two distances from the start point, where 0 ≤ start < end ≤ length."""
+        points = []
+        position = 0.0
+        for p, q in zip(self.points, self.points[1:]):
+            step = abs(q - p)
+            if step == 0:
+                continue
+            if position + step > start and position < end:
+                if not points:
+                    points.append(p + (q - p) * max((start - position) / step, 0))
+                points.append(p + (q - p) * min((end - position) / step, 1))
+            position += step
+        return PolySegment(points)
+
+    def shorten(self, length, side):
+        """Cut off a piece of given length at the side 'A' or 'B'.
+
+        Return the new polyline, or None if the polyline is not longer than ``length``.
+        """
+        if side not in ("A", "B"):
+            raise ValueError(f"side must be 'A' or 'B', not {side}")
+        total = self.length()
+        if total <= length:
+            return None
+        return self.subpath(length, total) if side == "A" else self.subpath(0, total - length)
+
     def sample(self, n):
         """Return n ≥ 2 points on the polyline, evenly spaced by arc length, both ends included."""
         if n < 2:
@@ -602,14 +645,16 @@ def split(g, point):
 
 
 def middle(g) -> complex:
-    """Return the midpoint of an arc or a segment (a point is its own midpoint)."""
+    """Return the midpoint of an arc, a segment, or a polyline (a point is its own midpoint)."""
     if isinstance(g, Segment):
         return 0.5 * (g.A + g.B)
     if isinstance(g, CircularArc):
         return g(g.theta1 + 0.5 * g.angle())
+    if isinstance(g, PolySegment):
+        return g.sample(3)[1]
     if isinstance(g, complex):
         return g
-    raise TypeError("Can only compute the middle of an arc, a segment or a point.")
+    raise TypeError("Can only compute the middle of an arc, a segment, a polyline or a point.")
 
 
 def bisect(g):

@@ -1,6 +1,7 @@
 """Drawing of diagrams with Matplotlib.
 
-The elements are drawn from a layout, see :mod:`knotpy.drawing.layout_circle_packing`. The under-passing endpoints of
+The elements are drawn from a layout, see :mod:`knotpy.drawing.layout_circle_packing`,
+:mod:`knotpy.drawing.layout_relaxed`, and :mod:`knotpy.drawing.layout_orthogonal`. The under-passing endpoints of
 crossings are shortened by a small gap. Nodes and endpoints with the attribute ``_support=True`` are not drawn.
 """
 
@@ -24,7 +25,9 @@ from knotpy.classes.planardiagram import Diagram
 from knotpy.drawing._support import _add_support_arcs, _visible
 from knotpy.drawing.alignment import align_layouts
 from knotpy.drawing.layout_circle_packing import layout_circle_packing
-from knotpy.utils.geometry import CircularArc, Segment, bounding_box, middle
+from knotpy.drawing.layout_orthogonal import layout_orthogonal
+from knotpy.drawing.layout_relaxed import layout_relaxed
+from knotpy.utils.geometry import CircularArc, PolySegment, Segment, bounding_box, middle
 
 # colors of endpoints with integer colors
 _std_colors = [
@@ -35,6 +38,12 @@ _std_colors = [
 # minimal free space around an arrow and minimal distance between arrows, relative to the size of the diagram
 _ARROW_SPACE = 0.05
 _ARROW_DISTANCE = 0.2
+
+# length by which the parts of strands given by polylines are extended
+_OVERLAP = 0.01
+
+# distance between disjoint components, except in circle packing layouts
+_COMPONENT_DISTANCE = 1.0
 
 
 def _current_axes(ax=None):
@@ -96,7 +105,7 @@ def _sorted_arc(arc: Arc) -> list[Endpoint]:
 
 
 def _draw_element(ax, element, cut=False, **kwargs) -> None:
-    """Draw a circular arc or a segment. The keyword arguments are passed to Matplotlib.
+    """Draw a circular arc, a segment, or a polyline. The keyword arguments are passed to Matplotlib.
 
     The ends of a segment are extended by half of the line width, except if ``cut`` is True, i.e. if the segment is
     shortened at an under-passing.
@@ -117,6 +126,15 @@ def _draw_element(ax, element, cut=False, **kwargs) -> None:
         if cut:
             kwargs["solid_capstyle"] = "butt"
         ax.add_line(Line2D((element.A.real, element.B.real), (element.A.imag, element.B.imag), **kwargs))
+    elif isinstance(element, PolySegment):
+        first, second, *_ = element.points
+        *_, second_last, last = element.points
+        # consecutive parts of a strand overlap only slightly, larger overlaps are visible
+        end = last + _OVERLAP * (last - second_last) / abs(last - second_last)
+        start = first if cut else first + _OVERLAP * (first - second) / abs(first - second)
+        points = [start, *element.points, end]
+        ax.add_line(Line2D([z.real for z in points], [z.imag for z in points], solid_capstyle="butt",
+                           solid_joinstyle="round", snap=False, **kwargs))
 
 
 def draw_arcs(
@@ -251,7 +269,7 @@ def draw_vertices(
         ))
 
 
-def _arrow_element(k: Diagram, layout: dict, ep: Endpoint) -> CircularArc | Segment | None:
+def _arrow_element(k: Diagram, layout: dict, ep: Endpoint) -> CircularArc | Segment | PolySegment | None:
     """Return the element of the layout with the arrow of an ingoing endpoint, or None if the arc is not drawn."""
     if layout.get(ep) is None:
         return None
@@ -262,13 +280,18 @@ def _arrow_element(k: Diagram, layout: dict, ep: Endpoint) -> CircularArc | Segm
     return next((layout[e] for e in arc if k.degree(e.node) == 1 and layout.get(e) is not None), None)
 
 
-def _arrow_direction(layout: dict, ep: Endpoint, element: CircularArc | Segment) -> complex:
+def _arrow_direction(layout: dict, ep: Endpoint, element: CircularArc | Segment | PolySegment) -> complex:
     """Return the unit tangent vector at the middle of the element, directed towards the endpoint."""
     end = layout[ep.node] if element is layout[ep] else layout[ep].B
 
     if isinstance(element, CircularArc):
         direction = 1j * cmath.exp(1j * (element.theta1 + 0.5 * element.angle()))  # counterclockwise
         start_point, end_point = element(element.theta1), element(element.theta2)
+    elif isinstance(element, PolySegment):
+        half = 0.5 * element.length()
+        part = element.subpath(0.99 * half, 1.01 * half)
+        direction = (part.B - part.A) / abs(part.B - part.A)
+        start_point, end_point = element.A, element.B
     else:
         direction = (element.B - element.A) / element.length()
         start_point, end_point = element.A, element.B
@@ -276,10 +299,12 @@ def _arrow_direction(layout: dict, ep: Endpoint, element: CircularArc | Segment)
     return -direction if abs(start_point - end) < abs(end_point - end) else direction
 
 
-def _distance(point: complex, element: CircularArc | Segment | complex) -> float:
+def _distance(point: complex, element: CircularArc | Segment | PolySegment | complex) -> float:
     """Return the distance from the point to an element of the layout."""
     if isinstance(element, complex):
         return abs(point - element)
+    if isinstance(element, PolySegment):
+        return min(_distance(point, Segment(a, b)) for a, b in zip(element.points, element.points[1:]))
     if isinstance(element, CircularArc):
         angle = cmath.phase(point - element.center)
         if (angle - element.theta1) % (2 * math.pi) <= element.angle():
@@ -598,7 +623,9 @@ def draw_from_layout(
 
     Args:
         k: Diagram.
-        layout: Layout of the diagram, see :func:`~knotpy.drawing.layout_circle_packing.layout_circle_packing`.
+        layout: Layout of the diagram, see :func:`~knotpy.drawing.layout_circle_packing.layout_circle_packing`,
+            :func:`~knotpy.drawing.layout_relaxed.layout_relaxed`, and
+            :func:`~knotpy.drawing.layout_orthogonal.layout_orthogonal`.
         ax: Matplotlib axes, if None, create a new figure.
 
     For other parameters, see :func:`draw`.
@@ -638,6 +665,27 @@ def draw_from_layout(
         ax.set_axis_off()
     if show:
         plt.show()
+
+
+# functions that return the layout of a connected diagram without support arcs
+_LAYOUTS = {"relaxed": layout_relaxed, "orthogonal": layout_orthogonal}
+
+
+def _components(k: Diagram) -> list[Diagram]:
+    """Return the disjoint components of the diagram."""
+    return disjoint_union_decomposition(k) if len(k) else []
+
+
+def _circle_packing_of_components(k: Diagram, rotation: float) -> tuple[dict, dict]:
+    """Return the circle packing layout and the circles of a diagram with support arcs, with components side by side."""
+    pairs = [layout_circle_packing(component, rotation=rotation, return_circles=True) for component in _components(k)]
+    align_layouts(pairs)
+
+    layout, circles = {}, {}
+    for component_layout, component_circles in pairs:
+        layout |= component_layout
+        circles |= component_circles
+    return layout, circles
 
 
 def draw(
@@ -690,11 +738,11 @@ def draw(
     padding_fraction=DEFAULTS._DEFAULT_PADDING_FRACTION,
     show_axis=DEFAULTS._DEFAULT_SHOW_AXIS,
     show=DEFAULTS._DEFAULT_SHOW,
+    layout=DEFAULTS._DEFAULT_LAYOUT,  # or "relaxed", "orthogonal"
 ) -> None:
     """Draw a diagram.
 
-    Support arcs are added around bridges and cut-vertices, the layout of each connected component is computed by circle
-    packing, and the components are drawn side by side.
+    The layout of each connected component is computed separately and the components are drawn side by side.
 
     Args:
         k: Diagram.
@@ -716,44 +764,52 @@ def draw(
         padding_fraction: Padding around the diagram as a fraction of its size.
         show_axis: If True, show the coordinate axes.
         show: If True, show the figure.
+        layout: Positions of nodes and shapes of arcs:
+
+            - "circle_packing": circular arcs, parts of large diagrams can be very small,
+            - "relaxed": smooth curves with more even distances, slower,
+            - "orthogonal": horizontal and vertical segments with rounded corners, for nodes of degree at most 4.
 
     Raises:
-        ValueError: If the diagram is not valid.
+        ValueError: If the diagram is not valid, or if the layout is not known or not suitable for the diagram.
 
     Example:
         >>> import knotpy as kp
         >>> kp.draw(kp.knot("4_1"), arc_color="black", show=True)  # doctest: +SKIP
+        >>> kp.draw(kp.knot("12a_300"), layout="relaxed", show=True)  # doctest: +SKIP
     """
     # TODO: minimize the number of arguments by adding **kwargs with non-essential arguments (alpha, ...)
     options = dict(locals())
-    for key in ("k", "ax", "rotation", "show_circle_packing"):
+    for key in ("k", "ax", "rotation", "show_circle_packing", "layout"):
         del options[key]
     import matplotlib.pyplot as plt
 
     if not sanity_check(k):
         raise ValueError("Diagram is not a valid knotted diagram.")
 
-    supported_k = _add_support_arcs(k)
+    if layout not in ("circle_packing", *_LAYOUTS):
+        raise ValueError(f"Unknown layout: {layout}")
+    if show_circle_packing and layout != "circle_packing":
+        raise ValueError('Circles can only be shown with layout="circle_packing"')
 
-    pairs = [
-        layout_circle_packing(component, rotation=rotation, return_circles=True)
-        for component in (disjoint_union_decomposition(supported_k) if len(k) else ())
-    ]
-    align_layouts(pairs)
-
-    layout, circles = {}, {}
-    for component_layout, component_circles in pairs:
-        layout |= component_layout
-        circles |= component_circles
+    circles = {}
+    if layout == "circle_packing":
+        k_to_draw = _add_support_arcs(k)
+        elements, circles = _circle_packing_of_components(k_to_draw, rotation)
+    else:
+        k_to_draw = k
+        pairs = [(_LAYOUTS[layout](component, rotation=rotation), {}) for component in _components(k)]
+        align_layouts(pairs, gap=_COMPONENT_DISTANCE)
+        elements = {key: element for component_layout, _ in pairs for key, element in component_layout.items()}
 
     if ax is None:
         _, ax = plt.subplots(constrained_layout=True)
     if show_circle_packing:
-        _plot_circles(supported_k, circles, ax)
+        _plot_circles(k_to_draw, circles, ax)
 
     if title and not isinstance(title, str):
         options["title"] = k.name or str(k)  # without support
-    draw_from_layout(supported_k, layout, ax=ax, **options)
+    draw_from_layout(k_to_draw, elements, ax=ax, **options)
 
 
 def _plot_circles(k: Diagram, circles: dict, ax) -> None:

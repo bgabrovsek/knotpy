@@ -57,18 +57,18 @@ def canonically_rotate_circles(circles: dict[Hashable, Circle], degree: float = 
     return {key: Circle(center, circle.radius) for (key, circle), center in zip(circles.items(), centers)}
 
 
-def align_layouts(layout_circles_pairs: list[tuple[dict, dict]]) -> None:
+def align_layouts(layout_circles_pairs: list[tuple[dict, dict]], gap: float | None = None) -> None:
     """Place the layouts side by side, from left to right.
-
-    The gap between two layouts is twice the mean radius of the circles.
 
     Args:
         layout_circles_pairs: List of pairs (layout, circles), changed in place.
+        gap: Distance between two layouts, by default twice the mean radius of the circles.
     """
     if len(layout_circles_pairs) < 2:
         return
 
-    gap = 2 * mean(mean(circle.radius for circle in circles.values()) for _, circles in layout_circles_pairs)
+    if gap is None:
+        gap = 2 * mean(mean(circle.radius for circle in circles.values()) for _, circles in layout_circles_pairs)
 
     right = bounding_box(layout_circles_pairs[0][0].values())[1].real
     for layout, circles in layout_circles_pairs[1:]:

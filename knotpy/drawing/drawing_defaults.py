@@ -1,5 +1,6 @@
 """Default values of the drawing parameters."""
 
+_DEFAULT_LAYOUT = "circle_packing"  # or "relaxed", "orthogonal"
 _DEFAULT_ROTATION = 0.0  # degrees, counterclockwise
 # Arc
 _DEFAULT_ARC_COLOR = "tab:blue"

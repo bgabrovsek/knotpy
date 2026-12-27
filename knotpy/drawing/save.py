@@ -92,6 +92,7 @@ def export_pdf(
     show_axis=DEFAULTS._DEFAULT_SHOW_AXIS,
     show_progress=DEFAULTS._DEFAULT_SHOW_PROGRESS,
     ignore_errors=DEFAULTS._DEFAULT_IGNORE_DRAWING_ERRORS,
+    layout=DEFAULTS._DEFAULT_LAYOUT,  # or "relaxed", "orthogonal"
 ) -> None:
     """Save diagrams to a PDF file, one diagram per page.
 
@@ -180,6 +181,7 @@ def export_pdf_groups(
     show_axis=DEFAULTS._DEFAULT_SHOW_AXIS,
     show_progress=DEFAULTS._DEFAULT_SHOW_PROGRESS,
     ignore_errors=DEFAULTS._DEFAULT_IGNORE_DRAWING_ERRORS,
+    layout=DEFAULTS._DEFAULT_LAYOUT,  # or "relaxed", "orthogonal"
 ) -> None:
     """Save groups of diagrams to a PDF file, one group per page. The diagrams of a group are drawn in a grid.
 
@@ -280,6 +282,7 @@ def save_drawing(
     show_circle_packing=DEFAULTS._DEFAULT_SHOW_CIRCLE_PACKING,
     padding_fraction=DEFAULTS._DEFAULT_PADDING_FRACTION,
     show_axis=DEFAULTS._DEFAULT_SHOW_AXIS,
+    layout=DEFAULTS._DEFAULT_LAYOUT,  # or "relaxed", "orthogonal"
 ) -> None:
     """Save the drawing of a diagram to a file. The format is given by the extension, e.g. "png", "pdf", or "svg".
 
