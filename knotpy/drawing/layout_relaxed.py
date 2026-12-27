@@ -1,13 +1,42 @@
 """Relaxed layouts of diagrams, where arcs are smooth curves that repel each other.
 
-We start from another layout and move the points on the curves until the forces are in balance:
+The diagram is treated as a physical system. Each arc is an elastic wire, given by a sequence of points, and nodes are
+points where the wires are joined. We start from another layout of the diagram and move the points in the direction of
+the forces until they are in balance.
 
-- close curves, and close nodes, repel each other, so that small parts of the diagram grow,
-- curves are elastic (they tend to be short) and stiff (they tend to be straight, also through crossings),
-- short loops and bigons grow,
-- the angles between consecutive arcs at a node tend to be equal.
+Start. The first layout is the circle packing. In large diagrams, the smallest parts of a circle packing are too small
+to grow in a reasonable number of steps, so we start from the orthogonal layout if all nodes have degree at most 4. The
+points are placed evenly along the arcs, at distance approximately _BEAD_DISTANCE.
 
-A step that would change the diagram, i.e. add a new crossing, is shortened.
+Forces. The following forces act on the points:
+
+- Tension: consecutive points attract each other, so arcs tend to be short.
+- Stiffness: three consecutive points tend to be on a line, so arcs tend to be straight. This also holds for the points
+  before and after a crossing on the same strand, so strands pass smoothly through crossings.
+- Repulsion of curves: a point and a segment of a curve that are closer than _CURVE_REPULSION_DISTANCE repel each other.
+  The force grows as 1 / distance^2, so small parts of the diagram grow. Points and segments that are neighbours along
+  the curves are ignored.
+- Repulsion of nodes: nodes that are closer than _NODE_REPULSION_DISTANCE repel each other.
+- Growth of loops and bigons: a loop, or the boundary of a bigon, that is shorter than _LOOP_LENGTH gets longer.
+  Otherwise, the tension could shrink it.
+- Angles: the angles between consecutive arcs at a node tend to be equal. If two of the three arcs at a node form a
+  smooth strand, the angles tend to be 180, 90, and 90 degrees.
+
+Step. In each step, the points move by _TIME_STEP * force, there is no velocity (gradient descent). The tension and the
+stiffness are linear functions of the points and are very strong for close points, so they are computed at the new
+positions (implicit Euler method), i.e. we solve a linear system, which is stable also for long steps. The other forces
+are computed at the old positions. After every _RESAMPLE_STEPS steps, the points are again placed evenly along the arcs,
+since the lengths of the arcs change.
+
+The diagram does not change. A point moves by at most a fraction of its distance to the closest other curve. We also
+check that the curves intersect only at nodes and that the cyclic order of the arcs at each node is the same. If this
+does not hold after a step, the step is halved until it does.
+
+End. After at least _MIN_STEPS steps, we stop when no point moves by more than _MIN_MOVEMENT, or after _MAX_STEPS steps.
+The final arcs are smooth curves through the points (Catmull-Rom splines).
+
+The time of a step grows approximately with the square of the number of points, and the time of placing the points again
+with its cube, since we invert a matrix.
 """
 
 from __future__ import annotations
