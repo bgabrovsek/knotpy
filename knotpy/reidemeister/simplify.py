@@ -191,6 +191,8 @@ def _search(starting: set[Diagram], depth: int, flype: bool, use_em: bool) -> It
         visited_levels.update(levels)
         last_level = ls.number_of_levels() - 1
         levels = [_add_simplified_detours(ls, levels)]
+        if levels[0] >= ls.number_of_levels():  # no new diagrams were found
+            levels = []
         if last_level not in visited_levels:
             levels.append(last_level)
         if flype:
