@@ -402,21 +402,28 @@
 <p>KnotPy requires Python 3.10 or newer and <a class="reference external" href="https://pip.pypa.io/en/stable/">pip</a>.</p>
 <section id="install-the-latest-version">
 <h2>Install the latest version<a class="headerlink" href="#install-the-latest-version" title="Link to this heading">#</a></h2>
-<p>With <a class="reference external" href="https://git-scm.com/">Git</a> installed on your system, run:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>git+https://github.com/bgabrovsek/knotpy.git
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>knotpy
 </pre></div>
 </div>
 <p>This also installs the packages that KnotPy needs: <code class="docutils literal notranslate"><span class="pre">sympy</span></code>, <code class="docutils literal notranslate"><span class="pre">matplotlib</span></code>, and <code class="docutils literal notranslate"><span class="pre">numpy</span></code>. The package
-<code class="docutils literal notranslate"><span class="pre">scipy</span></code> is needed only for smooth drawings of tangles (<code class="docutils literal notranslate"><span class="pre">draw_smooth</span></code>).</p>
+<code class="docutils literal notranslate"><span class="pre">scipy</span></code> is needed only for smooth drawings of tangles (<code class="docutils literal notranslate"><span class="pre">draw_smooth</span></code>). To install it too, run:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"knotpy[tangles]"</span>
+</pre></div>
+</div>
+<p>To update KnotPy to the latest version, run:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>knotpy
+</pre></div>
+</div>
 </section>
 <section id="install-the-development-version">
 <h2>Install the development version<a class="headerlink" href="#install-the-development-version" title="Link to this heading">#</a></h2>
+<p>With <a class="reference external" href="https://git-scm.com/">Git</a> installed on your system, run:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/bgabrovsek/knotpy.git
 <span class="nb">cd</span><span class="w"> </span>knotpy
 pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span>
 </pre></div>
 </div>
-<p>To update KnotPy, run the following command in the project directory:</p>
+<p>To update the development version, run the following command in the project directory:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>pull
 </pre></div>
 </div>
