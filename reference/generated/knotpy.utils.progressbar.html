@@ -45,7 +45,7 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="ProgressBar" href="knotpy.utils.progressbar.ProgressBar.html" />
+    <link rel="next" title="bar" href="knotpy.utils.progressbar.bar.html" />
     <link rel="prev" title="universal_list_of_lists_parser" href="knotpy.utils.parsing.universal_list_of_lists_parser.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -896,7 +896,6 @@
 </ul>
 </details></li>
 <li class="toctree-l2 current active has-children"><a aria-current="page" class="current reference internal" href="#">progressbar</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.utils.progressbar.ProgressBar.html">ProgressBar</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.utils.progressbar.bar.html">bar</a></li>
 </ul>
 </details></li>
@@ -976,34 +975,12 @@
                   
   <section id="module-knotpy.utils.progressbar">
 <span id="progressbar"></span><h1>progressbar<a class="headerlink" href="#module-knotpy.utils.progressbar" title="Link to this heading">#</a></h1>
-<p>Text progress bar for long loops, also with multiprocessing.</p>
-<p>Loop:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">bar</span><span class="p">(</span><span class="n">diagrams</span><span class="p">,</span> <span class="n">comment</span><span class="o">=</span><span class="s2">"simplifying"</span><span class="p">):</span>
-    <span class="n">simplify</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>Manual updates:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pb</span> <span class="o">=</span> <span class="n">bar</span><span class="p">(</span><span class="n">total</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">):</span>
-    <span class="n">pb</span><span class="o">.</span><span class="n">tick</span><span class="p">()</span>
-</pre></div>
-</div>
-<p>Multiprocessing: the workers increase a shared counter, the main process redraws the bar:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">counter</span> <span class="o">=</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">Value</span><span class="p">(</span><span class="s2">"i"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>  <span class="c1"># in a worker: with counter.get_lock(): counter.value += 1</span>
-<span class="n">pb</span> <span class="o">=</span> <span class="n">bar</span><span class="p">(</span><span class="n">total</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">shared_counter</span><span class="o">=</span><span class="n">counter</span><span class="p">)</span>
-<span class="k">while</span> <span class="nb">any</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">is_alive</span><span class="p">()</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">processes</span><span class="p">):</span>
-    <span class="n">pb</span><span class="o">.</span><span class="n">refresh</span><span class="p">()</span>
-    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
-</pre></div>
-</div>
-<p class="rubric">Classes</p>
+<p>Progress of long loops, shown as a percentage.</p>
+<p class="rubric">Functions</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.utils.progressbar.ProgressBar.html#knotpy.utils.progressbar.ProgressBar" title="knotpy.utils.progressbar.ProgressBar"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ProgressBar</span></code></a>([iterable, total, comment, ...])</p></td>
-<td><p>Progress bar in the terminal, showing the percentage, remaining time, and speed.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="knotpy.utils.progressbar.bar.html#knotpy.utils.progressbar.bar" title="knotpy.utils.progressbar.bar"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bar</span></code></a></p></td>
-<td><p></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.utils.progressbar.bar.html#knotpy.utils.progressbar.bar" title="knotpy.utils.progressbar.bar"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bar</span></code></a>(iterable, *[, total, comment])</p></td>
+<td><p>Loop over an iterable and show the percentage of finished items.</p></td>
 </tr>
 </tbody>
 </table>

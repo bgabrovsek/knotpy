@@ -46,7 +46,7 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="set_utils" href="knotpy.utils.set_utils.html" />
-    <link rel="prev" title="ProgressBar" href="knotpy.utils.progressbar.ProgressBar.html" />
+    <link rel="prev" title="progressbar" href="knotpy.utils.progressbar.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
@@ -900,7 +900,6 @@
 </ul>
 </details></li>
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="knotpy.utils.progressbar.html">progressbar</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l3"><a class="reference internal" href="knotpy.utils.progressbar.ProgressBar.html">ProgressBar</a></li>
 <li class="toctree-l3 current active"><a aria-current="page" class="current reference internal" href="#">bar</a></li>
 </ul>
 </details></li>
@@ -983,46 +982,27 @@
                   
   <section id="bar">
 <h1>bar<a class="headerlink" href="#bar" title="Link to this heading">#</a></h1>
-<dl class="py attribute">
+<dl class="py function">
 <dt class="sig sig-object py" id="knotpy.utils.progressbar.bar">
-<span class="sig-name descname"><span class="pre">bar</span></span><a class="headerlink" href="#knotpy.utils.progressbar.bar" title="Link to this definition">#</a></dt>
-<dd><p class="rubric">Methods</p>
-<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
-<tbody>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">__init__</span></code>([iterable, total, comment, width, ...])</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">refresh</span></code>()</p></td>
-<td><p>Redraw the bar.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_comment</span></code>(text)</p></td>
-<td><p>Set the text beside the bar (None for no text).</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">tick</span></code>([n])</p></td>
-<td><p>Increase the progress by <code class="docutils literal notranslate"><span class="pre">n</span></code>.</p></td>
-</tr>
-</tbody>
-</table>
+<span class="sig-name descname"><span class="pre">bar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">iterable</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">total</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">comment</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.progressbar.bar" title="Link to this definition">#</a></dt>
+<dd><p>Loop over an iterable and show the percentage of finished items.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>iterable</strong> (<em>Iterable</em><em>[</em><em>T</em><em>]</em>) – Iterable to loop over.</p></li>
+<li><p><strong>total</strong> (<em>int</em><em> | </em><em>None</em>) – Number of items. Can be omitted if <code class="docutils literal notranslate"><span class="pre">iterable</span></code> has a length.</p></li>
+<li><p><strong>comment</strong> (<em>str</em><em> | </em><em>None</em>) – Text shown before the percentage.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Iterator</em>[<em>T</em>]</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">bar</span><span class="p">(</span><span class="n">diagrams</span><span class="p">,</span> <span class="n">comment</span><span class="o">=</span><span class="s2">"simplifying"</span><span class="p">):</span>
+    <span class="n">simplify</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+</pre></div>
 </div>
-<p class="rubric">Attributes</p>
-<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
-<tbody>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">BLUE</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">CYAN</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">GRAY</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">RESET</span></code></p></td>
-<td><p></p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>alias of <a class="reference internal" href="knotpy.utils.progressbar.ProgressBar.html#knotpy.utils.progressbar.ProgressBar" title="knotpy.utils.progressbar.ProgressBar"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProgressBar</span></code></a></p>
 </dd></dl>
 
 </section>
@@ -1050,7 +1030,7 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.progressbar.bar"><code class="docutils literal notranslate"><span class="pre">bar</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.progressbar.bar"><code class="docutils literal notranslate"><span class="pre">bar()</span></code></a></li>
 </ul>
   </nav></div>
 
