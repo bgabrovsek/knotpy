@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>generate_knot_diagrams &#8212; KnotPy  documentation</title>
+    <title>parallel_edges &#8212; KnotPy  documentation</title>
   
   
   
@@ -25,28 +25,28 @@
     </style>
   </noscript>
   
-  <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+  
+  <link href="../../_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
   
-  <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
-  <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+  
+  <script defer src="../../_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
+  
+  <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
+<link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
     <script src="../../_static/documentation_options.js?v=7f41d439"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/generated/knotpy.tables.families.generate_knot_diagrams';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/generated/knotpy.tables.graph_generation.parallel_edges';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="generate_simple_graphs" href="knotpy.tables.families.generate_simple_graphs.html" />
-    <link rel="prev" title="cycle_graph" href="knotpy.tables.families.cycle_graph.html" />
+    <link rel="next" title="generate_maps_with_parallel_edges" href="knotpy.tables.graph_generation.parallel_edges.generate_maps_with_parallel_edges.html" />
+    <link rel="prev" title="generate_two_connected_maps" href="knotpy.tables.graph_generation.multitriangulations.generate_two_connected_maps.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
@@ -72,7 +72,8 @@
   
   
   
-  <dialog id="pst-search-dialog">
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
     
 <form class="bd-search d-flex align-items-center"
       action="../../search.html"
@@ -87,7 +88,7 @@
          autocorrect="off"
          autocapitalize="off"
          spellcheck="false"/>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
 </form>
   </dialog>
 
@@ -183,10 +184,10 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
         </div>
       
@@ -228,18 +229,14 @@
   
     <div class="navbar-persistent--mobile">
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
     </div>
   
 
-  
-    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
-      <span class="fa-solid fa-outdent"></span>
-    </button>
   
 </div>
 
@@ -769,11 +766,10 @@
 <li class="toctree-l3"><a class="reference internal" href="knotpy.tables.diagram_writer.DiagramWriter.html">DiagramWriter</a></li>
 </ul>
 </details></li>
-<li class="toctree-l2 current active has-children"><a class="reference internal" href="knotpy.tables.families.html">families</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.tables.families.html">families</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.tables.families.bouquet.html">bouquet</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.tables.families.cycle_graph.html">cycle_graph</a></li>
-<li class="toctree-l3 current active"><a aria-current="page" class="current reference internal" href="#">generate_knot_diagrams</a></li>
-<li class="toctree-l3"><a class="reference internal" href="knotpy.tables.families.generate_simple_graphs.html">generate_simple_graphs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.tables.families.generate_knotted_diagrams.html">generate_knotted_diagrams</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.tables.families.parallel_edges.html">parallel_edges</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.tables.families.path_graph.html">path_graph</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.tables.families.project.html">project</a></li>
@@ -782,6 +778,90 @@
 <li class="toctree-l3"><a class="reference internal" href="knotpy.tables.families.unlink.html">unlink</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.tables.families.vertices_to_crossings.html">vertices_to_crossings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.tables.families.wheel_graph.html">wheel_graph</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 current active has-children"><a class="reference internal" href="knotpy.tables.graph_generation.html">graph_generation</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.tables.graph_generation.dart_map.html">dart_map</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.dart_map.DartMap.html">DartMap</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.tables.graph_generation.diskquadrangulations.html">diskquadrangulations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.diskquadrangulations.generate_disk_quadrangulation_maps.html">generate_disk_quadrangulation_maps</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.tables.graph_generation.disktriangulations.html">disktriangulations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.disktriangulations.disk_to_diagram.html">disk_to_diagram</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.disktriangulations.generate_disk_maps.html">generate_disk_maps</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.tables.graph_generation.double_code.html">double_code</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.double_code.from_double_code_line.html">from_double_code_line</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.tables.graph_generation.formats.html">formats</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.formats.from_ascii_code.html">from_ascii_code</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.formats.from_edge_code.html">from_edge_code</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.formats.from_planar_code.html">from_planar_code</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.formats.iter_edge_code.html">iter_edge_code</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.formats.iter_planar_code.html">iter_planar_code</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.formats.to_ascii_code.html">to_ascii_code</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.formats.to_double_code.html">to_double_code</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.formats.to_edge_code.html">to_edge_code</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.formats.to_graph6.html">to_graph6</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.formats.to_planar_code.html">to_planar_code</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.formats.to_sparse6.html">to_sparse6</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.tables.graph_generation.generalquadrangulations.html">generalquadrangulations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.generalquadrangulations.generate_general_quadrangulation_maps.html">generate_general_quadrangulation_maps</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.tables.graph_generation.generate.html">generate</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.generate.count_planar_graphs.html">count_planar_graphs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.generate.generate_planar_graphs.html">generate_planar_graphs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.generate.PlantriOptions.html">PlantriOptions</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.tables.graph_generation.looptriangulations.html">looptriangulations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.looptriangulations.generate_one_connected_maps.html">generate_one_connected_maps</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.tables.graph_generation.multitriangulations.html">multitriangulations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.multitriangulations.generate_two_connected_maps.html">generate_two_connected_maps</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 current active has-children"><a aria-current="page" class="current reference internal" href="#">parallel_edges</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.parallel_edges.generate_maps_with_parallel_edges.html">generate_maps_with_parallel_edges</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.parallel_edges.has_degrees.html">has_degrees</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.parallel_edges.parse_degrees.html">parse_degrees</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.tables.graph_generation.polytopes.html">polytopes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.polytopes.generate_polytope_maps.html">generate_polytope_maps</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.tables.graph_generation.quadrangulations.html">quadrangulations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.quadrangulations.generate_simple_quadrangulation_maps.html">generate_simple_quadrangulation_maps</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.tables.graph_generation.statistics.html">statistics</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.statistics.format_statistics.html">format_statistics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.statistics.OutputStatistics.html">OutputStatistics</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.tables.graph_generation.symmetry.html">symmetry</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.symmetry.automorphism_group.html">automorphism_group</a></li>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.symmetry.AutomorphismGroup.html">AutomorphismGroup</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.tables.graph_generation.triangulations.html">triangulations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.triangulations.generate_triangulation_maps.html">generate_triangulation_maps</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="knotpy.tables.graph_generation.writer.html">writer</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="knotpy.tables.graph_generation.writer.write_planar_graphs.html">write_planar_graphs</a></li>
+</ul>
+</details></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.tables.invariant_reader.html">invariant_reader</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -961,9 +1041,9 @@
     <li class="breadcrumb-item"><a href="knotpy.tables.html" class="nav-link">tables</a></li>
     
     
-    <li class="breadcrumb-item"><a href="knotpy.tables.families.html" class="nav-link">families</a></li>
+    <li class="breadcrumb-item"><a href="knotpy.tables.graph_generation.html" class="nav-link">graph_generation</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">generate_knot_diagrams</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">parallel_edges</span></li>
   </ul>
 </nav>
 </div>
@@ -980,30 +1060,24 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="generate-knot-diagrams">
-<h1>generate_knot_diagrams<a class="headerlink" href="#generate-knot-diagrams" title="Link to this heading">#</a></h1>
-<dl class="py function">
-<dt class="sig sig-object py" id="knotpy.tables.families.generate_knot_diagrams">
-<span class="sig-name descname"><span class="pre">generate_knot_diagrams</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kinks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.tables.families.generate_knot_diagrams" title="Link to this definition">#</a></dt>
-<dd><p>Return all knot diagrams with 1 to <code class="docutils literal notranslate"><span class="pre">n</span></code> crossings, up to an orientation-preserving homeomorphism of the sphere.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>n</strong> (<em>int</em>) – Maximal number of crossings.</p></li>
-<li><p><strong>kinks</strong> (<em>bool</em>) – If True, include diagrams with kinks.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>list[<a class="reference internal" href="knotpy.classes.planardiagram.PlanarDiagram.html#knotpy.classes.planardiagram.PlanarDiagram" title="knotpy.classes.planardiagram.PlanarDiagram"><em>PlanarDiagram</em></a>]</p>
-</dd>
-</dl>
-<p class="rubric">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">k</span><span class="o">.</span><span class="n">number_of_crossings</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">generate_knot_diagrams</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
-<span class="go">[3, 3, 3, 3]</span>
-</pre></div>
+  <section id="module-knotpy.tables.graph_generation.parallel_edges">
+<span id="parallel-edges"></span><h1>parallel_edges<a class="headerlink" href="#module-knotpy.tables.graph_generation.parallel_edges" title="Link to this heading">#</a></h1>
+<p>Plane graphs with parallel edges and given degrees, obtained by adding edges to simple plane graphs.</p>
+<p class="rubric">Functions</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.tables.graph_generation.parallel_edges.generate_maps_with_parallel_edges.html#knotpy.tables.graph_generation.parallel_edges.generate_maps_with_parallel_edges" title="knotpy.tables.graph_generation.parallel_edges.generate_maps_with_parallel_edges"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_maps_with_parallel_edges</span></code></a>(graphs, ...)</p></td>
+<td><p>Yield all graphs with the given degrees, obtained by adding zero or more parallel edges to simple graphs.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="knotpy.tables.graph_generation.parallel_edges.has_degrees.html#knotpy.tables.graph_generation.parallel_edges.has_degrees" title="knotpy.tables.graph_generation.parallel_edges.has_degrees"><code class="xref py py-obj docutils literal notranslate"><span class="pre">has_degrees</span></code></a>(graph, allowed, sequence)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.tables.graph_generation.parallel_edges.parse_degrees.html#knotpy.tables.graph_generation.parallel_edges.parse_degrees" title="knotpy.tables.graph_generation.parallel_edges.parse_degrees"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_degrees</span></code></a>(degrees, n)</p></td>
+<td><p>Return the set of allowed degrees and, if the number of vertices of each degree is given, the sorted degrees.</p></td>
+</tr>
+</tbody>
+</table>
 </div>
-</dd></dl>
-
 </section>
 
 
@@ -1017,24 +1091,6 @@
             
             
               
-                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
-                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
-
-
-  <div class="sidebar-secondary-item">
-<div
-    id="pst-page-navigation-heading-2"
-    class="page-toc tocsection onthispage">
-    <i class="fa-solid fa-list"></i> On this page
-  </div>
-  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
-    <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.tables.families.generate_knot_diagrams"><code class="docutils literal notranslate"><span class="pre">generate_knot_diagrams()</span></code></a></li>
-</ul>
-  </nav></div>
-
-</div></div>
-              
             
           </div>
           <footer class="bd-footer-content">
@@ -1045,9 +1101,9 @@
     </div>
   </div>
   
-  <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+  
+  <script defer src="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1080,7 +1136,7 @@
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
 </p></div>
       
     </div>
