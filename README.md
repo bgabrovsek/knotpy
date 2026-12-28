@@ -31,7 +31,7 @@ kp.identify(k)    # '3_1'
 
 ## License
 
-Released under the 3-Clause BSD license (see [LICENCE.txt](https://github.com/bgabrovsek/knotpy/blob/main/LICENCE.txt)).
+Released under the 3-Clause BSD license (see [LICENCE.txt](https://github.com/bgabrovsek/knotpy/blob/main/LICENCE.txt)). The graph generation is based on [plantri](https://users.cecs.anu.edu.au/~bdm/plantri/), which is under the Apache License 2.0 (see [LICENSE-plantri.txt](https://github.com/bgabrovsek/knotpy/blob/main/knotpy/tables/graph_generation/LICENSE-plantri.txt)).
 
 ### Project funding
 

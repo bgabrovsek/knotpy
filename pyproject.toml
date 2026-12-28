@@ -8,8 +8,8 @@ dynamic = ["version"]
 description = "KnotPy: a Python library for knot theory (knots, links, knotoids, spatial graphs)"
 readme = "README.md"
 requires-python = ">=3.10"
-license = "BSD-3-Clause"
-license-files = ["LICENCE.txt"]
+license = "BSD-3-Clause AND Apache-2.0"
+license-files = ["LICENCE.txt", "knotpy/tables/graph_generation/LICENSE-plantri.txt"]
 authors = [
   { name = "Boštjan Gabrovšek" }
 ]

@@ -37,26 +37,76 @@ def _number_of_rootings(g):
     return len(codes)
 
 
-def test_generate_simple_graphs():
+def test_generate_four_valent_graphs():
     """The number of rooted 4-valent plane graphs with n vertices is 2 * 3^n * C(2n, n) / ((n + 1)(n + 2))."""
-    graphs = kp.generate_simple_graphs(4, degrees=4)
-    assert len(set(graphs)) == len(graphs)
     for n in range(1, 5):
-        rooted = sum(_number_of_rootings(g) for g in graphs if len(g) == n)
+        graphs = [kp.canonical(g) for g in kp.generate_planar_graphs(
+            n + 2, "general_quadrangulation", dual=True, orientation_preserving=True)]
+        assert len(set(graphs)) == len(graphs)
+        rooted = sum(_number_of_rootings(g) for g in graphs)
         assert rooted == 2 * 3 ** n * comb(2 * n, n) // ((n + 1) * (n + 2))
 
     # K_4 is the only simple cubic plane graph with 4 vertices
-    graphs = kp.generate_simple_graphs(4, degrees=[3], parallel_edges=False, loops=False)
-    assert graphs == [kp.canonical(kp.wheel_graph(4))]
+    g, = kp.generate_planar_graphs(4, dual=True)
+    assert kp.canonical(g) == kp.canonical(kp.wheel_graph(4))
 
 
-def test_generate_knot_diagrams():
-    knots = kp.generate_knot_diagrams(4, kinks=True)
-    shadows = {kp.canonical(kp.project(k)) for k in knots}
-    # closed curves on the oriented sphere with 1, 2, 3, 4 double points
-    assert [sum(len(s) == n for s in shadows) for n in range(1, 5)] == [1, 2, 6, 21]
+def _number_of_diagram_rootings(k):
+    """Return the same number as _number_of_rootings, but for diagrams with crossings."""
+    darts = [(v, i) for v in k.nodes for i in range(k.degree(v))]
+    codes = set()
+    for root in darts:
+        index, queue, code = {root: 0}, [root], []
+        for v, i in queue:
+            code.append((v in k.crossings, v in k.crossings and i % 2))
+            for other in ((v, (i + 1) % k.degree(v)), tuple(k.twin((v, i)))[:2]):
+                if other not in index:
+                    index[other] = len(index)
+                    queue.append(other)
+                code.append(index[other])
+        codes.add(tuple(code))
+    return len(codes)
 
-    assert {kp.identify(k) for k in kp.generate_knot_diagrams(3)} == {"0_1", "3_1", "3_1*"}
+
+@pytest.mark.parametrize("vertex_degrees,counts", [
+    ((), (2, 4, 20)), ((1,), (1, 0, 9)), ((3,), (1, 2, 20)), ((4,), (2, 6, 55)),
+    ((3, 4), (3, 9, 93)),
+])
+def test_generate_knotted_diagrams(vertex_degrees, counts):
+    for n, count in zip((2, 3, 4), counts):
+        diagrams = list(kp.generate_knotted_diagrams(n, vertex_degrees))
+        assert len(diagrams) == len(set(diagrams)) == count
+        for k in diagrams:
+            assert len(k) == n and kp.sanity_check(k)
+            assert {k.degree(v) for v in k.vertices} <= set(vertex_degrees)
+            assert bool(k.vertices) == bool(vertex_degrees)
+
+        # a rooted graph has no symmetries, so each choice for its 4-valent vertices gives a different rooted diagram
+        rooted = 0
+        for g in kp.generate_planar_graphs(n, "polytope", degrees={*vertex_degrees, 4}, parallel_edges=True,
+                                           orientation_preserving=True):
+            four_valent = sum(g.degree(v) == 4 for v in g.vertices)
+            choices = (3 if 4 in vertex_degrees else 2) ** four_valent
+            if vertex_degrees and four_valent == n:
+                choices -= 2 ** n
+            rooted += choices * _number_of_rootings(g)
+        assert sum(map(_number_of_diagram_rootings, diagrams)) == rooted
+
+
+def test_generate_knotted_diagrams_of_knots():
+    diagrams = list(kp.generate_knotted_diagrams([4, 1, 2, 3]))
+    assert [len(k) for k in diagrams] == sorted(len(k) for k in diagrams)
+    knots = [k for k in diagrams if kp.number_of_link_components(k) == 1]
+    assert len(knots) == 11
+    assert {kp.identify(k) for k in knots} == {"0_1", "3_1", "3_1*", "4_1"}
+    for no_vertices in (None, [], set(), ()):
+        assert list(kp.generate_knotted_diagrams(range(1, 5), no_vertices)) == diagrams
+    assert list(kp.generate_knotted_diagrams({3, 4}, [3])) == [
+        *kp.generate_knotted_diagrams(3, 3), *kp.generate_knotted_diagrams(4, 3)]
+
+    for n, vertex_degrees in ((0, 3), ([2, -1], 3), (3, 0), (3, (-1, 3))):
+        with pytest.raises(ValueError):
+            kp.generate_knotted_diagrams(n, vertex_degrees)
 
 
 def test_vertices_to_crossings():
