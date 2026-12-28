@@ -12,7 +12,7 @@ With `Git <https://git-scm.com/>`__ installed on your system, run:
 
    pip install git+https://github.com/bgabrovsek/knotpy.git
 
-This also installs the packages that KnotPy needs: ``sympy``, ``matplotlib``, ``numpy``, and ``tqdm``. The package
+This also installs the packages that KnotPy needs: ``sympy``, ``matplotlib``, and ``numpy``. The package
 ``scipy`` is needed only for smooth drawings of tangles (``draw_smooth``).
 
 Install the development version

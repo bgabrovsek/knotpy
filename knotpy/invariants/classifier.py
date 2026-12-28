@@ -15,9 +15,8 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
 
-from tqdm import tqdm
-
 from knotpy.tables.invariant_writer import save_invariant_table
+from knotpy.utils.progressbar import bar
 
 Invariants = Mapping[str, Callable[[Any], Any]] | Callable[[Any], Any]
 
@@ -41,7 +40,7 @@ def _evaluate_all(
     errors = []
 
     def results(values: Iterable[tuple[Any, str | None]]) -> Iterator[tuple[int, Any]]:
-        for i, (value, error) in enumerate(tqdm(values, total=len(args), desc="Computing invariants", unit="item")):
+        for i, (value, error) in enumerate(bar(values, total=len(args), comment="computing invariants")):
             if error is None:
                 yield i, value
             else:

@@ -5,5 +5,4 @@
 sympy>=1.12
 matplotlib>=3.8.3
 numpy>=1.26
-tqdm>=4.66
 scipy>=1.11  # only for smooth drawings of tangles

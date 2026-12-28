@@ -17,7 +17,7 @@ from knotpy.utils.geometry import (
 from knotpy.utils.laurent import laurent_to_tuples, normalize_symmetric
 from knotpy.utils.module import Module
 from knotpy.utils.parsing import parse_arc, parse_spaced_rows
-from knotpy.utils.progressbar import ProgressBar
+from knotpy.utils.progressbar import bar
 from knotpy.utils.set_utils import LeveledSet
 from knotpy.utils.string_utils import multi_replace
 
@@ -232,24 +232,16 @@ def test_leveled_set_add_after_removing_all_levels():
     assert ls.level_sizes() == (1,)
 
 
-def test_progress_bar_loop_with_shared_counter(capsys):
-    class Counter:
-        value = 0
-
-    counter = Counter()
-    assert list(ProgressBar(range(5), shared_counter=counter)) == [0, 1, 2, 3, 4]
-    assert counter.value == 5
-    assert "5/5" in capsys.readouterr().out
+def test_bar(capsys):
+    assert list(bar(range(4), comment="text")) == [0, 1, 2, 3]
+    assert capsys.readouterr().err == "\rtext: 0%\rtext: 25%\rtext: 50%\rtext: 75%\rtext: 100%\n"
 
 
-def test_progress_bar_tick(capsys):
-    pb = ProgressBar(total=3)
-    pb.set_comment("text")
-    for _ in range(3):
-        pb.tick()
-    pb.refresh()
-    out = capsys.readouterr().out
-    assert "3/3" in out and "(text)" in out
+def test_bar_total(capsys):
+    assert list(bar(iter("ab"), total=2)) == ["a", "b"]
+    assert capsys.readouterr().err == "\r0%\r50%\r100%\n"
+    with pytest.raises(TypeError):
+        list(bar(iter("ab")))
 
 
 if __name__ == "__main__":

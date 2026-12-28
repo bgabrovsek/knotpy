@@ -16,11 +16,10 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
-from tqdm import tqdm
-
 from knotpy.classes.planardiagram import Diagram
 from knotpy.notation.native import to_knotpy_notation
 from knotpy.tables._utils import _open_text
+from knotpy.utils.progressbar import bar
 
 # set in each process by _init_worker
 _scratch_dir: Path | None = None
@@ -168,7 +167,7 @@ def save_invariants_parallel(
 
     with ProcessPoolExecutor(workers, initializer=_init_worker, initargs=(scratch_dir, invariants)) as executor:
         futures = [executor.submit(_compute_and_write_row, index, k) for index, k in enumerate(diagrams)]
-        for future in tqdm(as_completed(futures), total=len(diagrams), desc="Computing invariants"):
+        for future in bar(as_completed(futures), total=len(diagrams), comment="computing invariants"):
             future.result()  # raises an error if the process failed
 
     errors: dict[str, list[str]] = {}
