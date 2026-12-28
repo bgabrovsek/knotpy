@@ -877,6 +877,26 @@ vertices of degree 3 give theta curves, handcuffs, and similar diagrams.</p>
 </div>
 </div>
 </div>
+<p>Simplify the diagrams and join the ones that are connected by Reidemeister moves. What is left is a small knot table: the unknot, both
+trefoils, and the figure-eight knot.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">simplified</span> <span class="o">=</span> <span class="p">{</span><span class="n">kp</span><span class="o">.</span><span class="n">simplify_non_increasing</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">links</span> <span class="k">if</span> <span class="n">kp</span><span class="o">.</span><span class="n">number_of_link_components</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">}</span>
+<span class="n">knots</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">reduce_equivalent_diagrams</span><span class="p">(</span><span class="n">simplified</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">knots</span><span class="p">:</span>
+    <span class="n">k</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">knots</span><span class="p">),</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">ax</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">knots</span><span class="p">,</span> <span class="n">axes</span><span class="p">):</span>
+    <span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/b6605e763589436c478a1baee0d4f7d862d80c99153982a6b7946e098755f46c.png" src="../_images/b6605e763589436c478a1baee0d4f7d862d80c99153982a6b7946e098755f46c.png" />
+</div>
+</div>
+<p>See <a class="reference internal" href="../examples/generate_tables.html"><span class="std std-doc">Generate knot tables</span></a> for tables of knots, links, theta curves, handcuffs, knotoids, and multi-linkoids.</p>
 </section>
 </section>
 </section>
