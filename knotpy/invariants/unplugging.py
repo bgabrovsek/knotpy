@@ -36,10 +36,16 @@ from itertools import combinations
 from typing import Any
 
 from knotpy.algorithms.canonical import canonical
-from knotpy.algorithms.disjoint_union import add_unknot
+from knotpy.algorithms.disjoint_union import (
+    add_unknot,
+    disjoint_union,
+    disjoint_union_decomposition,
+    is_disjoint_union,
+)
 from knotpy.algorithms.naming import unique_new_node_name
 from knotpy.algorithms.remove import remove_bivalent_vertices
 from knotpy.algorithms.rewire import replug_endpoint
+from knotpy.algorithms.symmetry import flip
 from knotpy.algorithms.topology import edges
 from knotpy.classes.endpoint import Endpoint
 from knotpy.classes.node import Crossing
@@ -150,6 +156,26 @@ def _replace_open_arcs(k: Diagram, keep: bool) -> None:
             k.set_arc((start_type(u, 0, **attr), end_type(v, 0, **attr)))
 
 
+def _simplify_link(k: Diagram) -> Diagram:
+    """Return the simplified link in canonical form.
+
+    A link can have several minimal diagrams, e.g. the Whitehead link with the self-crossing on either of the colored
+    components. To always choose the same one, the search includes flypes and the diagram seen from the other side. The
+    disjoint components are simplified separately, since flypes are not found if there are other components.
+    """
+    components = disjoint_union_decomposition(k)
+    if not components:
+        return canonical(k)
+    if len(components) == 1:
+        s = min(canonical(_simplify(c, flype=True, keep_attributes=True)) for c in (k, flip(k, inplace=False)))
+        if not is_disjoint_union(s):
+            return s
+        components = disjoint_union_decomposition(s)  # the link is split
+    s = canonical(disjoint_union(*map(_simplify_link, components)))
+    s.name = k.name
+    return s
+
+
 def unplugging(
     k: Diagram, simplify: bool = True, mixed_color: Any = None, colors: str = "set", default_color: Any = None
 ) -> list[Diagram]:
@@ -204,7 +230,7 @@ def unplugging(
     multiplicity = Counter(canonical(c) for c in constituents)
     result = []
     for c, count in multiplicity.items():
-        s = canonical(_simplify(c.copy(), keep_attributes=True))
+        s = _simplify_link(c)
         result.extend([s] * count)
 
     return sorted(result)

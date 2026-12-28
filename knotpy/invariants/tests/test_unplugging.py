@@ -122,6 +122,38 @@ def test_colored_unplugging_invariance(colors):
                 assert kp.unplugging(rb, colors=colors) == u, f"Diff:\n{b}\n{rb}"
 
 
+def _with_colors(k, colors):
+    k = k.copy()
+    for color, edge in zip(colors, kp.edges(k), strict=True):
+        for ep in edge:
+            k.endpoints[ep.node, ep.position].attr["color"] = color
+    return k
+
+
+@pytest.mark.parametrize("colors", ["set", "sequence"])
+def test_whitehead_colors_can_be_switched(colors):
+    # the components of the Whitehead link can be interchanged, but the self-crossing changes the color
+    k = kp.link("L5a_1")
+    assert (kp.unplugging(_with_colors(k, ("red", "blue")), colors=colors)
+            == kp.unplugging(_with_colors(k, ("blue", "red")), colors=colors))
+
+
+def test_colored_link_from_the_other_side():
+    # the Borromean rings with three colors
+    k = _with_colors(kp.link("L6a_4"), ("red", "green", "blue"))
+    assert kp.unplugging(k) == kp.unplugging(kp.flip(k, inplace=False))
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("colors", ["set", "sequence"])
+def test_colored_unplugging_whitehead_constituent(colors):
+    # one of the constituents of the handcuff H5_1 is the Whitehead link
+    k = _with_colors(kp.handcuff("H5_1"), ("blue", "blue", "red"))
+    u = kp.unplugging(k, colors=colors)
+    for rk in kp.r1_add_kink_generator(k):
+        assert kp.unplugging(rk, colors=colors) == u, f"Diff:\n{k}\n{rk}"
+
+
 def test_whitehead():
     """
     "Diagram a → V(b0), b → V(a0), c → X(d3 d2 e3 f0), d → X(f3 g0 c1 c0), e → X(g3 g2 f1 c2), f → X(c3 e2 g1 d0), g → X(d1 f2 e1 e0)"

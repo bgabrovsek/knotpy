@@ -8,12 +8,10 @@ KnotPy is a Python package for creating, manipulating, visualizing, and studying
 
 ## Install
 
-KnotPy requires Python 3.10 or newer. To install the latest version, clone the repository and install it with pip:
+KnotPy requires Python 3.10 or newer. Install it with pip:
 
 ```bash
-git clone https://github.com/bgabrovsek/knotpy.git
-cd knotpy
-pip install .
+pip install knotpy
 ```
 
 For more information, see [INSTALL.md](https://github.com/bgabrovsek/knotpy/blob/main/INSTALL.md).
