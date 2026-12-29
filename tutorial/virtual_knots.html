@@ -420,7 +420,7 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/45c99c70b55fcea9dc20a0323c8f09956403b03b51b23b97e95e4ff8b8ce6c8e.png" src="../_images/45c99c70b55fcea9dc20a0323c8f09956403b03b51b23b97e95e4ff8b8ce6c8e.png" />
+<img alt="../_images/4aac0b732086b872e6a79d89c27d0910cdc6e85abdd7dba551277703af4ae830.png" src="../_images/4aac0b732086b872e6a79d89c27d0910cdc6e85abdd7dba551277703af4ae830.png" />
 </div>
 </div>
 <p>In the <a class="reference internal" href="../notation.html"><span class="std std-doc">native notation</span></a>, virtual crossings are denoted by <code class="docutils literal notranslate"><span class="pre">VX</span></code>.</p>
@@ -449,7 +449,20 @@
 </div>
 </div>
 </div>
-<p>The size and the width of the circle are relative to the width of arcs.</p>
+<p>The color of the circle is the average color of the four strands at the crossing.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k_colored</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">enumerate_link_components</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">link</span><span class="p">(</span><span class="s2">"L6a4"</span><span class="p">),</span> <span class="n">keyword</span><span class="o">=</span><span class="s2">"color"</span><span class="p">)</span>
+<span class="n">k_colored</span><span class="o">.</span><span class="n">convert_nodes</span><span class="p">([</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">],</span> <span class="n">kp</span><span class="o">.</span><span class="n">VirtualCrossing</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">k_colored</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/a8f342fde701c8167ccc7cc3f2531b6016cc02705bb468818a43190463ce05be.png" src="../_images/a8f342fde701c8167ccc7cc3f2531b6016cc02705bb468818a43190463ce05be.png" />
+</div>
+</div>
+<p>Change the color, the size, and the width of the circle. The size and the width are relative to the width of arcs.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">virtual_color</span><span class="o">=</span><span class="s2">"tab:red"</span><span class="p">,</span> <span class="n">virtual_size</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">virtual_width</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
@@ -457,7 +470,7 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/9a3898f3a13076cdd69cdee62b2582d488dd369acb4edc5283d5f043da16fe5a.png" src="../_images/9a3898f3a13076cdd69cdee62b2582d488dd369acb4edc5283d5f043da16fe5a.png" />
+<img alt="../_images/fc42711b147bf272690b97314ee9df7eb461d35710144a1a9a55df8c5d01b485.png" src="../_images/fc42711b147bf272690b97314ee9df7eb461d35710144a1a9a55df8c5d01b485.png" />
 </div>
 </div>
 </section>
@@ -486,7 +499,7 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/54abfc681568e13129df2219aeb440fcea88c37c062a7ff5c02b8ff175b03bc2.png" src="../_images/54abfc681568e13129df2219aeb440fcea88c37c062a7ff5c02b8ff175b03bc2.png" />
+<img alt="../_images/f39f72178fa5c254148196ec807065e11c7da46cfc2b330255bfe235bc41dea5.png" src="../_images/f39f72178fa5c254148196ec807065e11c7da46cfc2b330255bfe235bc41dea5.png" />
 </div>
 </div>
 <div class="cell docutils container">
@@ -516,7 +529,7 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/b49c327eb961b16eacaea14bf85b3db2ae8fb67100bf3daa3dc3e07763ee6945.png" src="../_images/b49c327eb961b16eacaea14bf85b3db2ae8fb67100bf3daa3dc3e07763ee6945.png" />
+<img alt="../_images/d10023f2e4c371753972b38769bdd261f429f871bb99ffb3b697eab025dcca31.png" src="../_images/d10023f2e4c371753972b38769bdd261f429f871bb99ffb3b697eab025dcca31.png" />
 </div>
 </div>
 <p>An R4 move slides a virtual arc past a vertex:</p>
@@ -532,7 +545,7 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/60a521aff54d99543ea409e298d6032ae09a32576a95b14883281c3fe1830f93.png" src="../_images/60a521aff54d99543ea409e298d6032ae09a32576a95b14883281c3fe1830f93.png" />
+<img alt="../_images/2916c64dcc3d6bb1cd1e291155c15e0ad7a70c9d23b152e6f509735c09558322.png" src="../_images/2916c64dcc3d6bb1cd1e291155c15e0ad7a70c9d23b152e6f509735c09558322.png" />
 </div>
 </div>
 <p>A knot with only virtual crossings is trivial.</p>
