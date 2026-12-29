@@ -20,9 +20,9 @@ _DEFAULT_VERTEX_STROKE_COLOR = "black"
 _DEFAULT_VERTEX_STROKE_WIDTH = 0
 _DEFAULT_VERTEX_STROKE_ALPHA = None
 # Virtual crossing
-_DEFAULT_VIRTUAL_COLOR = "black"  # color of the circle around the crossing
+_DEFAULT_VIRTUAL_COLOR = None  # color of the circle around the crossing, None = average color of the strands
 _DEFAULT_VIRTUAL_SIZE = 5.0  # diameter of the circle, relative to the arc width
-_DEFAULT_VIRTUAL_WIDTH = 0.4  # width of the circle, relative to the arc width
+_DEFAULT_VIRTUAL_WIDTH = 0.48  # width of the circle, relative to the arc width
 # Arrow
 _DEFAULT_ARROW_COLOR = None  # defaults to the arc color
 _DEFAULT_ARROW_WIDTH = 3.5  # relative to the arc width

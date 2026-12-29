@@ -285,3 +285,33 @@ def test_draw_virtual_crossings():
             assert circle.get_markerfacecolor() == "none" and circle.get_markeredgecolor() == "red"
             assert circle.get_markersize() == 12 and circle.get_markeredgewidth() == 1
         plt.close(fig)
+
+
+def test_color_of_virtual_crossings():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import pytest
+
+    import knotpy as kp
+
+    def circle_colors(k, **options):
+        fig, ax = plt.subplots()
+        kp.draw(k, ax=ax, **options)
+        colors = [line.get_markeredgecolor() for line in ax.lines if line.get_marker() == "o"]
+        plt.close(fig)
+        return colors
+
+    k = kp.knot("4_1")
+    k.convert_node("a", kp.VirtualCrossing)
+    assert circle_colors(k, arc_color="red") == [pytest.approx((1, 0, 0))]
+    assert circle_colors(k, arc_color="red", virtual_color="black") == ["black"]
+    assert len(circle_colors(k, cmap="viridis")) == 1
+
+    # uncolored endpoints have the default color
+    k.endpoints["a", 0].attr["color"] = "blue"
+    assert circle_colors(k, arc_color="red") == [pytest.approx((0.75, 0, 0.25))]
+    for position in range(4):
+        k.endpoints["a", position].attr["color"] = ("blue", "lime")[position % 2]
+    for layout in ("circle_packing", "relaxed", "orthogonal"):
+        assert circle_colors(k, layout=layout) == [pytest.approx((0, 0.5, 0.5))]
