@@ -25,7 +25,8 @@ def jones(k: Diagram) -> sp.Expr:
     bracket polynomial by the substitution A = t^(-1/4).
 
     Args:
-        k: Diagram of a knot or link. For an unoriented link, the orientation with the minimal writhe is used.
+        k: Diagram of a knot or link, which can have virtual crossings. For an unoriented link, the orientation with the
+            minimal writhe is used.
 
     Example:
         >>> import knotpy as kp

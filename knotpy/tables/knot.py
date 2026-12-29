@@ -326,6 +326,11 @@ def identify(k: Diagram, with_color: bool = True) -> str | list[str] | None:
         >>> identify(kp.from_pd_notation("X[1,5,2,4],X[3,1,4,6],X[5,3,6,2]"))
         '3_1'
     """
+    if k.virtual_crossings:
+        k = simplify_decreasing(k, inplace=False)
+        if k.virtual_crossings and not is_disjoint_union(k):
+            return None  # there are no virtual knots in the tables
+
     result = None
     if is_knot(k):
         result = _identify_knot(k)

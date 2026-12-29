@@ -25,7 +25,7 @@ from knotpy.algorithms.topology import bridges, loops
 from knotpy.classes.freezing import freeze
 from knotpy.classes.planardiagram import Diagram, PlanarDiagram
 from knotpy.invariants._symbols import _A, _YAMADA_SIGMA
-from knotpy.invariants._utils import _temporary_settings
+from knotpy.invariants._utils import _check_no_virtual_crossings, _temporary_settings
 from knotpy.invariants.skein import crossing_to_vertex, smoothen_crossing
 from knotpy.reidemeister.simplify import simplify_decreasing
 from knotpy.utils.cache import Cache
@@ -78,6 +78,7 @@ def yamada(k: Diagram, normalize: bool = True) -> sp.Expr:
         >>> kp.yamada(kp.theta("t0_1"))
         -A**4 - A**3 - 2*A**2 - A - 1
     """
+    _check_no_virtual_crossings(k, "Yamada polynomial")
     # each arc contributes at most one loop
     _sigma_power.extend(sp.expand(_YAMADA_SIGMA ** i) for i in range(len(_sigma_power), len(k.arcs) + 1))
 

@@ -50,6 +50,7 @@ from knotpy.algorithms.topology import edges
 from knotpy.classes.endpoint import Endpoint
 from knotpy.classes.node import Crossing
 from knotpy.classes.planardiagram import Diagram
+from knotpy.invariants._utils import _check_no_virtual_crossings
 from knotpy.reidemeister.simplify import simplify as _simplify
 
 _COLOR_MODES = ("set", "sequence")
@@ -194,7 +195,8 @@ def unplugging(
         same minimal diagrams.
 
     Raises:
-        ValueError: If ``colors`` is unknown, or if only some endpoints are colored and ``default_color`` is None.
+        ValueError: If the diagram has virtual crossings, if ``colors`` is unknown, or if only some endpoints are colored
+            and ``default_color`` is None.
 
     Example:
         >>> import knotpy as kp
@@ -203,6 +205,7 @@ def unplugging(
     """
     if colors not in _COLOR_MODES:
         raise ValueError(f"colors should be one of {_COLOR_MODES}, not {colors!r}.")
+    _check_no_virtual_crossings(k, "unplugging invariant")
 
     k = k.copy()
     k.attr.pop("framing", None)  # the links are not framed

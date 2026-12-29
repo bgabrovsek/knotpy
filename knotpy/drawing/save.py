@@ -62,6 +62,10 @@ def export_pdf(
     vertex_stroke_color=DEFAULTS._DEFAULT_VERTEX_STROKE_COLOR,
     vertex_stroke_width=DEFAULTS._DEFAULT_VERTEX_STROKE_WIDTH,
     vertex_stroke_alpha=DEFAULTS._DEFAULT_VERTEX_STROKE_ALPHA,
+    # Virtual crossing
+    virtual_color=DEFAULTS._DEFAULT_VIRTUAL_COLOR,
+    virtual_size=DEFAULTS._DEFAULT_VIRTUAL_SIZE,
+    virtual_width=DEFAULTS._DEFAULT_VIRTUAL_WIDTH,
     # Arrow
     arrow_color=DEFAULTS._DEFAULT_ARROW_COLOR,
     arrow_width=DEFAULTS._DEFAULT_ARROW_WIDTH,
@@ -151,6 +155,10 @@ def export_pdf_groups(
     vertex_stroke_color=DEFAULTS._DEFAULT_VERTEX_STROKE_COLOR,
     vertex_stroke_width=DEFAULTS._DEFAULT_VERTEX_STROKE_WIDTH,
     vertex_stroke_alpha=DEFAULTS._DEFAULT_VERTEX_STROKE_ALPHA,
+    # Virtual crossing
+    virtual_color=DEFAULTS._DEFAULT_VIRTUAL_COLOR,
+    virtual_size=DEFAULTS._DEFAULT_VIRTUAL_SIZE,
+    virtual_width=DEFAULTS._DEFAULT_VIRTUAL_WIDTH,
     # Arrow
     arrow_color=DEFAULTS._DEFAULT_ARROW_COLOR,
     arrow_width=DEFAULTS._DEFAULT_ARROW_WIDTH,
@@ -254,6 +262,10 @@ def save_drawing(
     vertex_stroke_color=DEFAULTS._DEFAULT_VERTEX_STROKE_COLOR,
     vertex_stroke_width=DEFAULTS._DEFAULT_VERTEX_STROKE_WIDTH,
     vertex_stroke_alpha=DEFAULTS._DEFAULT_VERTEX_STROKE_ALPHA,
+    # Virtual crossing
+    virtual_color=DEFAULTS._DEFAULT_VIRTUAL_COLOR,
+    virtual_size=DEFAULTS._DEFAULT_VIRTUAL_SIZE,
+    virtual_width=DEFAULTS._DEFAULT_VIRTUAL_WIDTH,
     # Arrow
     arrow_color=DEFAULTS._DEFAULT_ARROW_COLOR,
     arrow_width=DEFAULTS._DEFAULT_ARROW_WIDTH,

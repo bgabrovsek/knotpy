@@ -15,7 +15,7 @@ from knotpy.classes.endpoint import Endpoint, OutgoingEndpoint
 from knotpy.classes.node import Crossing
 from knotpy.classes.planardiagram import Diagram, OrientedPlanarDiagram
 from knotpy.invariants._symbols import _w
-from knotpy.invariants._utils import _outgoing_terminals
+from knotpy.invariants._utils import _check_no_virtual_crossings, _outgoing_terminals
 
 
 def _weight(k: OrientedPlanarDiagram, ep: Endpoint) -> tuple[int, int]:
@@ -47,6 +47,7 @@ def mock_alexander_polynomial(k: Diagram) -> sp.Expr:
         >>> kp.mock_alexander_polynomial(k)
         w**2 + w - 1/w
     """
+    _check_no_virtual_crossings(k, "mock Alexander polynomial")
     k = k if k.is_oriented() else orient(k)
 
     terminals = _outgoing_terminals(k)

@@ -21,12 +21,13 @@ from collections.abc import Iterator
 import sympy as sp
 
 from knotpy.algorithms.canonical import canonical
+from knotpy.algorithms.components_link import number_of_link_components
 from knotpy.algorithms.orientation import unorient
 from knotpy.algorithms.remove import remove_unknots
 from knotpy.algorithms.topology import is_empty_diagram, is_knot
 from knotpy.classes.planardiagram import Diagram, PlanarDiagram
 from knotpy.invariants._symbols import _A, _KAUFFMAN_TERM, _x, _y, _z
-from knotpy.invariants._utils import _temporary_settings
+from knotpy.invariants._utils import _check_no_virtual_crossings, _temporary_settings
 from knotpy.invariants.skein import smoothen_crossing
 from knotpy.invariants.writhe import writhe
 from knotpy.reidemeister.simplify import simplify_decreasing
@@ -78,6 +79,7 @@ def kauffman_bracket_skein_module(k: PlanarDiagram, normalize: bool = True) -> l
 
     Raises:
         NotImplementedError: If the diagram is oriented.
+        ValueError: If the diagram has virtual crossings.
 
     Example:
         >>> import knotpy as kp
@@ -89,6 +91,7 @@ def kauffman_bracket_skein_module(k: PlanarDiagram, normalize: bool = True) -> l
     """
     if k.is_oriented():
         raise NotImplementedError("The Kauffman bracket skein module is not implemented for oriented diagrams.")
+    _check_no_virtual_crossings(k, "Kauffman bracket skein module")
 
     expression = Module()
     with _temporary_settings(trace_moves=False, r5_only_trivalent=True):
@@ -121,7 +124,7 @@ def bracket(k: Diagram, normalize: bool = True) -> sp.Expr:
     """Return the Kauffman bracket polynomial of a knot or link in the variable A.
 
     Args:
-        k: Diagram of a knot or link.
+        k: Diagram of a knot or link, which can have virtual crossings.
         normalize: If True, multiply by (-A³)^(-writhe). The result is an invariant of unframed links. If False, the
             framing of the diagram is considered.
 
@@ -146,7 +149,9 @@ def bracket(k: Diagram, normalize: bool = True) -> sp.Expr:
     with _temporary_settings(trace_moves=False, r5_only_trivalent=True):
         for coefficient, state in _kauffman_states(k, framing=0 if normalize else k.framing or 0):
             number_of_unknots = remove_unknots(state)
-            if not is_empty_diagram(state):
+            if state.virtual_crossings and not state.vertices:
+                number_of_unknots += number_of_link_components(state)  # closed curves with only virtual crossings
+            elif not is_empty_diagram(state):
                 raise ValueError("The bracket polynomial is only defined for knots and links.")
             polynomial += coefficient * _KAUFFMAN_TERM ** (number_of_unknots - 1)
 

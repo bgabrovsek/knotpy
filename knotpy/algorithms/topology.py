@@ -180,10 +180,12 @@ def loops(k: Diagram) -> list[Arc]:
 def is_kink(k: Diagram, endpoint: Endpoint) -> bool:
     """Return True if the endpoint is a face of length 1 at a crossing, i.e. a Reidemeister 1 move can be made.
 
+    The crossing can be classical or virtual.
     The twin of such an endpoint is the previous endpoint (in the CCW order) of the crossing.
     """
     node, position = endpoint
-    return isinstance(k.nodes[node], Crossing) and tuple(k.nodes[node][(position - 1) % 4]) == (node, position)
+    inst = k.nodes[node]
+    return isinstance(inst, (Crossing, VirtualCrossing)) and tuple(inst[(position - 1) % 4]) == (node, position)
 
 
 def kinks(k: Diagram, crossing: Hashable | None = None) -> set[Endpoint]:
@@ -192,7 +194,7 @@ def kinks(k: Diagram, crossing: Hashable | None = None) -> set[Endpoint]:
     Raises:
         ValueError: If the given node is not a crossing.
     """
-    if crossing is not None and not isinstance(k.nodes[crossing], Crossing):
+    if crossing is not None and not isinstance(k.nodes[crossing], (Crossing, VirtualCrossing)):
         raise ValueError(f"The node {crossing} is not a crossing")
     endpoints = k.endpoints if crossing is None else k.endpoints[crossing]
     return {ep for ep in endpoints if is_kink(k, ep)}
@@ -203,7 +205,7 @@ def kink_region_iterator(k: Diagram, of_node: Hashable | None = None) -> Iterato
 
     A face is given by a list with one endpoint.
     """
-    for node in k.crossings if of_node is None else (of_node,):
+    for node in (*k.crossings, *k.virtual_crossings) if of_node is None else (of_node,):
         yield from ([ep] for ep in k.nodes[node] if ep.node == node and is_kink(k, ep))
 
 

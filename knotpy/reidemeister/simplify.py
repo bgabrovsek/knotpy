@@ -105,6 +105,11 @@ def _allow_flypes(flype: bool) -> Iterator[None]:
         settings.allowed_moves = allowed_moves
 
 
+def _has_crossings(k: Diagram) -> bool:
+    """Return True if the diagram has classical or virtual crossings."""
+    return bool(k.number_of_crossings or k.number_of_virtual_crossings)
+
+
 def _is_em_lossless(k: Diagram, depth: int) -> bool:
     """Return True if the diagram and all diagrams obtained from it can be stored in the condensed EM notation."""
     max_degree = max((k.degree(node) for node in k.nodes), default=0)
@@ -233,11 +238,11 @@ def simplify(
         clear_endpoint_attributes(k)
 
     simplified = starting = _starting_diagrams(k, simplify_decreasing(k))
-    if all(diagram.number_of_crossings for diagram in starting):
+    if all(map(_has_crossings, starting)):
         with _allow_flypes(flype):
             for ls in _search(starting, depth, flype, use_em=_is_em_lossless(k, depth)):
                 simplified = list(ls)
-                if any(diagram.number_of_crossings == 0 for diagram in simplified):
+                if not all(map(_has_crossings, simplified)):
                     break
     simplified = min(simplified)
 

@@ -52,7 +52,7 @@ from knotpy.algorithms.disjoint_union import number_of_disjoint_components
 from knotpy.algorithms.sanity import sanity_check
 from knotpy.algorithms.topology import is_unknot
 from knotpy.classes.endpoint import Arc, Endpoint
-from knotpy.classes.node import Crossing
+from knotpy.classes.node import Crossing, VirtualCrossing
 from knotpy.classes.planardiagram import Diagram
 from knotpy.drawing._paths import _layout_from_paths, _straight_pair
 from knotpy.drawing._support import _add_support_arcs, _visible
@@ -127,7 +127,7 @@ def _circle_packing_paths(k: Diagram) -> tuple[dict[Hashable, complex], dict[Arc
 def _target_angles(k: Diagram, node: Hashable) -> list[float]:
     """Return the ideal angles between consecutive endpoints of the node."""
     degree = k.degree(node)
-    pair = None if isinstance(k.nodes[node], Crossing) else _straight_pair(k, node)
+    pair = None if isinstance(k.nodes[node], (Crossing, VirtualCrossing)) else _straight_pair(k, node)
     if pair and degree == 3:
         return [math.pi if {i, (i + 1) % 3} == set(pair) else math.pi / 2 for i in range(3)]
     return [2 * math.pi / degree] * degree
@@ -135,7 +135,7 @@ def _target_angles(k: Diagram, node: Hashable) -> list[float]:
 
 def _opposite_positions(k: Diagram, node: Hashable) -> list[tuple[int, int]]:
     """Return the pairs of positions that form smooth strands through the node."""
-    if isinstance(k.nodes[node], Crossing):
+    if isinstance(k.nodes[node], (Crossing, VirtualCrossing)):
         return [(0, 2), (1, 3)]
     pair = _straight_pair(k, node)
     return [pair] if pair else []

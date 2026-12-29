@@ -265,3 +265,23 @@ if __name__ == "__main__":
     test_draw_bonded()
     test_thetas_sums()
     test_draw_knotoid()
+
+
+def test_draw_virtual_crossings():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    import knotpy as kp
+
+    k = kp.knot("4_1")
+    k.convert_nodes(["a", "b"], kp.VirtualCrossing)
+    for layout in ("circle_packing", "relaxed", "orthogonal"):
+        fig, ax = plt.subplots()
+        kp.draw(k, ax=ax, layout=layout, virtual_color="red", virtual_size=6, virtual_width=0.5, arc_width=2)
+        circles = [line for line in ax.lines if line.get_marker() == "o"]
+        assert len(circles) == 2
+        for circle in circles:
+            assert circle.get_markerfacecolor() == "none" and circle.get_markeredgecolor() == "red"
+            assert circle.get_markersize() == 12 and circle.get_markeredgewidth() == 1
+        plt.close(fig)

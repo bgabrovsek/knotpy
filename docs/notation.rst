@@ -63,7 +63,7 @@ Native notation
 ---------------
 
 The native notation is similar to the EM notation. It also stores the types of nodes, the orientation, and the
-attributes.
+attributes. Crossings are denoted by ``X``, vertices by ``V``, and virtual crossings by ``VX``.
 
 >>> kp.to_knotpy_notation(k)
 "a=X(b3 c0 c3 b0) b=X(a3 c2 c1 a0) c=X(a1 b2 b1 a2) ['name'='3_1']"

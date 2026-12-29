@@ -13,7 +13,7 @@ from knotpy.classes.endpoint import IngoingEndpoint
 from knotpy.classes.node import Crossing
 from knotpy.classes.planardiagram import Diagram
 from knotpy.invariants._symbols import _t
-from knotpy.invariants._utils import _outgoing_terminals
+from knotpy.invariants._utils import _check_no_virtual_crossings, _outgoing_terminals
 
 
 def affine_index_polynomial(k: Diagram) -> sp.Expr:
@@ -34,6 +34,7 @@ def affine_index_polynomial(k: Diagram) -> sp.Expr:
         >>> kp.affine_index_polynomial(k)
         t - 2 + 1/t
     """
+    _check_no_virtual_crossings(k, "affine index polynomial")
     k = k if k.is_oriented() else orient(k)
 
     terminals = _outgoing_terminals(k)

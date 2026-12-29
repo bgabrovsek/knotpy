@@ -14,7 +14,7 @@ from knotpy._settings import settings
 from knotpy.algorithms.cut_set import arc_cut_sets
 from knotpy.algorithms.symmetry import flip
 from knotpy.classes.endpoint import Endpoint
-from knotpy.classes.node import Crossing
+from knotpy.classes.node import Crossing, VirtualCrossing
 from knotpy.classes.planardiagram import Diagram
 from knotpy.reidemeister._utils import _choose, _insert_crossing, _prepare, _trace
 
@@ -43,7 +43,8 @@ def find_flypes(k: Diagram) -> Iterator[tuple[set[Hashable], list[Endpoint]]]:
     in CCW order, are the ones where the nodes are connected to the rest of the diagram. The first two endpoints belong
     to the crossing. Flypes of integer tangles are skipped, since they do not change the diagram.
 
-    If ``settings.flype_crossings_only`` is True, only tangles without vertices are used.
+    If ``settings.flype_crossings_only`` is True, only tangles without vertices are used. Tangles with virtual crossings
+    are never used, since a flype of such a tangle can change the virtual knot.
     """
     if "FLYPE" not in settings.allowed_moves:
         return
@@ -57,6 +58,8 @@ def find_flypes(k: Diagram) -> Iterator[tuple[set[Hashable], list[Endpoint]]]:
 
         for i, rotation in product((0, 1), range(4)):
             nodes, other_nodes = partition[i], partition[1 - i]
+            if any(isinstance(k.nodes[node], VirtualCrossing) for node in nodes):
+                continue
             if settings.flype_crossings_only and not all(isinstance(k.nodes[node], Crossing) for node in nodes):
                 continue
 

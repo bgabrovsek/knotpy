@@ -1,4 +1,7 @@
-"""Reidemeister move 4 (R4): slide a strand over or under a vertex."""
+"""Reidemeister move 4 (R4): slide a strand over or under a vertex.
+
+A strand that has only virtual crossings with the arcs at the vertex can also be moved past the vertex.
+"""
 
 from __future__ import annotations
 
@@ -11,9 +14,9 @@ from collections.abc import Hashable, Iterator
 from knotpy._settings import settings
 from knotpy.algorithms.remove import remove_bivalent_vertex
 from knotpy.algorithms.subdivide import subdivide_endpoint, subdivide_endpoint_by_crossing
-from knotpy.classes.node import Crossing
+from knotpy.classes.node import Crossing, VirtualCrossing
 from knotpy.classes.planardiagram import Diagram
-from knotpy.reidemeister._utils import _choose, _insert_crossing, _prepare, _remove_crossing, _trace
+from knotpy.reidemeister._utils import _choose, _insert_crossing, _is_virtual, _prepare, _remove_crossing, _trace
 from knotpy.utils.dict_utils import common_dict
 
 # conditions for the number of crossings added by the move
@@ -30,23 +33,28 @@ _CHANGES = {
 
 
 def _strand_positions(k: Diagram, v: Hashable, position: int) -> list[int]:
-    """Return the positions of a vertex, in CCW order, whose arcs are crossed by the same over- or under-strand.
+    """Return the positions of a vertex, in CCW order, whose arcs are crossed by the same strand.
+
+    The strand is over all of these arcs, under all of them, or has only virtual crossings with them.
 
     The arcs must be crossed right next to the vertex. The maximal list that contains the given position is returned,
     it is empty if the endpoint is not adjacent to a crossing.
     """
     v_inst = k.nodes[v]
     degree = len(v_inst)
-    if not isinstance(k.nodes[v_inst[position].node], Crossing):
+    if not isinstance(k.nodes[v_inst[position].node], (Crossing, VirtualCrossing)):
         return []
 
     def is_same_strand(position1: int, position2: int) -> bool:
         """Return True if the strand that crosses the arc at one position continues to the next position (in CCW)."""
         (node1, i), (node2, j) = v_inst[position1], v_inst[position2]
-        return (
+        is_same_type = (
             i % 2 == j % 2
             and isinstance(k.nodes[node2], Crossing)
             and isinstance(k.nodes[node1], Crossing)
+        ) or (_is_virtual(k, node1) and _is_virtual(k, node2))
+        return (
+            is_same_type
             and tuple(k.nodes[node1][(i - 1) % 4]) == (node2, (j + 1) % 4)
         )
 
@@ -67,7 +75,8 @@ def find_reidemeister_4_slide(k: Diagram, change: str = "any") -> Iterator[tuple
     """Iterate over all R4 moves.
 
     A move is given by a pair (vertex, positions), where the arcs at these positions are crossed by the same over- or
-    under-strand. The strand is moved to the other side of the vertex, so that it crosses the other arcs.
+    under-strand, or by the same strand with virtual crossings. The strand is moved to the other side of the vertex, so
+    that it crosses the other arcs.
 
     Args:
         k: Diagram.
@@ -111,6 +120,8 @@ def reidemeister_4_slide(
 ) -> Diagram:
     """Slide a strand over or under a vertex, so that it crosses the arcs on the other side of the vertex.
 
+    If the strand has virtual crossings, the new crossings are also virtual.
+
     Args:
         k: Diagram.
         vertex_positions_pair: Pair (vertex, positions), see :func:`find_reidemeister_4_slide`.
@@ -118,8 +129,8 @@ def reidemeister_4_slide(
 
     Example:
         >>> import knotpy as kp
-        >>> k = kp.from_knotpy_notation("a=V(c0 d0 b2) b=V(c2 d2 a2) c=X(a0 d3 b0 d1) d=X(a1 c3 b1 c1)")
-        >>> kp.reidemeister_4_slide(k, ("a", [0, 1])).number_of_crossings
+        >>> k = kp.from_knotpy_notation("a=V(b0 b3 c0) b=X(a0 c3 d0 a1) c=X(a2 d2 d1 b1) d=V(b2 c2 c1)")
+        >>> kp.reidemeister_4_slide(k, ("d", [0, 1])).number_of_crossings
         1
     """
     k = _prepare(k, "R4", inplace)
@@ -127,6 +138,8 @@ def reidemeister_4_slide(
     degree = k.degree(v)
     old_crossings = [k.nodes[v][position].node for position in positions]
     attr = common_dict(*(k.nodes[crossing].attr for crossing in old_crossings))
+
+    is_virtual = _is_virtual(k, old_crossings[0])
 
     # mark the strand by a temporary vertex, placed after the last crossing in CCW order
     crossing, crossing_position = k.nodes[v][positions[-1]]
@@ -139,6 +152,8 @@ def reidemeister_4_slide(
     endpoint = (marker, 0)
     for i in range(1, degree - len(positions) + 1):
         crossing = subdivide_endpoint_by_crossing(k, (v, (positions[-1] + i) % degree), parity, **attr)
+        if is_virtual:
+            k.convert_node(crossing, VirtualCrossing)
         _insert_crossing(k, endpoint, crossing, parity + 1)
         endpoint = (crossing, (parity - 1) % 4)
     remove_bivalent_vertex(k, marker)

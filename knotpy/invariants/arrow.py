@@ -22,7 +22,7 @@ from knotpy.algorithms.orientation import orient
 from knotpy.classes.endpoint import Endpoint
 from knotpy.classes.planardiagram import Diagram, OrientedPlanarDiagram
 from knotpy.invariants._symbols import _A, _KAUFFMAN_TERM
-from knotpy.invariants._utils import _outgoing_terminals
+from knotpy.invariants._utils import _check_no_virtual_crossings, _outgoing_terminals
 from knotpy.invariants.skein import smoothen_crossing
 from knotpy.invariants.writhe import writhe
 
@@ -128,6 +128,7 @@ def arrow_polynomial(k: Diagram, normalize: bool = True) -> sp.Expr:
         >>> kp.arrow_polynomial(k)
         A**(-4) + L1/A**6 - L1/A**10
     """
+    _check_no_virtual_crossings(k, "arrow polynomial")
     k = k if k.is_oriented() else orient(k)
     crossings = tuple(k.crossings)
     polynomial = sp.Integer(0)

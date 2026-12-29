@@ -1,4 +1,8 @@
-"""Reidemeister move 3 (R3): move a strand over or under a crossing."""
+"""Reidemeister move 3 (R3): move a strand over or under a crossing.
+
+A strand with two virtual crossings can be moved over any crossing, classical or virtual. The move is not allowed if
+exactly one of the three crossings is virtual (the forbidden moves of virtual knots).
+"""
 
 from __future__ import annotations
 
@@ -12,21 +16,30 @@ from knotpy._settings import settings
 from knotpy.classes.endpoint import Endpoint
 from knotpy.classes.node import Crossing
 from knotpy.classes.planardiagram import Diagram
-from knotpy.reidemeister._utils import _choose, _prepare, _trace
+from knotpy.reidemeister._utils import _choose, _is_virtual, _prepare, _trace
+
+
+def _is_movable_triangle(k: Diagram, face: Sequence[Endpoint]) -> bool:
+    """Return True if an R3 move can be made on a face of length 3."""
+    if len({ep.node for ep in face}) < 3:
+        return False
+    crossings = [ep for ep in face if isinstance(k.nodes[ep.node], Crossing)]
+    number_of_virtual_crossings = sum(_is_virtual(k, ep.node) for ep in face)
+    if len(crossings) + number_of_virtual_crossings < 3:
+        return False
+    return number_of_virtual_crossings >= 2 or (
+        number_of_virtual_crossings == 0 and len({ep.position % 2 for ep in crossings}) == 2
+    )
 
 
 def find_reidemeister_3_triangle(k: Diagram) -> Iterator[Sequence[Endpoint]]:
-    """Iterate over the non-alternating faces between three different crossings."""
-    if "R3" not in settings.allowed_moves:
-        return
-    for face in k.faces:
-        if (
-            len(face) == 3
-            and not face[0].position % 2 == face[1].position % 2 == face[2].position % 2
-            and len({ep.node for ep in face}) == 3
-            and all(isinstance(k.nodes[ep.node], Crossing) for ep in face)
-        ):
-            yield face
+    """Iterate over the faces between three different crossings, where an R3 move can be made.
+
+    These are the non-alternating faces between three classical crossings and the faces with two or three virtual
+    crossings.
+    """
+    if "R3" in settings.allowed_moves:
+        yield from (face for face in k.faces if len(face) == 3 and _is_movable_triangle(k, face))
 
 
 def choose_reidemeister_3_triangle(k: Diagram, random: bool = False) -> Sequence[Endpoint] | None:

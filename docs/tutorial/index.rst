@@ -13,3 +13,4 @@ Tutorial
    reidemeister
    invariants
    spatial_graphs
+   virtual_knots

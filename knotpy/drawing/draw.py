@@ -2,7 +2,8 @@
 
 The elements are drawn from a layout, see :mod:`knotpy.drawing.layout_circle_packing`,
 :mod:`knotpy.drawing.layout_relaxed`, and :mod:`knotpy.drawing.layout_orthogonal`. The under-passing endpoints of
-crossings are shortened by a small gap. Nodes and endpoints with the attribute ``_support=True`` are not drawn.
+crossings are shortened by a small gap. A virtual crossing has no gaps and is marked by a circle. Nodes and endpoints
+with the attribute ``_support=True`` are not drawn.
 """
 
 from __future__ import annotations
@@ -264,6 +265,44 @@ def draw_vertices(
             markerfacecolor=to_rgba(vertex_color, vertex_alpha),
             markeredgecolor=to_rgba(vertex_stroke_color, vertex_stroke_alpha),
             markeredgewidth=vertex_stroke_width,
+            clip_on=False,
+            zorder=DEFAULTS._Z_VERTEX,
+        ))
+
+
+def draw_virtual_crossings(
+    k: Diagram,
+    layout: dict,
+    crossings_to_draw: Iterable[Hashable] | None = None,
+    ax=None,
+    virtual_color=DEFAULTS._DEFAULT_VIRTUAL_COLOR,
+    virtual_size=DEFAULTS._DEFAULT_VIRTUAL_SIZE,
+    virtual_width=DEFAULTS._DEFAULT_VIRTUAL_WIDTH,
+    arc_width=DEFAULTS._DEFAULT_ARC_WIDTH,
+) -> None:
+    """Draw a circle around each virtual crossing, with diameter ``virtual_size * arc_width``.
+
+    Args:
+        k: Diagram.
+        layout: Layout of the diagram, crossings that are not in the layout are skipped.
+        crossings_to_draw: Virtual crossings, if None, draw all virtual crossings.
+        ax: Matplotlib axes, if None, use the current axes.
+    """
+    from matplotlib.lines import Line2D
+
+    ax = _current_axes(ax)
+    for crossing in k.virtual_crossings if crossings_to_draw is None else crossings_to_draw:
+        xy = layout.get(crossing)
+        if xy is None:
+            continue
+        ax.add_line(Line2D(
+            [xy.real], [xy.imag],
+            linestyle="none",
+            marker="o",
+            markersize=virtual_size * arc_width,  # in points, as the width of the arcs
+            markerfacecolor="none",
+            markeredgecolor=virtual_color,
+            markeredgewidth=virtual_width * arc_width,
             clip_on=False,
             zorder=DEFAULTS._Z_VERTEX,
         ))
@@ -590,6 +629,10 @@ def draw_from_layout(
     vertex_stroke_color=DEFAULTS._DEFAULT_VERTEX_STROKE_COLOR,
     vertex_stroke_width=DEFAULTS._DEFAULT_VERTEX_STROKE_WIDTH,
     vertex_stroke_alpha=DEFAULTS._DEFAULT_VERTEX_STROKE_ALPHA,
+    # Virtual crossing
+    virtual_color=DEFAULTS._DEFAULT_VIRTUAL_COLOR,
+    virtual_size=DEFAULTS._DEFAULT_VIRTUAL_SIZE,
+    virtual_width=DEFAULTS._DEFAULT_VIRTUAL_WIDTH,
     # Arrow
     arrow_color=DEFAULTS._DEFAULT_ARROW_COLOR,
     arrow_width=DEFAULTS._DEFAULT_ARROW_WIDTH,
@@ -645,6 +688,7 @@ def draw_from_layout(
     draw_arrows(k, layout, ax=ax, cmap=cmap, arc_color=arc_color, arrow_line_width=arc_width,
                 **select("arc_stroke_", "arrow_"))
     draw_vertices(k, layout, ax=ax, arc_width=arc_width, **select("vertex_"))
+    draw_virtual_crossings(k, layout, ax=ax, arc_width=arc_width, **select("virtual_"))
 
     labels = select("label_", exclude=("label_nodes", "label_endpoints", "label_arcs"))
     if label_nodes:
@@ -709,6 +753,10 @@ def draw(
     vertex_stroke_color=DEFAULTS._DEFAULT_VERTEX_STROKE_COLOR,
     vertex_stroke_width=DEFAULTS._DEFAULT_VERTEX_STROKE_WIDTH,
     vertex_stroke_alpha=DEFAULTS._DEFAULT_VERTEX_STROKE_ALPHA,
+    # Virtual crossing
+    virtual_color=DEFAULTS._DEFAULT_VIRTUAL_COLOR,
+    virtual_size=DEFAULTS._DEFAULT_VIRTUAL_SIZE,
+    virtual_width=DEFAULTS._DEFAULT_VIRTUAL_WIDTH,
     # Arrow
     arrow_color=DEFAULTS._DEFAULT_ARROW_COLOR,
     arrow_width=DEFAULTS._DEFAULT_ARROW_WIDTH,
@@ -755,6 +803,8 @@ def draw(
         cmap: Name of a Matplotlib colormap (or a colormap), the color changes along each edge or component.
         vertex_size: Diameter of the vertices relative to the width of the arcs, e.g. 2.5 for 2.5 times the arc width.
         vertex_color, vertex_alpha: Style of the vertices, and ``vertex_stroke_...`` of their border.
+        virtual_size: Diameter of the circles around virtual crossings relative to the width of the arcs.
+        virtual_color, virtual_width: Color of these circles and their line width relative to the width of the arcs.
         arrow_style: Style of the arrows in oriented diagrams, "open" or "closed".
         arrow_length, arrow_width: Size of the arrows relative to the width of the arcs.
         arrow_color: Color of the arrows, by default the color of the arc.

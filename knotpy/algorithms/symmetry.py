@@ -55,7 +55,7 @@ def flip(k: Diagram, nodes: Collection[Hashable] | None = None, inplace: bool = 
     """Flip a diagram, i.e. rotate it in space by 180° around an axis in the plane.
 
     The CCW order of the endpoints is reversed at every node. At the crossings, the over- and under-arcs are switched,
-    so the flipped diagram represents the same knot.
+    so the flipped diagram represents the same knot. This does not hold for diagrams with virtual crossings.
 
     Args:
         k: Diagram.

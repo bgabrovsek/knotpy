@@ -23,7 +23,7 @@ from itertools import count
 from knotpy.algorithms.disjoint_union import number_of_disjoint_components
 from knotpy.algorithms.sanity import sanity_check
 from knotpy.classes.endpoint import Arc, Endpoint
-from knotpy.classes.node import Crossing
+from knotpy.classes.node import Crossing, VirtualCrossing
 from knotpy.classes.planardiagram import Diagram
 from knotpy.drawing._paths import _layout_from_paths, _straight_pair
 from knotpy.drawing.layout_circle_packing import _external_face
@@ -62,7 +62,7 @@ class _Darts:
             self.kind[dart] = "arc"
         for node in k.nodes:
             self.rotation[node] = [self.dart_of[ep] for ep in k.endpoints[node]]
-            if isinstance(k.nodes[node], Crossing):
+            if isinstance(k.nodes[node], (Crossing, VirtualCrossing)):
                 self.angles[node] = [1, 1, 1, 1]
             elif pair := _straight_pair(k, node):
                 degree = k.degree(node)

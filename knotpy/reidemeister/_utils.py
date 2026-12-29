@@ -10,6 +10,7 @@ from typing import Any
 from knotpy._settings import settings
 from knotpy.algorithms.disjoint_union import add_unknot
 from knotpy.classes.endpoint import Endpoint
+from knotpy.classes.node import VirtualCrossing
 from knotpy.classes.planardiagram import Diagram
 
 
@@ -32,6 +33,11 @@ def _trace(k: Diagram, move: str) -> None:
     """Add the move to the attribute ``_sequence`` of the diagram, if tracing is enabled in the settings."""
     if settings.trace_moves:
         k.attr["_sequence"] = k.attr.get("_sequence", "") + move
+
+
+def _is_virtual(k: Diagram, node: Hashable) -> bool:
+    """Return True if the node is a virtual crossing."""
+    return isinstance(k.nodes[node], VirtualCrossing)
 
 
 def _insert_crossing(k: Diagram, endpoint: Endpoint | tuple[Hashable, int], crossing: Hashable, position: int) -> None:

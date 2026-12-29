@@ -23,7 +23,7 @@ from knotpy.algorithms.disjoint_union import number_of_disjoint_components
 from knotpy.algorithms.sanity import sanity_check
 from knotpy.algorithms.topology import bridges, is_unknot, kinks, leafs, loops
 from knotpy.classes.endpoint import Endpoint
-from knotpy.classes.node import Crossing, Vertex
+from knotpy.classes.node import Crossing, Vertex, VirtualCrossing
 from knotpy.classes.planardiagram import Diagram
 from knotpy.drawing._support import _visible
 from knotpy.drawing.alignment import canonically_rotate_circles
@@ -171,7 +171,7 @@ def _layout_endpoints(k: Diagram, circles: dict, layout: dict) -> None:
         endpoints = k.endpoints[node]
         arc_circles = [circles[arc] for arc in k.arcs[node]]
 
-        if isinstance(k.nodes[node], Crossing):
+        if isinstance(k.nodes[node], (Crossing, VirtualCrossing)):
             under_arc = perpendicular_arc(circle, arc_circles[0], arc_circles[2])
             over_arc = perpendicular_arc(circle, arc_circles[1], arc_circles[3])
             point = over_arc * under_arc
@@ -224,7 +224,7 @@ def _preprocess_knot(k: Diagram) -> Diagram:
     for leaf in leafs(k):
         ep = k.nodes[leaf][0]
         node = ep.node
-        if isinstance(k.nodes[node], Crossing):
+        if isinstance(k.nodes[node], (Crossing, VirtualCrossing)):
             k.convert_node(node_for_converting=node, node_type=Vertex)
         k.nodes[node].attr["_leaf_ep"] = ep
 

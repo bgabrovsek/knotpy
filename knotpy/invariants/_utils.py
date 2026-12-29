@@ -27,7 +27,14 @@ def _outgoing_terminals(k: OrientedPlanarDiagram) -> list[OutgoingEndpoint]:
     return [ep for ep in k.endpoints if isinstance(ep, OutgoingEndpoint) and k.degree(ep.node) == 1]
 
 
+def _check_no_virtual_crossings(k: Diagram, name: str) -> None:
+    """Raise a ValueError if the diagram has virtual crossings."""
+    if k.virtual_crossings:
+        raise ValueError(f"The {name} is not implemented for diagrams with virtual crossings.")
+
+
 def _check_is_link(k: Diagram, name: str) -> None:
-    """Raise a ValueError if the diagram has vertices of degree different from 2."""
+    """Raise a ValueError if the diagram has virtual crossings or vertices of degree different from 2."""
+    _check_no_virtual_crossings(k, f"{name} polynomial")
     if any(k.degree(v) != 2 for v in k.vertices):
         raise ValueError(f"The {name} polynomial is only defined for knots and links.")
