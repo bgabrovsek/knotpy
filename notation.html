@@ -46,7 +46,7 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Reference" href="reference/index.html" />
-    <link rel="prev" title="Knotoids and spatial graphs" href="tutorial/spatial_graphs.html" />
+    <link rel="prev" title="Virtual knots" href="tutorial/virtual_knots.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
@@ -479,7 +479,7 @@ Topoly can be read.</p>
 <section id="native-notation">
 <h2>Native notation<a class="headerlink" href="#native-notation" title="Link to this heading">#</a></h2>
 <p>The native notation is similar to the EM notation. It also stores the types of nodes, the orientation, and the
-attributes.</p>
+attributes. Crossings are denoted by <code class="docutils literal notranslate"><span class="pre">X</span></code>, vertices by <code class="docutils literal notranslate"><span class="pre">V</span></code>, and virtual crossings by <code class="docutils literal notranslate"><span class="pre">VX</span></code>.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">kp</span><span class="o">.</span><span class="n">to_knotpy_notation</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
 <span class="go">"a=X(b3 c0 c3 b0) b=X(a3 c2 c1 a0) c=X(a1 b2 b1 a2) ['name'='3_1']"</span>
 </pre></div>

@@ -402,14 +402,7 @@
                   
   <section id="generate-knot-tables">
 <h1>Generate knot tables<a class="headerlink" href="#generate-knot-tables" title="Link to this heading">#</a></h1>
-<p>Make small tables of knots, links, theta curves, handcuffs, knotoids, and multi-linkoids. The idea is always the same:</p>
-<ol class="arabic simple">
-<li><p>generate all diagrams with <code class="docutils literal notranslate"><span class="pre">kp.generate_knotted_diagrams</span></code>,</p></li>
-<li><p>simplify them and take the set, which removes most of the duplicates,</p></li>
-<li><p>join the diagrams that are connected by Reidemeister moves and flypes with <code class="docutils literal notranslate"><span class="pre">kp.reduce_equivalent_diagrams</span></code>.</p></li>
-</ol>
-<p>The whole page runs in less than a minute. See <a class="reference internal" href="../tutorial/spatial_graphs.html#generate-diagrams"><span class="std std-ref">Generate diagrams</span></a> for
-more about the generated diagrams.</p>
+<p>Generate all small diagrams, simplify them, and join the equivalent ones. See <a class="reference internal" href="../tutorial/spatial_graphs.html#generate-diagrams"><span class="std std-ref">Generate diagrams</span></a>.</p>
 <section id="prime-knots-up-to-6-crossings">
 <h2>Prime knots up to 6 crossings<a class="headerlink" href="#prime-knots-up-to-6-crossings" title="Link to this heading">#</a></h2>
 <div class="cell docutils container">
@@ -431,8 +424,7 @@ more about the generated diagrams.</p>
 </div>
 </div>
 </div>
-<p>These are the unknot and all prime knots with up to 6 crossings. A knot and its mirror image are both in the list if they are different.
-Name the knots and draw them. The star is the mirror image.</p>
+<p>Draw the knots:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
@@ -459,24 +451,10 @@ Name the knots and draw them. The star is the mirror image.</p>
 <img alt="../_images/cc83d18a705ef0d671ac90ca0a8d14bd7e0cdffc662c665abab97da073752f6a.png" src="../_images/cc83d18a705ef0d671ac90ca0a8d14bd7e0cdffc662c665abab97da073752f6a.png" />
 </div>
 </div>
-<p>The list agrees with the knot table of KnotPy:</p>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="n">k</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">knots</span><span class="p">}</span> <span class="o">==</span> <span class="p">{</span><span class="n">k</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">kp</span><span class="o">.</span><span class="n">knots</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">7</span><span class="p">),</span> <span class="n">mirror</span><span class="o">=</span><span class="kc">True</span><span class="p">)}</span>
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>True
-</pre></div>
-</div>
-</div>
-</div>
 </section>
-<section id="many-small-tables">
-<h2>Many small tables<a class="headerlink" href="#many-small-tables" title="Link to this heading">#</a></h2>
-<p>Put the same steps in a function. The argument <code class="docutils literal notranslate"><span class="pre">condition</span></code> selects the diagrams, and <code class="docutils literal notranslate"><span class="pre">vertex_degrees</span></code> gives the degrees of the vertices.
-Split diagrams are removed, and with <code class="docutils literal notranslate"><span class="pre">prime=True</span></code> also connected sums.</p>
+<section id="other-tables">
+<h2>Other tables<a class="headerlink" href="#other-tables" title="Link to this heading">#</a></h2>
+<p>The same steps in a function:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">make_table</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">condition</span><span class="p">,</span> <span class="n">vertex_degrees</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">prime</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
@@ -492,7 +470,7 @@ Split diagrams are removed, and with <code class="docutils literal notranslate">
 </div>
 <section id="links">
 <h3>Links<a class="headerlink" href="#links" title="Link to this heading">#</a></h3>
-<p>All prime links with up to 6 crossings:</p>
+<p>Prime links with up to 6 crossings:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">links</span> <span class="o">=</span> <span class="n">make_table</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="k">lambda</span> <span class="n">k</span><span class="p">:</span> <span class="n">kp</span><span class="o">.</span><span class="n">number_of_link_components</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">)</span>
@@ -510,8 +488,7 @@ Split diagrams are removed, and with <code class="docutils literal notranslate">
 </section>
 <section id="theta-curves">
 <h3>Theta curves<a class="headerlink" href="#theta-curves" title="Link to this heading">#</a></h3>
-<p>The number <em>n</em> counts the crossings and the vertices together. A theta curve has two vertices, so <em>n</em> ≤ 6 gives all prime theta curves with up to
-4 crossings. The minus sign in the name is the mirror image.</p>
+<p>Prime theta curves with up to 4 crossings (<em>n</em> counts crossings and vertices):</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">thetas</span> <span class="o">=</span> <span class="n">make_table</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="n">kp</span><span class="o">.</span><span class="n">is_theta_curve</span><span class="p">,</span> <span class="n">vertex_degrees</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
@@ -529,7 +506,7 @@ Split diagrams are removed, and with <code class="docutils literal notranslate">
 </section>
 <section id="handcuffs">
 <h3>Handcuffs<a class="headerlink" href="#handcuffs" title="Link to this heading">#</a></h3>
-<p>A handcuff can also be a sum of order 3, i.e. three arcs cut it into two parts. Remove these as well.</p>
+<p>Prime handcuffs with up to 4 crossings:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">handcuffs</span> <span class="o">=</span> <span class="n">make_table</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="n">kp</span><span class="o">.</span><span class="n">is_handcuff</span><span class="p">,</span> <span class="n">vertex_degrees</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
@@ -545,33 +522,44 @@ Split diagrams are removed, and with <code class="docutils literal notranslate">
 <img alt="../_images/68030f754e58deb475fb33b5eb0ccb199720dca0d18650b31333e63a70d9fd77.png" src="../_images/68030f754e58deb475fb33b5eb0ccb199720dca0d18650b31333e63a70d9fd77.png" />
 </div>
 </div>
-<p>These tables also agree with the tables of KnotPy:</p>
+</section>
+<section id="virtual-knots">
+<h3>Virtual knots<a class="headerlink" href="#virtual-knots" title="Link to this heading">#</a></h3>
+<p>Change crossings to virtual ones in all possible ways. Virtual knots with up to 3 classical and 2 virtual crossings, up to mirror images:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">table_names</span><span class="p">(</span><span class="n">diagrams</span><span class="p">):</span>
-    <span class="k">return</span> <span class="p">{</span><span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">diagrams</span><span class="p">}</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">combinations</span>
 
 
-<span class="nb">print</span><span class="p">(</span><span class="n">table_names</span><span class="p">(</span><span class="n">links</span><span class="p">)</span> <span class="o">==</span> <span class="n">table_names</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">links</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">7</span><span class="p">),</span> <span class="n">mirror</span><span class="o">=</span><span class="kc">True</span><span class="p">)))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">table_names</span><span class="p">(</span><span class="n">thetas</span><span class="p">)</span> <span class="o">==</span> <span class="n">table_names</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">thetas</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span> <span class="n">mirror</span><span class="o">=</span><span class="kc">True</span><span class="p">)))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">table_names</span><span class="p">(</span><span class="n">handcuffs</span><span class="p">)</span> <span class="o">==</span> <span class="n">table_names</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">handcuffs</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span> <span class="n">mirror</span><span class="o">=</span><span class="kc">True</span><span class="p">)))</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">virtual_diagrams</span><span class="p">(</span><span class="n">k</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">nodes</span> <span class="ow">in</span> <span class="n">combinations</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">nodes</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+            <span class="n">v</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+            <span class="n">v</span><span class="o">.</span><span class="n">convert_nodes</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">VirtualCrossing</span><span class="p">)</span>
+            <span class="k">yield</span> <span class="n">v</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">mirror_images</span><span class="p">(</span><span class="n">k</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">k</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">mirror</span><span class="p">(</span><span class="n">k</span><span class="p">),</span> <span class="n">kp</span><span class="o">.</span><span class="n">flip</span><span class="p">(</span><span class="n">k</span><span class="p">),</span> <span class="n">kp</span><span class="o">.</span><span class="n">flip</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">mirror</span><span class="p">(</span><span class="n">k</span><span class="p">))]</span>
+
+
+<span class="n">diagrams</span> <span class="o">=</span> <span class="p">[</span><span class="n">v</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">kp</span><span class="o">.</span><span class="n">generate_knotted_diagrams</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span> <span class="k">if</span> <span class="n">kp</span><span class="o">.</span><span class="n">is_knot</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">virtual_diagrams</span><span class="p">(</span><span class="n">k</span><span class="p">)]</span>
+<span class="n">simplified</span> <span class="o">=</span> <span class="p">{</span><span class="n">kp</span><span class="o">.</span><span class="n">simplify_non_increasing</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">diagrams</span> <span class="k">if</span> <span class="n">v</span><span class="o">.</span><span class="n">number_of_crossings</span> <span class="o">&lt;=</span> <span class="mi">3</span><span class="p">}</span>
+<span class="n">virtual_knots</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">reduce_equivalent_diagrams</span><span class="p">(</span><span class="n">simplified</span><span class="p">)</span>
+<span class="n">virtual_knots</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="nb">min</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="n">mirror_images</span><span class="p">(</span><span class="n">k</span><span class="p">)))</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">virtual_knots</span><span class="p">})</span>
+
+<span class="n">draw_grid</span><span class="p">(</span><span class="n">virtual_knots</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>True
-True
-True
-</pre></div>
-</div>
+<img alt="../_images/3096ca1277a183f0f61d77d1248fb835065953dc6040d1540744d9ea376104ba.png" src="../_images/3096ca1277a183f0f61d77d1248fb835065953dc6040d1540744d9ea376104ba.png" />
 </div>
 </div>
 </section>
 <section id="knotoids">
 <h3>Knotoids<a class="headerlink" href="#knotoids" title="Link to this heading">#</a></h3>
-<p>The two ends of a knotoid are vertices of degree 1. The moves R4 and R5 are not allowed at the ends. With <code class="docutils literal notranslate"><span class="pre">FLIP</span></code>, a knotoid and its rotation
-by 180° about an axis in the plane are counted once.</p>
-<p>A product of two knotoids has a bridge between them, so a prime knotoid has no bridges except the arcs at the two ends.</p>
+<p>Prime knotoids with up to 4 crossings, up to rotation:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">allowed_moves</span> <span class="o">=</span> <span class="s2">"R1,R2,R3,FLIP"</span>
@@ -591,28 +579,10 @@ by 180° about an axis in the plane are counted once.</p>
 <img alt="../_images/c275413722a7f9d52e093a8e3d857f0aee3ddce5d4a9b7373d683082a84ec32f.png" src="../_images/c275413722a7f9d52e093a8e3d857f0aee3ddce5d4a9b7373d683082a84ec32f.png" />
 </div>
 </div>
-<p>Count the knotoids by the number of crossings. The arrow polynomials are all different, so no knotoid is listed twice.</p>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="n">Counter</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">number_of_crossings</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">knotoids</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">knotoids</span><span class="p">),</span> <span class="nb">len</span><span class="p">({</span><span class="n">kp</span><span class="o">.</span><span class="n">arrow_polynomial</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">knotoids</span><span class="p">}))</span>
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Counter({4: 15, 3: 4, 2: 2, 0: 1})
-22 22
-</pre></div>
-</div>
-</div>
-</div>
 </section>
 <section id="multi-linkoids">
 <h3>Multi-linkoids<a class="headerlink" href="#multi-linkoids" title="Link to this heading">#</a></h3>
-<p>A multi-linkoid has any number of open and closed components. These are the multi-linkoids that are not split and have up to 2 crossings and at
-most two open components, sums included:</p>
+<p>Multi-linkoids with up to 2 crossings and at most two open components:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">linkoids</span> <span class="o">=</span> <span class="n">make_table</span><span class="p">(</span>
@@ -622,37 +592,15 @@ most two open components, sums included:</p>
     <span class="n">prime</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">linkoids</span><span class="p">))</span>
 <span class="n">draw_grid</span><span class="p">(</span><span class="n">linkoids</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>14
-</pre></div>
-</div>
 <img alt="../_images/9acd54cc769601df0b451fe287031c29c97b28371b99b0430436fbb444fdf7c1.png" src="../_images/9acd54cc769601df0b451fe287031c29c97b28371b99b0430436fbb444fdf7c1.png" />
 </div>
 </div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">allowed_moves</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># default moves</span>
-</pre></div>
-</div>
-</div>
-</div>
 </section>
-</section>
-<section id="is-the-table-correct">
-<h2>Is the table correct?<a class="headerlink" href="#is-the-table-correct" title="Link to this heading">#</a></h2>
-<p>The generated diagrams are all connected diagrams without kinks, so no knot is missing. However, the moves do not prove that two diagrams are
-different: if the search is too short, the same knot appears twice. Two things help:</p>
-<ul class="simple">
-<li><p>Use an <a class="reference internal" href="../tutorial/invariants.html"><span class="std std-doc">invariant</span></a> to prove that the diagrams are different, as for the knotoids above. We did not do this for the
-multi-linkoids.</p></li>
-<li><p>Use a larger <code class="docutils literal notranslate"><span class="pre">depth</span></code> in <code class="docutils literal notranslate"><span class="pre">kp.reduce_equivalent_diagrams</span></code>, which searches more moves but is much slower.</p></li>
-</ul>
-<p>The test for connected sums looks only at the given diagram, so it can also miss a sum.</p>
 </section>
 </section>
 
@@ -680,15 +628,15 @@ multi-linkoids.</p></li>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#prime-knots-up-to-6-crossings">Prime knots up to 6 crossings</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#many-small-tables">Many small tables</a><ul class="nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#other-tables">Other tables</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#links">Links</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#theta-curves">Theta curves</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#handcuffs">Handcuffs</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#virtual-knots">Virtual knots</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotoids">Knotoids</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#multi-linkoids">Multi-linkoids</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#is-the-table-correct">Is the table correct?</a></li>
 </ul>
   </nav></div>
 

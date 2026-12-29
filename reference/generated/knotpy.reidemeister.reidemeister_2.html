@@ -1060,11 +1060,12 @@
   <section id="module-knotpy.reidemeister.reidemeister_2">
 <span id="reidemeister-2"></span><h1>reidemeister_2<a class="headerlink" href="#module-knotpy.reidemeister.reidemeister_2" title="Link to this heading">#</a></h1>
 <p>Reidemeister move 2 (R2): poke a strand under another strand (add two crossings) or unpoke it.</p>
+<p>The two crossings can also be both virtual, in this case neither of the strands is over the other one.</p>
 <p class="rubric">Functions</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="knotpy.reidemeister.reidemeister_2.choose_reidemeister_2_poke.html#knotpy.reidemeister.reidemeister_2.choose_reidemeister_2_poke" title="knotpy.reidemeister.reidemeister_2.choose_reidemeister_2_poke"><code class="xref py py-obj docutils literal notranslate"><span class="pre">choose_reidemeister_2_poke</span></code></a>(k[, random])</p></td>
-<td><p>Return the first (or a random) pair of endpoints (under, over) in the same face, or None if it does not exist.</p></td>
+<td><p>Return the first (or a random) poke, see <a class="reference internal" href="knotpy.reidemeister.reidemeister_2.find_reidemeister_2_poke.html#knotpy.reidemeister.reidemeister_2.find_reidemeister_2_poke" title="knotpy.reidemeister.reidemeister_2.find_reidemeister_2_poke"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_reidemeister_2_poke()</span></code></a>, or None if it does not exist.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="knotpy.reidemeister.reidemeister_2.choose_reidemeister_2_unpoke.html#knotpy.reidemeister.reidemeister_2.choose_reidemeister_2_unpoke" title="knotpy.reidemeister.reidemeister_2.choose_reidemeister_2_unpoke"><code class="xref py py-obj docutils literal notranslate"><span class="pre">choose_reidemeister_2_unpoke</span></code></a>(k[, random])</p></td>
 <td><p>Return the first (or a random) face that can be removed by an R2 move, or None if it does not exist.</p></td>
@@ -1073,7 +1074,7 @@
 <td><p>Iterate over all ordered pairs of endpoints (under, over) that lie in the same face.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="knotpy.reidemeister.reidemeister_2.find_reidemeister_2_unpoke.html#knotpy.reidemeister.reidemeister_2.find_reidemeister_2_unpoke" title="knotpy.reidemeister.reidemeister_2.find_reidemeister_2_unpoke"><code class="xref py py-obj docutils literal notranslate"><span class="pre">find_reidemeister_2_unpoke</span></code></a>(k)</p></td>
-<td><p>Iterate over the faces of length 2 between two crossings, where one strand is over the other one.</p></td>
+<td><p>Iterate over the faces of length 2 that can be removed.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="knotpy.reidemeister.reidemeister_2.reidemeister_2_poke.html#knotpy.reidemeister.reidemeister_2.reidemeister_2_poke" title="knotpy.reidemeister.reidemeister_2.reidemeister_2_poke"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reidemeister_2_poke</span></code></a>(k, under_over_endpoints)</p></td>
 <td><p>Poke the arc at the first endpoint under the arc at the second endpoint.</p></td>

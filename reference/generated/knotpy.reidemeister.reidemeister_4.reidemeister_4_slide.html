@@ -1070,6 +1070,7 @@
 <dt class="sig sig-object py" id="knotpy.reidemeister.reidemeister_4.reidemeister_4_slide">
 <span class="sig-name descname"><span class="pre">reidemeister_4_slide</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">k</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vertex_positions_pair</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inplace</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.reidemeister.reidemeister_4.reidemeister_4_slide" title="Link to this definition">#</a></dt>
 <dd><p>Slide a strand over or under a vertex, so that it crosses the arcs on the other side of the vertex.</p>
+<p>If the strand has virtual crossings, the new crossings are also virtual.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1084,8 +1085,8 @@
 </dl>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">knotpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">kp</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">from_knotpy_notation</span><span class="p">(</span><span class="s2">"a=V(c0 d0 b2) b=V(c2 d2 a2) c=X(a0 d3 b0 d1) d=X(a1 c3 b1 c1)"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">kp</span><span class="o">.</span><span class="n">reidemeister_4_slide</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]))</span><span class="o">.</span><span class="n">number_of_crossings</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">from_knotpy_notation</span><span class="p">(</span><span class="s2">"a=V(b0 b3 c0) b=X(a0 c3 d0 a1) c=X(a2 d2 d1 b1) d=V(b2 c2 c1)"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">kp</span><span class="o">.</span><span class="n">reidemeister_4_slide</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="p">(</span><span class="s2">"d"</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]))</span><span class="o">.</span><span class="n">number_of_crossings</span>
 <span class="go">1</span>
 </pre></div>
 </div>

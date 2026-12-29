@@ -1071,7 +1071,7 @@
 <span class="sig-name descname"><span class="pre">flip</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">k</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inplace</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.algorithms.symmetry.flip" title="Link to this definition">#</a></dt>
 <dd><p>Flip a diagram, i.e. rotate it in space by 180° around an axis in the plane.</p>
 <p>The CCW order of the endpoints is reversed at every node. At the crossings, the over- and under-arcs are switched,
-so the flipped diagram represents the same knot.</p>
+so the flipped diagram represents the same knot. This does not hold for diagrams with virtual crossings.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

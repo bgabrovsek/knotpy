@@ -1071,7 +1071,8 @@
 <p>A flype is given by a pair (nodes, endpoints). The nodes consist of a crossing and a tangle and the four endpoints,
 in CCW order, are the ones where the nodes are connected to the rest of the diagram. The first two endpoints belong
 to the crossing. Flypes of integer tangles are skipped, since they do not change the diagram.</p>
-<p>If <code class="docutils literal notranslate"><span class="pre">settings.flype_crossings_only</span></code> is True, only tangles without vertices are used.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">settings.flype_crossings_only</span></code> is True, only tangles without vertices are used. Tangles with virtual crossings
+are never used, since a flype of such a tangle can change the virtual knot.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>k</strong> (<a class="reference internal" href="knotpy.classes.planardiagram.PlanarDiagram.html#knotpy.classes.planardiagram.PlanarDiagram" title="knotpy.classes.planardiagram.PlanarDiagram"><em>PlanarDiagram</em></a><em> | </em><a class="reference internal" href="knotpy.classes.planardiagram.OrientedPlanarDiagram.html#knotpy.classes.planardiagram.OrientedPlanarDiagram" title="knotpy.classes.planardiagram.OrientedPlanarDiagram"><em>OrientedPlanarDiagram</em></a>)</p>

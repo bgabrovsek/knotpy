@@ -1064,10 +1064,14 @@
   <section id="module-knotpy.reidemeister.reidemeister_3">
 <span id="reidemeister-3"></span><h1>reidemeister_3<a class="headerlink" href="#module-knotpy.reidemeister.reidemeister_3" title="Link to this heading">#</a></h1>
 <p>Reidemeister move 3 (R3): move a strand over or under a crossing.</p>
+<p>A strand with two virtual crossings can be moved over any crossing, classical or virtual. The move is not allowed if
+exactly one of the three crossings is virtual (the forbidden moves of virtual knots).</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="knotpy.reidemeister.reidemeister_3.find_reidemeister_3_triangle">
 <span class="sig-name descname"><span class="pre">find_reidemeister_3_triangle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">k</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.reidemeister.reidemeister_3.find_reidemeister_3_triangle" title="Link to this definition">#</a></dt>
-<dd><p>Iterate over the non-alternating faces between three different crossings.</p>
+<dd><p>Iterate over the faces between three different crossings, where an R3 move can be made.</p>
+<p>These are the non-alternating faces between three classical crossings and the faces with two or three virtual
+crossings.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>k</strong> (<a class="reference internal" href="knotpy.classes.planardiagram.PlanarDiagram.html#knotpy.classes.planardiagram.PlanarDiagram" title="knotpy.classes.planardiagram.PlanarDiagram"><em>PlanarDiagram</em></a><em> | </em><a class="reference internal" href="knotpy.classes.planardiagram.OrientedPlanarDiagram.html#knotpy.classes.planardiagram.OrientedPlanarDiagram" title="knotpy.classes.planardiagram.OrientedPlanarDiagram"><em>OrientedPlanarDiagram</em></a>)</p>

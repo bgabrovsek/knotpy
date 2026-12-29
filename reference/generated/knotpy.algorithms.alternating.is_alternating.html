@@ -1071,7 +1071,7 @@
 <span class="sig-name descname"><span class="pre">is_alternating</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">k</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.algorithms.alternating.is_alternating" title="Link to this definition">#</a></dt>
 <dd><p>Return True if over- and under-crossings alternate along every edge, see <code class="xref py py-func docutils literal notranslate"><span class="pre">edges()</span></code>.</p>
 <p>An edge that starts and ends at a vertex is alternating if its consecutive crossings alternate. On a closed
-component, the last and the first crossing must also alternate.</p>
+component, the last and the first crossing must also alternate. Virtual crossings are ignored.</p>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">knotpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">kp</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">kp</span><span class="o">.</span><span class="n">is_alternating</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"7_3"</span><span class="p">)),</span> <span class="n">kp</span><span class="o">.</span><span class="n">is_alternating</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"8_19"</span><span class="p">))</span>

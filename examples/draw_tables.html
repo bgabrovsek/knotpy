@@ -403,9 +403,7 @@
                   
   <section id="draw-knots-from-the-tables">
 <h1>Draw knots from the tables<a class="headerlink" href="#draw-knots-from-the-tables" title="Link to this heading">#</a></h1>
-<p>Draw the first few knots, links, theta curves, and handcuffs from the <a class="reference internal" href="../tutorial/tables.html"><span class="std std-doc">tables</span></a> of KnotPy.</p>
-<p>This function draws a list of diagrams in a grid, with their names as titles. The arcs are thinner than usual, because the
-pictures are small. For more arguments of <code class="docutils literal notranslate"><span class="pre">kp.draw</span></code>, see <a class="reference internal" href="../tutorial/drawing.html"><span class="std std-doc">Drawing</span></a>.</p>
+<p>Draw knots, links, theta curves, and handcuffs from the <a class="reference internal" href="../tutorial/tables.html"><span class="std std-doc">tables</span></a>. See also <a class="reference internal" href="../tutorial/drawing.html"><span class="std std-doc">Drawing</span></a>.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
@@ -440,8 +438,7 @@ pictures are small. For more arguments of <code class="docutils literal notransl
 </section>
 <section id="oriented-knots">
 <h2>Oriented knots<a class="headerlink" href="#oriented-knots" title="Link to this heading">#</a></h2>
-<p>The names of oriented knots start with <code class="docutils literal notranslate"><span class="pre">+</span></code> or <code class="docutils literal notranslate"><span class="pre">-</span></code>. All knots with up to 7 crossings are equal to their reverses, so there
-is only one orientation of each knot.</p>
+<p>All oriented knots with 3 to 7 crossings:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">draw_grid</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knots</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">oriented</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
@@ -497,7 +494,6 @@ is only one orientation of each knot.</p>
 </section>
 <section id="knots-in-different-colors">
 <h2>Knots in different colors<a class="headerlink" href="#knots-in-different-colors" title="Link to this heading">#</a></h2>
-<p>Draw each knot in its own color. The colors are the 10 default colors of Matplotlib, <code class="docutils literal notranslate"><span class="pre">C0</span></code> to <code class="docutils literal notranslate"><span class="pre">C9</span></code>.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">knots</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">knots</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">8</span><span class="p">))[:</span><span class="mi">10</span><span class="p">]</span>
@@ -513,10 +509,45 @@ is only one orientation of each knot.</p>
 </div>
 </div>
 </section>
+<section id="mixed-diagrams">
+<h2>Mixed diagrams<a class="headerlink" href="#mixed-diagrams" title="Link to this heading">#</a></h2>
+<p>Diagrams with crossings, vertices, and <a class="reference internal" href="../tutorial/virtual_knots.html"><span class="std std-doc">virtual crossings</span></a>:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">mixed</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">vertices</span><span class="p">,</span> <span class="n">virtual_crossings</span><span class="p">):</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">k</span><span class="o">.</span><span class="n">convert_nodes</span><span class="p">(</span><span class="n">vertices</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">Vertex</span><span class="p">)</span>
+    <span class="n">k</span><span class="o">.</span><span class="n">convert_nodes</span><span class="p">(</span><span class="n">virtual_crossings</span><span class="p">,</span> <span class="n">kp</span><span class="o">.</span><span class="n">VirtualCrossing</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">k</span>
+
+
+<span class="n">diagrams</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">mixed</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"8_18"</span><span class="p">),</span> <span class="s2">"ac"</span><span class="p">,</span> <span class="s2">"bf"</span><span class="p">),</span>
+    <span class="n">mixed</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"9_40"</span><span class="p">),</span> <span class="s2">"aei"</span><span class="p">,</span> <span class="s2">"bg"</span><span class="p">),</span>
+    <span class="n">mixed</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"10_123"</span><span class="p">),</span> <span class="s2">"a"</span><span class="p">,</span> <span class="s2">"cegi"</span><span class="p">),</span>
+    <span class="n">mixed</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">link</span><span class="p">(</span><span class="s2">"L6a4"</span><span class="p">),</span> <span class="s2">"a"</span><span class="p">,</span> <span class="s2">"bc"</span><span class="p">),</span>
+    <span class="n">mixed</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">link</span><span class="p">(</span><span class="s2">"L8a1"</span><span class="p">),</span> <span class="s2">"bd"</span><span class="p">,</span> <span class="s2">"ae"</span><span class="p">),</span>
+    <span class="n">mixed</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">theta</span><span class="p">(</span><span class="s2">"t5_1"</span><span class="p">),</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"cg"</span><span class="p">),</span>
+    <span class="n">mixed</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">theta</span><span class="p">(</span><span class="s2">"t5_3"</span><span class="p">),</span> <span class="s2">"e"</span><span class="p">,</span> <span class="s2">"cf"</span><span class="p">),</span>
+    <span class="n">mixed</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">handcuff</span><span class="p">(</span><span class="s2">"h5_1"</span><span class="p">),</span> <span class="s2">"d"</span><span class="p">,</span> <span class="s2">"eg"</span><span class="p">),</span>
+    <span class="n">mixed</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">handcuff</span><span class="p">(</span><span class="s2">"h4_1"</span><span class="p">),</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"ce"</span><span class="p">),</span>
+    <span class="n">mixed</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">from_pd_notation</span><span class="p">(</span><span class="s2">"V[1],X[1,5,2,4],X[3,7,4,6],X[5,3,6,2],V[7]"</span><span class="p">),</span> <span class="s2">"c"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">),</span>
+<span class="p">]</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">12.5</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">ax</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">diagrams</span><span class="p">,</span> <span class="n">axes</span><span class="o">.</span><span class="n">flat</span><span class="p">)):</span>
+    <span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"relaxed"</span><span class="p">,</span> <span class="n">arc_color</span><span class="o">=</span><span class="sa">f</span><span class="s2">"C</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">arc_width</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">gap</span><span class="o">=</span><span class="mf">0.15</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/2378593e1841e4190c881292398fc7bf3c5c611b196e9835080dfd4635166af0.png" src="../_images/2378593e1841e4190c881292398fc7bf3c5c611b196e9835080dfd4635166af0.png" />
+</div>
+</div>
+</section>
 <section id="relaxed-layout">
 <h2>Relaxed layout<a class="headerlink" href="#relaxed-layout" title="Link to this heading">#</a></h2>
-<p>With <code class="docutils literal notranslate"><span class="pre">layout=&quot;relaxed&quot;</span></code>, the arcs are smooth curves that repel each other, so the small parts of a diagram are larger. See
-<a class="reference internal" href="../tutorial/drawing.html#layouts"><span class="std std-ref">Layouts</span></a> for the other options. All knots with up to 7 crossings:</p>
+<p>All knots with up to 7 crossings, see <a class="reference internal" href="../tutorial/drawing.html#layouts"><span class="std std-ref">Layouts</span></a>:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">draw_grid</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knots</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">)),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"relaxed"</span><span class="p">)</span>
@@ -560,8 +591,7 @@ is only one orientation of each knot.</p>
 <img alt="../_images/03cb5a21566c0b75ab445844826d81dfb22dc3f57871b35475dbe37f651e4005.png" src="../_images/03cb5a21566c0b75ab445844826d81dfb22dc3f57871b35475dbe37f651e4005.png" />
 </div>
 </div>
-<p>The difference is larger for diagrams with more crossings. Compare the default layout (top row) and the relaxed layout
-(bottom row):</p>
+<p>The default layout (top row) and the relaxed layout (bottom row):</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">knots</span> <span class="o">=</span> <span class="p">[</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"10_1"</span><span class="p">,</span> <span class="s2">"11a_1"</span><span class="p">,</span> <span class="s2">"12a_1"</span><span class="p">,</span> <span class="s2">"12a_300"</span><span class="p">,</span> <span class="s2">"12a_1019"</span><span class="p">)]</span>
@@ -609,6 +639,7 @@ is only one orientation of each knot.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#theta-curves">Theta curves</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#handcuff-links">Handcuff links</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#knots-in-different-colors">Knots in different colors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mixed-diagrams">Mixed diagrams</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#relaxed-layout">Relaxed layout</a></li>
 </ul>
   </nav></div>
