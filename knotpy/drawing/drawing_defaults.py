@@ -52,6 +52,10 @@ _DEFAULT_SHOW_CIRCLE_PACKING = False  # draw the circles of the circle packing
 _DEFAULT_PADDING_FRACTION = 0.05
 _DEFAULT_SHOW_AXIS = False
 _DEFAULT_SHOW = False
+# Several diagrams in one figure
+_DEFAULT_GRID_ARC_WIDTH = 2.0
+_DEFAULT_GRID_GAP = 0.15
+_GRID_CELL_SIZE = 2.5  # width and height of the space for one diagram, in inches
 # Export
 _DEFAULT_IGNORE_DRAWING_ERRORS = False
 _DEFAULT_SHOW_PROGRESS = True

@@ -351,7 +351,7 @@ class PolySegment:
         if side not in ("A", "B"):
             raise ValueError(f"side must be 'A' or 'B', not {side}")
         total = self.length()
-        if total <= length:
+        if total <= length + 1e-9:  # a remaining part due to rounding errors has no direction
             return None
         return self.subpath(length, total) if side == "A" else self.subpath(0, total - length)
 

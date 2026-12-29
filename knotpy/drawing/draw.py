@@ -755,19 +755,67 @@ def _circle_packing_of_components(k: Diagram, rotation: float) -> tuple[dict, di
     return layout, circles
 
 
+def _grid_size(n: int, rows: int | None, columns: int | None) -> tuple[int, int]:
+    """Return the number of rows and columns of a grid for ``n`` diagrams, where None means automatic.
+
+    An automatic grid has one row for up to 5 diagrams, then 5 columns, and it is a square for more than 25 diagrams.
+    """
+    if any(size is not None and size < 1 for size in (rows, columns)):
+        raise ValueError("The numbers of rows and columns must be positive")
+    if columns is None:
+        columns = min(n, max(5, math.ceil(math.sqrt(n)))) if rows is None else math.ceil(n / rows)
+    if rows is None:
+        rows = math.ceil(n / columns)
+    if rows * columns < n:
+        raise ValueError(f"{n} diagrams do not fit in a grid with {rows} rows and {columns} columns")
+    return rows, columns
+
+
+def _draw_grid(diagrams: list[Diagram], rows: int | None, columns: int | None, options: dict) -> None:
+    """Draw the diagrams in a grid in a new figure. The options are the arguments of :func:`draw`."""
+    import matplotlib.pyplot as plt
+
+    if not all(isinstance(k, Diagram) for k in diagrams):
+        raise TypeError("Only a diagram or an iterable of diagrams can be drawn")
+    if not diagrams:
+        return
+    rows, columns = _grid_size(len(diagrams), rows, columns)
+
+    options = dict(options)
+    show = options.pop("show")
+    if options["arc_width"] is None:
+        options["arc_width"] = DEFAULTS._DEFAULT_GRID_ARC_WIDTH
+    if options["gap"] is None:
+        options["gap"] = DEFAULTS._DEFAULT_GRID_GAP
+
+    size = DEFAULTS._GRID_CELL_SIZE
+    fig, axes = plt.subplots(rows, columns, figsize=(size * columns, size * rows), squeeze=False,
+                             constrained_layout=True)
+    try:
+        for ax in axes.flat[len(diagrams):]:
+            ax.set_axis_off()
+        for k, ax in zip(diagrams, axes.flat):
+            draw(k, ax=ax, **options)
+    except Exception:
+        plt.close(fig)  # do not leave an unfinished figure
+        raise
+    if show:
+        plt.show()
+
+
 def draw(
-    k: Diagram,
+    k: Diagram | Iterable[Diagram],
     ax=None,
     rotation=DEFAULTS._DEFAULT_ROTATION,  # degrees, counterclockwise
     # Arc
     arc_color=DEFAULTS._DEFAULT_ARC_COLOR,
-    arc_width=DEFAULTS._DEFAULT_ARC_WIDTH,
+    arc_width=None,  # 4, or 2 for several diagrams
     arc_style=DEFAULTS._DEFAULT_ARC_STYLE,
     arc_alpha=DEFAULTS._DEFAULT_ARC_ALPHA,
     arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
     arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
     arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
-    gap=DEFAULTS._DEFAULT_GAP,
+    gap=None,  # 0.1, or 0.15 for several diagrams
     cmap=DEFAULTS._DEFAULT_CMAP,
     # Vertex
     vertex_color=DEFAULTS._DEFAULT_VERTEX_COLOR,
@@ -810,19 +858,23 @@ def draw(
     show_axis=DEFAULTS._DEFAULT_SHOW_AXIS,
     show=DEFAULTS._DEFAULT_SHOW,
     layout=DEFAULTS._DEFAULT_LAYOUT,  # or "relaxed", "orthogonal"
+    # Several diagrams
+    rows=None,
+    columns=None,
 ) -> None:
-    """Draw a diagram.
+    """Draw a diagram, or several diagrams in a grid.
 
     The layout of each connected component is computed separately and the components are drawn side by side.
 
     Args:
-        k: Diagram.
-        ax: Matplotlib axes, if None, create a new figure.
+        k: Diagram, or an iterable of diagrams, e.g. a knot table.
+        ax: Matplotlib axes, if None, create a new figure. Several diagrams are always drawn in a new figure.
         rotation: Rotation in degrees, counterclockwise.
         arc_color: Color of the arcs. The attribute "color" of endpoints (a color or an integer) has priority.
         arc_width: Width of the arcs, similarly ``arc_style`` ("solid", "dashed", ...) and ``arc_alpha`` (transparency).
+            The default width is 4, or 2 if several diagrams are drawn.
         arc_stroke_width: Width of the border around the arcs, with ``arc_stroke_color`` and ``arc_stroke_alpha``.
-        gap: Length of the gap at under-passings.
+        gap: Length of the gap at under-passings, by default 0.1, or 0.15 if several diagrams are drawn.
         cmap: Name of a Matplotlib colormap (or a colormap), the color changes along each edge or component.
         vertex_size: Diameter of the vertices relative to the width of the arcs, e.g. 2.5 for 2.5 times the arc width.
         vertex_color, vertex_alpha: Style of the vertices, and ``vertex_stroke_...`` of their border.
@@ -843,20 +895,38 @@ def draw(
             - "circle_packing": circular arcs, parts of large diagrams can be very small,
             - "relaxed": smooth curves with more even distances, slower,
             - "orthogonal": horizontal and vertical segments with rounded corners, for nodes of degree at most 4.
+        rows, columns: Size of the grid for several diagrams. By default, it is chosen from the number of diagrams. If
+            only one of them is given, the other one is as small as possible.
 
     Raises:
-        ValueError: If the diagram is not valid, or if the layout is not known or not suitable for the diagram.
+        ValueError: If the diagram is not valid, or if the layout is not known or not suitable for the diagram, or if
+            the diagrams do not fit in the grid, or if ``ax`` is given for several diagrams.
+        TypeError: If an element of the iterable is not a diagram.
 
     Example:
         >>> import knotpy as kp
         >>> kp.draw(kp.knot("4_1"), arc_color="black", show=True)  # doctest: +SKIP
         >>> kp.draw(kp.knot("12a_300"), layout="relaxed", show=True)  # doctest: +SKIP
+        >>> kp.draw(kp.knots(range(8)), title=True, show=True)  # doctest: +SKIP
+        >>> kp.draw(kp.knots(7), columns=4, show=True)  # doctest: +SKIP
     """
     # TODO: minimize the number of arguments by adding **kwargs with non-essential arguments (alpha, ...)
     options = dict(locals())
-    for key in ("k", "ax", "rotation", "show_circle_packing", "layout"):
+    for key in ("k", "ax", "rotation", "show_circle_packing", "layout", "rows", "columns"):
         del options[key]
     import matplotlib.pyplot as plt
+
+    if not isinstance(k, Diagram):
+        if ax is not None:
+            raise ValueError("Several diagrams cannot be drawn on the given axes")
+        options |= {"rotation": rotation, "show_circle_packing": show_circle_packing, "layout": layout}
+        _draw_grid(list(k), rows, columns, options)
+        return
+
+    if arc_width is None:
+        options["arc_width"] = DEFAULTS._DEFAULT_ARC_WIDTH
+    if gap is None:
+        options["gap"] = DEFAULTS._DEFAULT_GAP
 
     if not sanity_check(k):
         raise ValueError("Diagram is not a valid knotted diagram.")

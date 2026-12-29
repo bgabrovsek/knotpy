@@ -241,19 +241,19 @@ def export_pdf_groups(
 
 
 def save_drawing(
-    k: Diagram,
+    k: Diagram | Iterable[Diagram],
     filename: str,
     ax=None,
     rotation=DEFAULTS._DEFAULT_ROTATION,  # degrees, counterclockwise
     # Arc
     arc_color=DEFAULTS._DEFAULT_ARC_COLOR,
-    arc_width=DEFAULTS._DEFAULT_ARC_WIDTH,
+    arc_width=None,  # 4, or 2 for several diagrams
     arc_style=DEFAULTS._DEFAULT_ARC_STYLE,
     arc_alpha=DEFAULTS._DEFAULT_ARC_ALPHA,
     arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
     arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
     arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
-    gap=DEFAULTS._DEFAULT_GAP,
+    gap=None,  # 0.1, or 0.15 for several diagrams
     cmap=DEFAULTS._DEFAULT_CMAP,
     # Vertex
     vertex_color=DEFAULTS._DEFAULT_VERTEX_COLOR,
@@ -295,19 +295,28 @@ def save_drawing(
     padding_fraction=DEFAULTS._DEFAULT_PADDING_FRACTION,
     show_axis=DEFAULTS._DEFAULT_SHOW_AXIS,
     layout=DEFAULTS._DEFAULT_LAYOUT,  # or "relaxed", "orthogonal"
+    # Several diagrams
+    rows=None,
+    columns=None,
 ) -> None:
-    """Save the drawing of a diagram to a file. The format is given by the extension, e.g. "png", "pdf", or "svg".
+    """Save the drawing of a diagram, or of several diagrams in a grid, to a file.
+
+    The format is given by the extension, e.g. "png", "pdf", or "svg".
 
     Args:
-        k: Diagram.
+        k: Diagram, or an iterable of diagrams, e.g. a knot table.
         filename: Path of the file.
         ax: Matplotlib axes, if given, save the whole figure of the axes.
 
     For other parameters, see :func:`~knotpy.drawing.draw.draw`.
 
+    Raises:
+        ValueError: If there are no diagrams, or see :func:`~knotpy.drawing.draw.draw`.
+
     Example:
         >>> import knotpy as kp
         >>> kp.save_drawing(kp.knot("4_1"), "4_1.png")  # doctest: +SKIP
+        >>> kp.save_drawing(kp.knots(range(8)), "knots.png", title=True)  # doctest: +SKIP
     """
     options = dict(locals())
     for key in ("k", "filename", "ax"):
@@ -320,9 +329,13 @@ def save_drawing(
         ax.figure.savefig(filename, bbox_inches="tight", pad_inches=0.05, dpi=ax.figure.dpi)
         return
 
-    fig, ax = plt.subplots(constrained_layout=True)
+    if not isinstance(k, Diagram):
+        k = list(k)
+        if not k:
+            raise ValueError("There are no diagrams to save")
+    draw(k, show=False, **options)  # creates a new figure
+    fig = plt.gcf()
     try:
-        draw(k, ax=ax, show=False, **options)
         fig.savefig(filename, bbox_inches="tight", pad_inches=0.05, dpi=fig.dpi)
     finally:
         plt.close(fig)
