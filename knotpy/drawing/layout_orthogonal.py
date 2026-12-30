@@ -6,6 +6,9 @@ The layout is computed in three steps:
    minimum number of bends", SIAM J. Comput. 16 (1987). We get the shape: the angles at the nodes and the bends of arcs.
 2. The faces are divided into rectangles by auxiliary segments.
 3. The total length is minimized by two minimum cost flows, one for the horizontal and one for the vertical direction.
+4. The auxiliary segments are removed, and the drawing is compacted alternately in both directions. This removes large
+   empty areas that are needed only by the auxiliary segments, and makes all distances between parallel strands at
+   least 1.
 
 The arcs are represented by darts, i.e. arcs with a direction. The face of a dart is on its left side.
 """
@@ -39,6 +42,10 @@ _FRAME_LENGTH = 5  # auxiliary segments
 _LEAF_LENGTH = 3  # sides of the square around a leaf
 
 _CORNER_RADIUS = 0.4
+
+# Length of the part of an arc that belongs to an endpoint. It is the same for all endpoints, since it is the largest
+# possible gap at an under-passing. It is less than half of the shortest arc and does not reach the corners.
+_ENDPOINT_LENGTH = 0.3
 
 
 class _Darts:
@@ -322,6 +329,62 @@ class _Shape:
         return {node: complex(x, coordinates[1][node]) for node, x in coordinates[0].items()}
 
 
+def _compact_axis(positions: dict[Hashable, complex], segments: list[tuple], axis: int) -> dict[Hashable, complex]:
+    """Move the nodes in the direction of the axis, so that the total length of the segments is minimal.
+
+    The order of any two strands that are perpendicular to the axis and face each other does not change, so the result
+    is a drawing of the same diagram. The distance between them is at least 1.
+    """
+    along = {node: (z.real, z.imag)[axis] for node, z in positions.items()}
+    across = {node: (z.imag, z.real)[axis] for node, z in positions.items()}
+
+    # nodes connected by segments perpendicular to the axis move together
+    classes = DisjointSetUnion(positions)
+    for v, w in segments:
+        if along[v] == along[w]:
+            classes[v] = w
+    strands = sorted((list(nodes) for nodes in classes.classes()), key=lambda nodes: along[nodes[0]])
+    strand_of = {node: i for i, nodes in enumerate(strands) for node in nodes}
+    place = [along[nodes[0]] for nodes in strands]
+    low = [min(across[node] for node in nodes) for nodes in strands]
+    high = [max(across[node] for node in nodes) for nodes in strands]
+
+    edges = []
+    before = []  # sets of strands that must be before the given strand, represented by bits
+    for j in range(len(strands)):
+        mask = 0
+        for i in range(j - 1, -1, -1):
+            if mask >> i & 1:  # follows from other edges
+                continue
+            if place[i] < place[j] and low[i] - high[j] < 1 - 1e-9 and low[j] - high[i] < 1 - 1e-9:
+                edges.append((i, j, -1))
+                mask |= before[i] | 1 << i
+        before.append(mask)
+
+    supply = dict.fromkeys(range(len(strands)), 0)
+    for v, w in segments:
+        i, j = sorted((strand_of[v], strand_of[w]))
+        supply[i] += 1
+        supply[j] -= 1
+    _, potential = min_cost_flow(supply, edges)
+    moved = {node: -potential[i] for node, i in strand_of.items()}
+    return {node: complex(*((moved[node], z.imag) if axis == 0 else (z.real, moved[node])))
+            for node, z in positions.items()}
+
+
+def _compact(positions: dict[Hashable, complex], segments: list[tuple]) -> dict[Hashable, complex]:
+    """Compact the drawing alternately in both directions, until the total length does not decrease anymore."""
+    best = math.inf
+    while True:
+        new_positions = positions
+        for axis in (0, 1):
+            new_positions = _compact_axis(new_positions, segments, axis)
+        length = sum(abs(new_positions[v] - new_positions[w]) for v, w in segments)
+        if length >= best - 1e-6:
+            return positions
+        positions, best = new_positions, length
+
+
 def _round_corners(points: list[complex], radius: float) -> PolySegment:
     """Return the polyline with corners replaced by quarter circles, where consecutive segments are perpendicular."""
     steps = 16
@@ -364,23 +427,28 @@ def _orthogonal_paths(
     shape.divide_into_rectangles(external_dart_of_frame)
     positions = shape.positions()
 
-    # the longer side should be horizontal
-    points = [positions[node] for dart in darts.dart_of.values() for node in shape.path_nodes[dart]]
-    if max(z.imag for z in points) - min(z.imag for z in points) > \
-            max(z.real for z in points) - min(z.real for z in points):
-        positions = {node: z * -1j for node, z in positions.items()}
-
-    paths = {}
+    arc_nodes = {}  # nodes and bends along the arcs
     for arc in k.arcs:
-        ep, _ = arc
-        dart = darts.dart_of[ep]
+        dart = darts.dart_of[next(iter(arc))]
         nodes = list(shape.path_nodes[dart])
         if nodes[-1] == frame_node:  # continue on the other side of the node where the frame is connected
             forward, _, backward = darts.rotation[frame_node]
             other = forward if darts.twin[dart] == backward else backward
-            nodes += shape.path_nodes[other][1:]
-        paths[arc] = ep, _round_corners([positions[node] for node in nodes], corner_radius)
+            nodes[-1:] = shape.path_nodes[other][1:]
+        arc_nodes[arc] = nodes
+    segments = [pair for nodes in arc_nodes.values() for pair in zip(nodes, nodes[1:])]
+    positions = _compact({node: positions[node] for pair in segments for node in pair}, segments)
 
+    # the longer side should be horizontal
+    points = positions.values()
+    if max(z.imag for z in points) - min(z.imag for z in points) > \
+            max(z.real for z in points) - min(z.real for z in points):
+        positions = {node: z * -1j for node, z in positions.items()}
+
+    paths = {
+        arc: (next(iter(arc)), _round_corners([positions[node] for node in nodes], corner_radius))
+        for arc, nodes in arc_nodes.items()
+    }
     return {node: positions[node] for node in k.nodes}, paths
 
 
@@ -406,4 +474,4 @@ def layout_orthogonal(k: Diagram, rotation: float = 0.0) -> dict:
     """
     if not sanity_check(k):
         raise ValueError("Diagram is not a valid knotted diagram.")
-    return _layout_from_paths(*_orthogonal_paths(k), rotation=rotation, middle_on_segment=True)
+    return _layout_from_paths(*_orthogonal_paths(k), rotation=rotation, endpoint_length=_ENDPOINT_LENGTH)

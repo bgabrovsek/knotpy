@@ -55,7 +55,7 @@ def _layout_from_paths(
     positions: dict[Hashable, complex],
     paths: dict[Arc, tuple[Endpoint, PolySegment]],
     rotation: float = 0.0,
-    middle_on_segment: bool = False,
+    endpoint_length: float | None = None,
 ) -> dict:
     """Return the layout with the given positions of nodes and paths of arcs, with the center at 0.
 
@@ -65,8 +65,9 @@ def _layout_from_paths(
         positions: Positions of the nodes.
         paths: Dictionary {arc: (endpoint, path)}.
         rotation: Rotation in degrees, counterclockwise.
-        middle_on_segment: If True, the middle of the part of the arc, where arrows and labels are drawn, is at the
-            middle of the longest segment of the path, otherwise at the middle of the path.
+        endpoint_length: Length of the parts of the endpoints, less than half of the shortest path. The middle of the
+            part of the arc, where arrows and labels are drawn, is then at the middle of its longest segment. If None,
+            the length depends on the length of the path, and the middle is at the middle of the path.
     """
     factor = cmath.exp(1j * math.radians(rotation))
     corner1, corner2 = bounding_box([*positions.values(), *(path for _, path in paths.values())])
@@ -76,10 +77,10 @@ def _layout_from_paths(
         ep2 = next(ep for ep in arc if ep != ep1)
         path = PolySegment([(point - center) * factor for point in path.points])
         length = path.length()
-        middle = _middle_of_longest_segment(path) if middle_on_segment else length / 2
-        half = min(middle, length - middle)
-        half -= min(2 * _ENDPOINT_FRACTION * half, _MAX_ENDPOINT_LENGTH)
-        layout[ep1] = path.subpath(0, middle - half)
-        layout[arc] = path.subpath(middle - half, middle + half)
-        layout[ep2] = -path.subpath(middle + half, length)
+        cut = min(_ENDPOINT_FRACTION * length, _MAX_ENDPOINT_LENGTH) if endpoint_length is None else endpoint_length
+        layout[ep1] = path.subpath(0, cut)
+        layout[arc] = path.subpath(cut, length - cut)
+        layout[ep2] = -path.subpath(length - cut, length)
+        if endpoint_length is not None:
+            layout[arc].middle_distance = _middle_of_longest_segment(layout[arc])
     return layout

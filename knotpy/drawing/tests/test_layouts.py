@@ -124,6 +124,49 @@ def test_orthogonal_layout_has_horizontal_and_vertical_arcs():
         assert min(abs(direction.real), abs(direction.imag)) < 1e-9
 
 
+LARGE_KNOT = (
+    "[[0,1,2,3],[4,5,6,1],[7,7,8,9],[10,11,12,13],[14,15,4,16],[17,18,19,20],[14,3,2,15],[21,22,18,17],[23,24,25,26],"
+    "[27,28,29,30],[28,31,32,29],[33,34,35,36],[37,32,33,27],[37,38,12,11],[39,30,10,40],[22,41,23,42],[19,42,39,43],"
+    "[44,44,0,45],[46,13,47,26],[48,45,16,49],[8,9,48,49],[34,50,51,35],[31,36,51,50],[5,52,52,53],[25,54,55,46],"
+    "[55,54,56,40],[21,56,24,41],[20,43,53,6],[57,57,38,47]]"
+)
+
+
+@pytest.mark.parametrize("name", [*DIAGRAMS, "large knot"])
+def test_gaps_in_orthogonal_layout_are_equal(name):
+    """All endpoints have the same length, and end before the first corner, so all gaps are equal for any value."""
+    k = kp.from_pd_notation(LARGE_KNOT) if name == "large knot" else DIAGRAMS[name]()
+    layout = kp.layout_orthogonal(k)
+    for ep in k.endpoints:
+        assert layout[ep].length() == pytest.approx(0.3)
+        assert abs(layout[ep].B - layout[ep].A) == pytest.approx(0.3)
+
+
+@pytest.mark.parametrize("name", [*DIAGRAMS, "large knot"])
+def test_distance_between_parallel_strands(name):
+    """Parallel segments that face each other are at least 1 apart."""
+    from knotpy.drawing.layout_orthogonal import _orthogonal_paths
+
+    k = kp.from_pd_notation(LARGE_KNOT) if name == "large knot" else DIAGRAMS[name]()
+    _, paths = _orthogonal_paths(k, corner_radius=1e-6)
+    segments = [pair for _, path in paths.values() for pair in zip(path.points, path.points[1:]) if
+                abs(pair[0] - pair[1]) > 0.5]
+    for factor in (1, 1j):
+        horizontal = [(a * factor, b * factor) for a, b in segments if abs(((a - b) * factor).imag) < 1e-9]
+        for i, (a, b) in enumerate(horizontal):
+            for c, d in horizontal[:i]:
+                overlap = min(max(a.real, b.real), max(c.real, d.real)) - max(min(a.real, b.real), min(c.real, d.real))
+                if overlap > 1e-3:
+                    assert abs(a.imag - c.imag) > 1 - 1e-3
+
+
+def test_orthogonal_layout_is_compact():
+    k = kp.from_pd_notation(LARGE_KNOT)
+    layout = kp.layout_orthogonal(k)
+    _assert_is_drawing(k, layout)
+    assert sum(element.length() for element in layout.values() if isinstance(element, PolySegment)) < 350
+
+
 def test_straight_strand_at_a_bond():
     """The two endpoints of the same color are opposite, the bond is perpendicular."""
     k = kp.from_pd_notation("V[0,1,2],V[0,3,4],X[1,5,6,7],X[7,8,3,2],X[8,6,5,4]")
@@ -175,7 +218,7 @@ def test_arrows_are_directed_to_ingoing_endpoints(layout):
             assert abs(towards + away) < 1e-9
             # move along the curve from the middle to the end next to the endpoint
             path = element if abs(element.B - elements[ep].B) < 1e-9 else -element
-            half = path.length() / 2
+            half = path.length() / 2 if path.middle_distance is None else path.middle_distance
             step = path.subpath(half, half * 1.01)
             assert ((step.B - middle(element)) / towards).real > 0
 

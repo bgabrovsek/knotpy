@@ -305,10 +305,17 @@ class Segment(Line):
 
 
 class PolySegment:
-    """Polyline through a list of points."""
+    """Polyline through a list of points.
 
-    def __init__(self, points):
+    Attributes:
+        points: List of the points.
+        middle_distance: Distance from the start point, along the polyline, to the point that is returned by
+            :func:`middle`. If None, this is half of the length.
+    """
+
+    def __init__(self, points, middle_distance: float | None = None):
         self.points = [complex(p) for p in points]
+        self.middle_distance = middle_distance
 
     def length(self) -> float:
         """Return the total length."""
@@ -326,7 +333,8 @@ class PolySegment:
 
     def __neg__(self):
         """Return the polyline with the opposite direction."""
-        return PolySegment(self.points[::-1])
+        distance = self.middle_distance
+        return PolySegment(self.points[::-1], None if distance is None else self.length() - distance)
 
     def subpath(self, start: float, end: float) -> PolySegment:
         """Return the part between two distances from the start point, where 0 ≤ start < end ≤ length."""
@@ -651,7 +659,7 @@ def middle(g) -> complex:
     if isinstance(g, CircularArc):
         return g(g.theta1 + 0.5 * g.angle())
     if isinstance(g, PolySegment):
-        return g.sample(3)[1]
+        return g.sample(3)[1] if g.middle_distance is None else g.subpath(0, g.middle_distance).B
     if isinstance(g, complex):
         return g
     raise TypeError("Can only compute the middle of an arc, a segment, a polyline or a point.")
@@ -676,7 +684,7 @@ def translate(element, displacement: complex):
     if isinstance(element, Line):
         return type(element)(element.A + displacement, element.B + displacement)
     if isinstance(element, PolySegment):
-        return PolySegment([p + displacement for p in element.points])
+        return PolySegment([p + displacement for p in element.points], element.middle_distance)
     if isinstance(element, OrientedCircularArc):
         return OrientedCircularArc(
             element.center + displacement, element.radius, element.theta1, element.theta2, element.reversed

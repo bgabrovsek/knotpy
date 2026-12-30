@@ -195,7 +195,8 @@ def draw_endpoints(
         layout: Layout of the diagram.
         endpoints_to_draw: Endpoints, if None, draw all endpoints.
         ax: Matplotlib axes, if None, use the current axes.
-        gap: Length that is cut off at the under-passing endpoints (even positions) of crossings.
+        gap: Length that is cut off at the under-passing endpoints (even positions) of crossings. At most the whole
+            endpoint is cut off.
     """
     ax = _current_axes(ax)
     colors = _endpoint_and_arc_colors(k, cmap)
@@ -350,7 +351,7 @@ def _arrow_direction(layout: dict, ep: Endpoint, element: CircularArc | Segment 
         direction = 1j * cmath.exp(1j * (element.theta1 + 0.5 * element.angle()))  # counterclockwise
         start_point, end_point = element(element.theta1), element(element.theta2)
     elif isinstance(element, PolySegment):
-        half = 0.5 * element.length()
+        half = 0.5 * element.length() if element.middle_distance is None else element.middle_distance
         part = element.subpath(0.99 * half, 1.01 * half)
         direction = (part.B - part.A) / abs(part.B - part.A)
         start_point, end_point = element.A, element.B
@@ -874,7 +875,9 @@ def draw(
         arc_width: Width of the arcs, similarly ``arc_style`` ("solid", "dashed", ...) and ``arc_alpha`` (transparency).
             The default width is 4, or 2 if several diagrams are drawn.
         arc_stroke_width: Width of the border around the arcs, with ``arc_stroke_color`` and ``arc_stroke_alpha``.
-        gap: Length of the gap at under-passings, by default 0.1, or 0.15 if several diagrams are drawn.
+        gap: Length of the gap at under-passings, by default 0.1, or 0.15 if several diagrams are drawn. In the
+            orthogonal layout, where the distance between parallel strands is at least 1, larger values than 0.3 have
+            the same effect as 0.3.
         cmap: Name of a Matplotlib colormap (or a colormap), the color changes along each edge or component.
         vertex_size: Diameter of the vertices relative to the width of the arcs, e.g. 2.5 for 2.5 times the arc width.
         vertex_color, vertex_alpha: Style of the vertices, and ``vertex_stroke_...`` of their border.
