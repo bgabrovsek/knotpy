@@ -542,28 +542,25 @@ colors.</p>
 </section>
 <section id="more-diagrams-in-one-picture">
 <h2>More diagrams in one picture<a class="headerlink" href="#more-diagrams-in-one-picture" title="Link to this heading">#</a></h2>
-<p>Draw to the given axes of a Matplotlib figure.</p>
+<p>Draw several diagrams in a grid. The size of the grid is automatic, or given by <code class="docutils literal notranslate"><span class="pre">rows</span></code> or <code class="docutils literal notranslate"><span class="pre">columns</span></code>.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-
-<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
-<span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">ax</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knots</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span> <span class="n">axes</span><span class="p">):</span>
-    <span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knots</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">8</span><span class="p">)),</span> <span class="n">title</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/38d749b960043d3a46da04ae28aca780630781e1294ca903d87d3895b7f63286.png" src="../_images/38d749b960043d3a46da04ae28aca780630781e1294ca903d87d3895b7f63286.png" />
+<img alt="../_images/1b4934decc306aeff7b374d363053589d7381a7c0e66c4260d506e8486f2df65.png" src="../_images/1b4934decc306aeff7b374d363053589d7381a7c0e66c4260d506e8486f2df65.png" />
 </div>
 </div>
 </section>
 <section id="save-drawings">
 <h2>Save drawings<a class="headerlink" href="#save-drawings" title="Link to this heading">#</a></h2>
-<p>Save one drawing as a picture. The format is given by the extension, e.g. <code class="docutils literal notranslate"><span class="pre">png</span></code>, <code class="docutils literal notranslate"><span class="pre">pdf</span></code>, or <code class="docutils literal notranslate"><span class="pre">svg</span></code>.</p>
+<p>Save one drawing as a picture. The format is given by the extension, e.g. <code class="docutils literal notranslate"><span class="pre">png</span></code>, <code class="docutils literal notranslate"><span class="pre">pdf</span></code>, or <code class="docutils literal notranslate"><span class="pre">svg</span></code>. Several diagrams are saved in a grid.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">save_drawing</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"6_2"</span><span class="p">),</span> <span class="s2">"6_2.png"</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">save_drawing</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knots</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span> <span class="s2">"knots.png"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
