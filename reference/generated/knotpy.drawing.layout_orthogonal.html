@@ -1070,6 +1070,9 @@
 minimum number of bends”, SIAM J. Comput. 16 (1987). We get the shape: the angles at the nodes and the bends of arcs.</p></li>
 <li><p>The faces are divided into rectangles by auxiliary segments.</p></li>
 <li><p>The total length is minimized by two minimum cost flows, one for the horizontal and one for the vertical direction.</p></li>
+<li><p>The auxiliary segments are removed, and the drawing is compacted alternately in both directions. This removes large
+empty areas that are needed only by the auxiliary segments, and makes all distances between parallel strands at
+least 1.</p></li>
 </ol>
 <p>The arcs are represented by darts, i.e. arcs with a direction. The face of a dart is on its left side.</p>
 <dl class="py function">

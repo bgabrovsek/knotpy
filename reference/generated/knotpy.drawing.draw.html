@@ -1083,7 +1083,9 @@ with the attribute <code class="docutils literal notranslate"><span class="pre">
 <li><p><strong>arc_width</strong> – Width of the arcs, similarly <code class="docutils literal notranslate"><span class="pre">arc_style</span></code> (“solid”, “dashed”, …) and <code class="docutils literal notranslate"><span class="pre">arc_alpha</span></code> (transparency).
 The default width is 4, or 2 if several diagrams are drawn.</p></li>
 <li><p><strong>arc_stroke_width</strong> – Width of the border around the arcs, with <code class="docutils literal notranslate"><span class="pre">arc_stroke_color</span></code> and <code class="docutils literal notranslate"><span class="pre">arc_stroke_alpha</span></code>.</p></li>
-<li><p><strong>gap</strong> – Length of the gap at under-passings, by default 0.1, or 0.15 if several diagrams are drawn.</p></li>
+<li><p><strong>gap</strong> – Length of the gap at under-passings, by default 0.1, or 0.15 if several diagrams are drawn. In the
+orthogonal layout, where the distance between parallel strands is at least 1, larger values than 0.3 have
+the same effect as 0.3.</p></li>
 <li><p><strong>cmap</strong> – Name of a Matplotlib colormap (or a colormap), the color changes along each edge or component.</p></li>
 <li><p><strong>vertex_size</strong> – Diameter of the vertices relative to the width of the arcs, e.g. 2.5 for 2.5 times the arc width.</p></li>
 <li><p><strong>vertex_color</strong> – Style of the vertices, and <code class="docutils literal notranslate"><span class="pre">vertex_stroke_...</span></code> of their border.</p></li>

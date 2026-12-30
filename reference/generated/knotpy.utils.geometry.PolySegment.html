@@ -1068,13 +1068,31 @@
 <h1>PolySegment<a class="headerlink" href="#polysegment" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="knotpy.utils.geometry.PolySegment">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">PolySegment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">points</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.geometry.PolySegment" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">PolySegment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">points</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">middle_distance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.utils.geometry.PolySegment" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Polyline through a list of points.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>middle_distance</strong> (<em>float</em><em> | </em><em>None</em>)</p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="knotpy.utils.geometry.PolySegment.points">
+<span class="sig-name descname"><span class="pre">points</span></span><a class="headerlink" href="#knotpy.utils.geometry.PolySegment.points" title="Link to this definition">#</a></dt>
+<dd><p>List of the points.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="knotpy.utils.geometry.PolySegment.middle_distance">
+<span class="sig-name descname"><span class="pre">middle_distance</span></span><a class="headerlink" href="#knotpy.utils.geometry.PolySegment.middle_distance" title="Link to this definition">#</a></dt>
+<dd><p>Distance from the start point, along the polyline, to the point that is returned by
+<a class="reference internal" href="knotpy.utils.geometry.middle.html#knotpy.utils.geometry.middle" title="knotpy.utils.geometry.middle"><code class="xref py py-func docutils literal notranslate"><span class="pre">middle()</span></code></a>. If None, this is half of the length.</p>
+</dd></dl>
+
 <p class="rubric">Methods</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">__init__</span></code>(points)</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">__init__</span></code>(points[, middle_distance])</p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#knotpy.utils.geometry.PolySegment.length" title="knotpy.utils.geometry.PolySegment.length"><code class="xref py py-obj docutils literal notranslate"><span class="pre">length</span></code></a>()</p></td>
@@ -1185,6 +1203,8 @@
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.geometry.PolySegment"><code class="docutils literal notranslate"><span class="pre">PolySegment</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.geometry.PolySegment.points"><code class="docutils literal notranslate"><span class="pre">PolySegment.points</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.geometry.PolySegment.middle_distance"><code class="docutils literal notranslate"><span class="pre">PolySegment.middle_distance</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.geometry.PolySegment.length"><code class="docutils literal notranslate"><span class="pre">PolySegment.length()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.geometry.PolySegment.A"><code class="docutils literal notranslate"><span class="pre">PolySegment.A</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#knotpy.utils.geometry.PolySegment.B"><code class="docutils literal notranslate"><span class="pre">PolySegment.B</span></code></a></li>
