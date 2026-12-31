@@ -53,7 +53,7 @@ def export_pdf(
     arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
     arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
     arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
-    gap=DEFAULTS._DEFAULT_GAP,
+    gap=None,  # 0.1, larger if it would be hardly visible
     cmap=DEFAULTS._DEFAULT_CMAP,
     # Vertex
     vertex_color=DEFAULTS._DEFAULT_VERTEX_COLOR,
@@ -146,7 +146,7 @@ def export_pdf_groups(
     arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
     arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
     arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
-    gap=DEFAULTS._DEFAULT_GAP,
+    gap=None,  # 0.1, larger if it would be hardly visible
     cmap=DEFAULTS._DEFAULT_CMAP,
     # Vertex
     vertex_color=DEFAULTS._DEFAULT_VERTEX_COLOR,
@@ -253,7 +253,7 @@ def save_drawing(
     arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
     arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
     arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
-    gap=None,  # 0.1, or 0.15 for several diagrams
+    gap=None,  # 0.1, or 0.15 for several diagrams, larger if it would be hardly visible
     cmap=DEFAULTS._DEFAULT_CMAP,
     # Vertex
     vertex_color=DEFAULTS._DEFAULT_VERTEX_COLOR,

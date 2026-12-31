@@ -28,7 +28,7 @@ from knotpy.drawing.alignment import align_layouts
 from knotpy.drawing.layout_circle_packing import layout_circle_packing
 from knotpy.drawing.layout_orthogonal import layout_orthogonal
 from knotpy.drawing.layout_relaxed import layout_relaxed
-from knotpy.utils.geometry import CircularArc, PolySegment, Segment, bounding_box, middle
+from knotpy.utils.geometry import CircularArc, PolySegment, Segment, bounding_box, middle, orient_arc
 
 # colors of endpoints with integer colors
 _std_colors = [
@@ -195,8 +195,8 @@ def draw_endpoints(
         layout: Layout of the diagram.
         endpoints_to_draw: Endpoints, if None, draw all endpoints.
         ax: Matplotlib axes, if None, use the current axes.
-        gap: Length that is cut off at the under-passing endpoints (even positions) of crossings. At most the whole
-            endpoint is cut off.
+        gap: Length that is cut off at the under-passing endpoints (even positions) of crossings, or a dictionary with
+            the length for each of these endpoints. At most the whole endpoint is cut off.
     """
     ax = _current_axes(ax)
     colors = _endpoint_and_arc_colors(k, cmap)
@@ -212,8 +212,8 @@ def draw_endpoints(
         if isinstance(k.nodes[ep.node], Crossing):
             if ep.position % 2:
                 z, z_stroke = DEFAULTS._Z_ENDPOINT_OVER, DEFAULTS._Z_ENDPOINT_STROKE_OVER
-            elif gap > 0:
-                element = element.shorten(gap, side="A")
+            elif (length := gap[ep] if isinstance(gap, dict) else gap) > 0:
+                element = element.shorten(length, side="A")
                 cut = True
         elif isinstance(k.nodes[ep.node], VirtualCrossing) and ep.position % 2:
             z = DEFAULTS._Z_ENDPOINT_OVER  # if the strands have different colors, the same one is on top on both sides
@@ -632,6 +632,52 @@ def autoscale_with_padding(ax, pad_frac: float = DEFAULTS._DEFAULT_PADDING_FRACT
     ax.set_aspect("equal", adjustable="box")
 
 
+def _minimal_gap(layout: dict, ax, arc_width: float, padding_fraction: float) -> float:
+    """Return the smallest default gap, which is relative to the arc width, in the units of the layout."""
+    bottom_left, top_right = bounding_box([element for element in layout.values() if element is not None])
+    box = (top_right - bottom_left) * (1 + 2 * padding_fraction)
+    unit = ax.figure.dpi / 72 * max(box.real / ax.bbox.width, box.imag / ax.bbox.height)  # size of a point
+    return DEFAULTS._MINIMAL_GAP * arc_width * unit
+
+
+def _largest_wide_gap(k: Diagram, layout: dict, ep: Endpoint) -> float:
+    """Return the largest length to which the gap at the endpoint can be widened, so that the strand stays visible.
+
+    This is a sixth of the strand up to the next crossing, or a quarter of the strand up to a vertex, where support
+    nodes are skipped.
+    """
+    length = 0.0
+    while True:
+        arc, twin = k.arcs[ep], k.twin(ep)
+        length += sum(layout[key].length() for key in (arc, ep, twin) if layout.get(key) is not None)
+        if _visible(k.nodes[twin.node]):
+            return length / (6 if isinstance(k.nodes[twin.node], (Crossing, VirtualCrossing)) else 4)
+        ep = next(e for e in k.endpoints[twin.node] if e != twin and _visible(e))
+
+
+def _widen_gaps(k: Diagram, layout: dict, gap: float, minimal_gap: float) -> tuple[dict, dict[Endpoint, float]]:
+    """Return the layout and the gaps at the under-passing endpoints, which are at least ``minimal_gap`` if possible.
+
+    At short strands, the gaps can be smaller, see :func:`_largest_wide_gap`. If an endpoint is shorter than the gap, the
+    rest is cut off from its arc in the returned layout.
+    """
+    layout = dict(layout)
+    gaps = {}
+    for crossing in k.crossings:
+        for ep in k.endpoints[crossing][::2]:
+            element, arc = layout.get(ep), k.arcs[ep]
+            if element is None:
+                continue
+            gaps[ep] = max(gap, min(minimal_gap, _largest_wide_gap(k, layout, ep)))
+            rest = gaps[ep] - element.length()
+            if gaps[ep] > gap and rest > 0 and isinstance(layout.get(arc), (CircularArc, Segment)):
+                if isinstance(layout[arc], Segment):  # its ends are extended by half of the line width
+                    rest += 0.5 * minimal_gap / DEFAULTS._MINIMAL_GAP
+                rest = min(rest, layout[arc].length() / 2)
+                layout[arc] = orient_arc(layout[arc], start_point=element.B).shorten(rest, side="A")
+    return layout, gaps
+
+
 def draw_from_layout(
     k: Diagram,
     layout: dict,
@@ -786,8 +832,6 @@ def _draw_grid(diagrams: list[Diagram], rows: int | None, columns: int | None, o
     show = options.pop("show")
     if options["arc_width"] is None:
         options["arc_width"] = DEFAULTS._DEFAULT_GRID_ARC_WIDTH
-    if options["gap"] is None:
-        options["gap"] = DEFAULTS._DEFAULT_GRID_GAP
 
     size = DEFAULTS._GRID_CELL_SIZE
     fig, axes = plt.subplots(rows, columns, figsize=(size * columns, size * rows), squeeze=False,
@@ -796,7 +840,7 @@ def _draw_grid(diagrams: list[Diagram], rows: int | None, columns: int | None, o
         for ax in axes.flat[len(diagrams):]:
             ax.set_axis_off()
         for k, ax in zip(diagrams, axes.flat):
-            draw(k, ax=ax, **options)
+            _draw_diagram(k, ax, DEFAULTS._DEFAULT_GRID_GAP, **options)
     except Exception:
         plt.close(fig)  # do not leave an unfinished figure
         raise
@@ -816,7 +860,7 @@ def draw(
     arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
     arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
     arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
-    gap=None,  # 0.1, or 0.15 for several diagrams
+    gap=None,  # 0.1, or 0.15 for several diagrams, larger if it would be hardly visible
     cmap=DEFAULTS._DEFAULT_CMAP,
     # Vertex
     vertex_color=DEFAULTS._DEFAULT_VERTEX_COLOR,
@@ -875,9 +919,10 @@ def draw(
         arc_width: Width of the arcs, similarly ``arc_style`` ("solid", "dashed", ...) and ``arc_alpha`` (transparency).
             The default width is 4, or 2 if several diagrams are drawn.
         arc_stroke_width: Width of the border around the arcs, with ``arc_stroke_color`` and ``arc_stroke_alpha``.
-        gap: Length of the gap at under-passings, by default 0.1, or 0.15 if several diagrams are drawn. In the
-            orthogonal layout, where the distance between parallel strands is at least 1, larger values than 0.3 have
-            the same effect as 0.3.
+        gap: Length of the gap at under-passings, in the units of the layout. By default, it is 0.1, or 0.15 if several
+            diagrams are drawn, and where this is less than 3 arc widths, it is widened to 3 arc widths, or less at short
+            strands. In the orthogonal layout, where the distance between parallel strands is at least 1, larger values
+            than 0.3 have the same effect as 0.3.
         cmap: Name of a Matplotlib colormap (or a colormap), the color changes along each edge or component.
         vertex_size: Diameter of the vertices relative to the width of the arcs, e.g. 2.5 for 2.5 times the arc width.
         vertex_color, vertex_alpha: Style of the vertices, and ``vertex_stroke_...`` of their border.
@@ -917,7 +962,6 @@ def draw(
     options = dict(locals())
     for key in ("k", "ax", "rotation", "show_circle_packing", "layout", "rows", "columns"):
         del options[key]
-    import matplotlib.pyplot as plt
 
     if not isinstance(k, Diagram):
         if ax is not None:
@@ -928,8 +972,17 @@ def draw(
 
     if arc_width is None:
         options["arc_width"] = DEFAULTS._DEFAULT_ARC_WIDTH
-    if gap is None:
-        options["gap"] = DEFAULTS._DEFAULT_GAP
+    _draw_diagram(k, ax, DEFAULTS._DEFAULT_GAP, rotation, layout, show_circle_packing, **options)
+
+
+def _draw_diagram(
+    k: Diagram, ax, default_gap: float, rotation: float, layout: str, show_circle_packing: bool, **options
+) -> None:
+    """Draw one diagram. The options are the arguments of :func:`draw_from_layout`.
+
+    If the option "gap" is None, the gap is ``default_gap``, or larger if it would be too small for the arc width.
+    """
+    import matplotlib.pyplot as plt
 
     if not sanity_check(k):
         raise ValueError("Diagram is not a valid knotted diagram.")
@@ -954,8 +1007,16 @@ def draw(
     if show_circle_packing:
         _plot_circles(k_to_draw, circles, ax)
 
-    if title and not isinstance(title, str):
+    if options["title"] and not isinstance(options["title"], str):
         options["title"] = k.name or str(k)  # without support
+    if options["gap"] is None:
+        options["gap"] = default_gap
+        if elements:
+            minimal_gap = _minimal_gap(elements, ax, options["arc_width"], options["padding_fraction"])
+            if layout == "orthogonal":  # all strands are long enough for equal gaps
+                options["gap"] = max(default_gap, minimal_gap)
+            else:
+                elements, options["gap"] = _widen_gaps(k_to_draw, elements, default_gap, minimal_gap)
     draw_from_layout(k_to_draw, elements, ax=ax, **options)
 
 

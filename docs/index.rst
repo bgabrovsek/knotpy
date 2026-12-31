@@ -6,7 +6,6 @@ and spatial graphs.
 
 -  **Website (including documentation):** https://bgabrovsek.github.io/knotpy/
 -  **Author:** Boštjan Gabrovšek bostjan.gabrovsek@pef.uni-lj.si
--  **Publisher:** self-published by Boštjan Gabrovšek
 
 License
 -------

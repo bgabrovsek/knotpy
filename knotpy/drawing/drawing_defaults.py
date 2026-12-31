@@ -11,6 +11,7 @@ _DEFAULT_ARC_STROKE_WIDTH = None  # width of the border around the strand
 _DEFAULT_ARC_STROKE_COLOR = "white"
 _DEFAULT_ARC_STROKE_ALPHA = None
 _DEFAULT_GAP = 0.1  # arc break at under-passing
+_MINIMAL_GAP = 3.0  # smallest default gap, relative to the arc width, except at short strands
 _DEFAULT_CMAP = None
 # Vertex
 _DEFAULT_VERTEX_COLOR = "black"
