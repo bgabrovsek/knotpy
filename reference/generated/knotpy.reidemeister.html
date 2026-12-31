@@ -692,10 +692,12 @@
 <li class="toctree-l3"><a class="reference internal" href="knotpy.reidemeister.isolate.isolate_bonds.html">isolate_bonds</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2"><a class="reference internal" href="knotpy.reidemeister.pass_move.html">pass_move</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.reidemeister.reidemeister.html">reidemeister</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.reidemeister.reidemeister.all_reidemeister_moves.html">all_reidemeister_moves</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.reidemeister.reidemeister.detour_generator.html">detour_generator</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.reidemeister.reidemeister.flype_generator.html">flype_generator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.reidemeister.reidemeister.pass_move_generator.html">pass_move_generator</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.reidemeister.reidemeister.r1_add_kink_generator.html">r1_add_kink_generator</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.reidemeister.reidemeister.r1_remove_kink_generator.html">r1_remove_kink_generator</a></li>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.reidemeister.reidemeister.r2_poke_generator.html">r2_poke_generator</a></li>
@@ -1068,28 +1070,31 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="knotpy.reidemeister.isolate.html#module-knotpy.reidemeister.isolate" title="knotpy.reidemeister.isolate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">isolate</span></code></a></p></td>
 <td><p>Isolate bonds of bonded knots.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="knotpy.reidemeister.reidemeister.html#module-knotpy.reidemeister.reidemeister" title="knotpy.reidemeister.reidemeister"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reidemeister</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="knotpy.reidemeister.pass_move.html#module-knotpy.reidemeister.pass_move" title="knotpy.reidemeister.pass_move"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pass_move</span></code></a>(k, location[, inplace])</p></td>
+<td><p>Make a pass move, i.e. remove a strand and connect its ends along another path.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.reidemeister.reidemeister.html#module-knotpy.reidemeister.reidemeister" title="knotpy.reidemeister.reidemeister"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reidemeister</span></code></a></p></td>
 <td><p>Generators of all Reidemeister moves and random moves.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.reidemeister.reidemeister_1.html#module-knotpy.reidemeister.reidemeister_1" title="knotpy.reidemeister.reidemeister_1"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reidemeister_1</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="knotpy.reidemeister.reidemeister_1.html#module-knotpy.reidemeister.reidemeister_1" title="knotpy.reidemeister.reidemeister_1"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reidemeister_1</span></code></a></p></td>
 <td><p>Reidemeister move 1 (R1): add or remove a kink.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="knotpy.reidemeister.reidemeister_2.html#module-knotpy.reidemeister.reidemeister_2" title="knotpy.reidemeister.reidemeister_2"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reidemeister_2</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.reidemeister.reidemeister_2.html#module-knotpy.reidemeister.reidemeister_2" title="knotpy.reidemeister.reidemeister_2"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reidemeister_2</span></code></a></p></td>
 <td><p>Reidemeister move 2 (R2): poke a strand under another strand (add two crossings) or unpoke it.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.reidemeister.reidemeister_3.html#module-knotpy.reidemeister.reidemeister_3" title="knotpy.reidemeister.reidemeister_3"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reidemeister_3</span></code></a>(k, face[, inplace])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="knotpy.reidemeister.reidemeister_3.html#module-knotpy.reidemeister.reidemeister_3" title="knotpy.reidemeister.reidemeister_3"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reidemeister_3</span></code></a>(k, face[, inplace])</p></td>
 <td><p>Make an R3 move, i.e. switch the order of the two crossings on each of the three strands of a triangle.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="knotpy.reidemeister.reidemeister_4.html#module-knotpy.reidemeister.reidemeister_4" title="knotpy.reidemeister.reidemeister_4"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reidemeister_4</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.reidemeister.reidemeister_4.html#module-knotpy.reidemeister.reidemeister_4" title="knotpy.reidemeister.reidemeister_4"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reidemeister_4</span></code></a></p></td>
 <td><p>Reidemeister move 4 (R4): slide a strand over or under a vertex.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.reidemeister.reidemeister_5.html#module-knotpy.reidemeister.reidemeister_5" title="knotpy.reidemeister.reidemeister_5"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reidemeister_5</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="knotpy.reidemeister.reidemeister_5.html#module-knotpy.reidemeister.reidemeister_5" title="knotpy.reidemeister.reidemeister_5"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reidemeister_5</span></code></a></p></td>
 <td><p>Reidemeister move 5 (R5): twist or untwist two adjacent arcs at a vertex.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="knotpy.reidemeister.simplify.html#module-knotpy.reidemeister.simplify" title="knotpy.reidemeister.simplify"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simplify</span></code></a>(k[, depth, flype, keep_attributes])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.reidemeister.simplify.html#module-knotpy.reidemeister.simplify" title="knotpy.reidemeister.simplify"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simplify</span></code></a>(k[, depth, flype, keep_attributes])</p></td>
 <td><p>Simplify a diagram and return the minimal diagram that is found, in canonical form.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.reidemeister.space.html#module-knotpy.reidemeister.space" title="knotpy.reidemeister.space"><code class="xref py py-obj docutils literal notranslate"><span class="pre">space</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="knotpy.reidemeister.space.html#module-knotpy.reidemeister.space" title="knotpy.reidemeister.space"><code class="xref py py-obj docutils literal notranslate"><span class="pre">space</span></code></a></p></td>
 <td><p>Reidemeister spaces.</p></td>
 </tr>
 </tbody>

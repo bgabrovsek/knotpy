@@ -443,6 +443,11 @@
 <td><p><code class="docutils literal notranslate"><span class="pre">find_flypes</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">flype</span></code></p></td>
 </tr>
+<tr class="row-even"><td><p>Pass move</p></td>
+<td><p>move a strand that is over (or under) everything to another path</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">find_pass_moves</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pass_move</span></code></p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -724,6 +729,56 @@ there are none. Then make the move at this place. The moves return a new diagram
 </div>
 </div>
 </section>
+<section id="pass-moves">
+<h3>Pass moves<a class="headerlink" href="#pass-moves" title="Link to this heading">#</a></h3>
+<p>A strand that is over everything it crosses can be moved to any other path that is also over everything, and similarly for a
+strand that is under everything. By default, only moves that decrease the number of crossings are found. This move is also
+called a strand pickup. Allow it first.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">add_allowed_move</span><span class="p">(</span><span class="s2">"pass"</span><span class="p">)</span>
+
+<span class="n">strand</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">turns</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">choose_pass_move</span><span class="p">(</span><span class="n">culprit</span><span class="p">)</span>
+<span class="nb">len</span><span class="p">(</span><span class="n">strand</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(3, 0)
+</pre></div>
+</div>
+</div>
+</div>
+<p>Then <code class="docutils literal notranslate"><span class="pre">simplify_decreasing</span></code> and the other functions for simplification also use pass moves.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">simplify_decreasing</span><span class="p">(</span><span class="n">culprit</span><span class="p">)</span><span class="o">.</span><span class="n">number_of_crossings</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>0
+</pre></div>
+</div>
+</div>
+</div>
+<p>A strand is never moved across a vertex of degree 1, so pass moves can also be used for knotoids. It is moved across other
+vertices only if R4 is allowed. To move strands only across crossings, set <code class="docutils literal notranslate"><span class="pre">pass_crossings_only</span></code>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">pass_crossings_only</span> <span class="o">=</span> <span class="kc">True</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">load</span><span class="p">({})</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
 </section>
 <section id="random-moves">
 <h2>Random moves<a class="headerlink" href="#random-moves" title="Link to this heading">#</a></h2>
@@ -830,7 +885,7 @@ an <a class="reference internal" href="invariants.html"><span class="std std-doc
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Settings(allowed_moves=['R1', 'R2', 'R3', 'R4', 'R5'], trace_moves=False, r5_only_trivalent=False, flype_crossings_only=True, use_precomputed_invariants=True)
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Settings(allowed_moves=['R1', 'R2', 'R3', 'R4', 'R5'], trace_moves=False, r5_only_trivalent=False, flype_crossings_only=True, pass_crossings_only=False, use_precomputed_invariants=True)
 </pre></div>
 </div>
 </div>
@@ -921,6 +976,7 @@ vertices, where a twist at the vertex cannot be removed.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#r4">R4</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#r5">R5</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#flypes">Flypes</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pass-moves">Pass moves</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#random-moves">Random moves</a></li>
