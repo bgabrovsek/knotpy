@@ -45,7 +45,7 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="link" href="knotpy.tables.link.html" />
+    <link rel="next" title="knotoid" href="knotpy.tables.knotoid.html" />
     <link rel="prev" title="InvariantTableWriter" href="knotpy.tables.invariant_writer.InvariantTableWriter.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -764,6 +764,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="knotpy.tables.html">tables</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.tables.bonded.html">bonded</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.tables.bonded.bonded_knot.html">bonded_knot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.tables.bonded.bonded_knot_precomputed_yamada.html">bonded_knot_precomputed_yamada</a></li>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.tables.bonded.bonded_knots.html">bonded_knots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.tables.bonded.bonded_knots_generator.html">bonded_knots_generator</a></li>
+</ul>
+</details></li>
 <li class="toctree-l2"><a class="reference internal" href="knotpy.tables.diagram_reader.html">diagram_reader</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.tables.diagram_writer.html">diagram_writer</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.tables.diagram_writer.save_diagram_sets.html">save_diagram_sets</a></li>
@@ -880,6 +887,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">knot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="knotpy.tables.knotoid.html">knotoid</a></li>
 <li class="toctree-l2"><a class="reference internal" href="knotpy.tables.link.html">link</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.tables.name.html">name</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.tables.name.clean_name.html">clean_name</a></li>
@@ -1065,15 +1073,16 @@
                   
   <section id="module-knotpy.tables.knot">
 <span id="knot"></span><h1>knot<a class="headerlink" href="#module-knotpy.tables.knot" title="Link to this heading">#</a></h1>
-<p>Table of knots with up to 12 crossings, their HOMFLYPT polynomials, and identification of diagrams.</p>
+<p>Table of knots with up to 12 crossings, their HOMFLYPT polynomials, and identification of diagrams from all tables.</p>
 <p>The PD codes are from [C. Livingston and A. H. Moore, KnotInfo: Table of Knot Invariants, knotinfo.org, August 4, 2025].</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="knotpy.tables.knot.knot">
 <span class="sig-name descname"><span class="pre">knot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.tables.knot.knot" title="Link to this definition">#</a></dt>
-<dd><p>Return the diagram of a knot, link, theta curve, or handcuff with the given name.</p>
+<dd><p>Return the diagram of a knot, link, theta curve, handcuff, or bonded knot with the given name.</p>
 <p>The names of knots have the form <code class="docutils literal notranslate"><span class="pre">3_1</span></code> or <code class="docutils literal notranslate"><span class="pre">11a_17</span></code>. The mirror image is <code class="docutils literal notranslate"><span class="pre">3_1*</span></code>, and the oriented knots are
 <code class="docutils literal notranslate"><span class="pre">+3_1</span></code> and <code class="docutils literal notranslate"><span class="pre">-3_1</span></code>. Some common names, e.g. <code class="docutils literal notranslate"><span class="pre">trefoil</span></code>, are also allowed, and <code class="docutils literal notranslate"><span class="pre">culprit</span></code> and <code class="docutils literal notranslate"><span class="pre">goeritz</span></code> are
 unknot diagrams that are hard to simplify.</p>
+<p>Knotoids are not included, since the name <code class="docutils literal notranslate"><span class="pre">K3_1</span></code> is also a name of the knot 3_1. Use <code class="xref py py-func docutils literal notranslate"><span class="pre">knotoid()</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>ValueError</strong> – If the name is not valid or is not in the table.</p>
@@ -1123,10 +1132,17 @@ unknot diagrams that are hard to simplify.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="knotpy.tables.knot.identify">
 <span class="sig-name descname"><span class="pre">identify</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">k</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">with_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#knotpy.tables.knot.identify" title="Link to this definition">#</a></dt>
-<dd><p>Return the name of a knot, link, theta curve, or handcuff.</p>
-<p>The (simplified) diagram is first searched in the tables. If it is not there, the names with the same HOMFLYPT
-polynomial (or the Yamada polynomial for theta curves and handcuffs) are returned. Such a name is not a proof, since
-different knots can have equal polynomials.</p>
+<dd><p>Return the name of a knot, link, theta curve, handcuff, bonded knot, or knotoid.</p>
+<p>The diagram and its simplifications are first searched in the tables. If they are not there, the names with the same
+polynomial invariants are returned: the HOMFLYPT polynomial for knots and links, the Yamada polynomial for theta
+curves, handcuffs, and bonded knots, and the Kauffman bracket, arrow, affine index, and mock Alexander polynomials for
+knotoids. Such a name is not a proof, since different knots can have equal polynomials.</p>
+<ul class="simple">
+<li><p>Bonds are not recognized by their colors, so all colorings of a bonded knot have the same name.</p></li>
+<li><p>With one bond, the names of theta curves and handcuffs are used if they exist, e.g. <code class="docutils literal notranslate"><span class="pre">T3_1</span></code> for <code class="docutils literal notranslate"><span class="pre">B(3,1)_1</span></code>.</p></li>
+<li><p>A knotoid is identified up to rotation (<code class="xref py py-func docutils literal notranslate"><span class="pre">flip()</span></code>), and it is simplified without the moves R4 and R5, also if
+they are allowed in the settings.</p></li>
+</ul>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1136,8 +1152,8 @@ different knots can have equal polynomials.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><em>str | list[str] | None</em> – Name, a list of possible names, or None if the diagram is not identified. The mirror
-image of a knot or link is <code class="docutils literal notranslate"><span class="pre">3_1*</span></code>, the mirror image of a theta curve or handcuff is <code class="docutils literal notranslate"><span class="pre">-T3_1</span></code>. The names
-of the parts of a split diagram are joined, e.g. <code class="docutils literal notranslate"><span class="pre">3_1</span> <span class="pre">⊔</span> <span class="pre">4_1</span></code>.</p>
+image is <code class="docutils literal notranslate"><span class="pre">3_1*</span></code>, also for links, bonded knots, and knotoids, but the mirror image of a theta curve or handcuff
+is <code class="docutils literal notranslate"><span class="pre">-T3_1</span></code>. The names of the parts of a split diagram are joined, e.g. <code class="docutils literal notranslate"><span class="pre">3_1</span> <span class="pre">⊔</span> <span class="pre">4_1</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>str | list[str] | None</p>
@@ -1147,6 +1163,10 @@ of the parts of a split diagram are joined, e.g. <code class="docutils literal n
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">knotpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">kp</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">identify</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">from_pd_notation</span><span class="p">(</span><span class="s2">"X[1,5,2,4],X[3,1,4,6],X[5,3,6,2]"</span><span class="p">))</span>
 <span class="go">'3_1'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">identify</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">mirror</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">bonded_knot</span><span class="p">(</span><span class="s2">"B(4,2)_1"</span><span class="p">)))</span>
+<span class="go">'B(4,2)_1*'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">identify</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">mirror</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knotoid</span><span class="p">(</span><span class="s2">"K2_1"</span><span class="p">)))</span>
+<span class="go">'K2_1*'</span>
 </pre></div>
 </div>
 </dd></dl>

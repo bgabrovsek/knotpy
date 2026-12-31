@@ -407,7 +407,7 @@
 <p>This page is about knotoids, theta curves, handcuffs, bonded knots, and planar graphs.</p>
 <section id="knotoids">
 <h2>Knotoids<a class="headerlink" href="#knotoids" title="Link to this heading">#</a></h2>
-<p>A knotoid diagram has two ends, which are vertices of degree 1. This is the knotoid 2_1:</p>
+<p>A knotoid diagram has two ends, which are vertices of degree 1. This is the knotoid 2_1, which is also given by <code class="docutils literal notranslate"><span class="pre">kp.knotoid(&quot;K2_1&quot;)</span></code>:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">knotpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">kp</span>
@@ -622,7 +622,8 @@ An arc with a free end is not knotted, so it is removed, and some of the links a
 <section id="bonded-knots">
 <h2>Bonded knots<a class="headerlink" href="#bonded-knots" title="Link to this heading">#</a></h2>
 <p>A bonded knot is a knot or link with bonds, i.e. edges that connect two of its points. It is given by a graph with vertices of degree 3, where each
-vertex lies on one bond. This one has three crossings and two bonds:</p>
+vertex lies on one bond. See <a class="reference internal" href="tables.html"><span class="std std-doc">Tables</span></a> for the table of bonded knots. This one
+has three crossings and two bonds:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">from_knotpy_notation</span><span class="p">(</span>

@@ -45,7 +45,7 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="diagram_reader" href="knotpy.tables.diagram_reader.html" />
+    <link rel="next" title="bonded" href="knotpy.tables.bonded.html" />
     <link rel="prev" title="detour_space" href="knotpy.reidemeister.space.detour_space.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -760,6 +760,13 @@
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">tables</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.tables.bonded.html">bonded</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.tables.bonded.bonded_knot.html">bonded_knot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.tables.bonded.bonded_knot_precomputed_yamada.html">bonded_knot_precomputed_yamada</a></li>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.tables.bonded.bonded_knots.html">bonded_knots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="knotpy.tables.bonded.bonded_knots_generator.html">bonded_knots_generator</a></li>
+</ul>
+</details></li>
 <li class="toctree-l2"><a class="reference internal" href="knotpy.tables.diagram_reader.html">diagram_reader</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.tables.diagram_writer.html">diagram_writer</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.tables.diagram_writer.save_diagram_sets.html">save_diagram_sets</a></li>
@@ -876,6 +883,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2"><a class="reference internal" href="knotpy.tables.knot.html">knot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="knotpy.tables.knotoid.html">knotoid</a></li>
 <li class="toctree-l2"><a class="reference internal" href="knotpy.tables.link.html">link</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="knotpy.tables.name.html">name</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="knotpy.tables.name.clean_name.html">clean_name</a></li>
@@ -1061,26 +1069,32 @@
 <p class="rubric">Modules</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.tables.diagram_reader.html#module-knotpy.tables.diagram_reader" title="knotpy.tables.diagram_reader"><code class="xref py py-obj docutils literal notranslate"><span class="pre">diagram_reader</span></code></a>(filename[, notation])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.tables.bonded.html#module-knotpy.tables.bonded" title="knotpy.tables.bonded"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bonded</span></code></a></p></td>
+<td><p>Table of prime bonded knots with up to 10 nodes and their Yamada polynomials.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="knotpy.tables.diagram_reader.html#module-knotpy.tables.diagram_reader" title="knotpy.tables.diagram_reader"><code class="xref py py-obj docutils literal notranslate"><span class="pre">diagram_reader</span></code></a>(filename[, notation])</p></td>
 <td><p>Iterate over the diagrams in a file, see <code class="xref py py-func docutils literal notranslate"><span class="pre">load_diagrams()</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="knotpy.tables.diagram_writer.html#module-knotpy.tables.diagram_writer" title="knotpy.tables.diagram_writer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">diagram_writer</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.tables.diagram_writer.html#module-knotpy.tables.diagram_writer" title="knotpy.tables.diagram_writer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">diagram_writer</span></code></a></p></td>
 <td><p>Write diagrams to text files.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.tables.families.html#module-knotpy.tables.families" title="knotpy.tables.families"><code class="xref py py-obj docutils literal notranslate"><span class="pre">families</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="knotpy.tables.families.html#module-knotpy.tables.families" title="knotpy.tables.families"><code class="xref py py-obj docutils literal notranslate"><span class="pre">families</span></code></a></p></td>
 <td><p>Families of graphs, unlinks, and generation of all small knotted diagrams.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="knotpy.tables.graph_generation.html#module-knotpy.tables.graph_generation" title="knotpy.tables.graph_generation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">graph_generation</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.tables.graph_generation.html#module-knotpy.tables.graph_generation" title="knotpy.tables.graph_generation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">graph_generation</span></code></a></p></td>
 <td><p>Generation of plane graphs, a Python version of the program plantri.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.tables.invariant_reader.html#module-knotpy.tables.invariant_reader" title="knotpy.tables.invariant_reader"><code class="xref py py-obj docutils literal notranslate"><span class="pre">invariant_reader</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="knotpy.tables.invariant_reader.html#module-knotpy.tables.invariant_reader" title="knotpy.tables.invariant_reader"><code class="xref py py-obj docutils literal notranslate"><span class="pre">invariant_reader</span></code></a></p></td>
 <td><p>Read tables of invariants from CSV files.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="knotpy.tables.invariant_writer.html#module-knotpy.tables.invariant_writer" title="knotpy.tables.invariant_writer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">invariant_writer</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.tables.invariant_writer.html#module-knotpy.tables.invariant_writer" title="knotpy.tables.invariant_writer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">invariant_writer</span></code></a></p></td>
 <td><p>Write tables of invariants to CSV files.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.tables.knot.html#module-knotpy.tables.knot" title="knotpy.tables.knot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">knot</span></code></a>(name)</p></td>
-<td><p>Return the diagram of a knot, link, theta curve, or handcuff with the given name.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="knotpy.tables.knot.html#module-knotpy.tables.knot" title="knotpy.tables.knot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">knot</span></code></a>(name)</p></td>
+<td><p>Return the diagram of a knot, link, theta curve, handcuff, or bonded knot with the given name.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="knotpy.tables.knotoid.html#module-knotpy.tables.knotoid" title="knotpy.tables.knotoid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">knotoid</span></code></a>(name)</p></td>
+<td><p>Return the diagram of a knotoid with the given name.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="knotpy.tables.link.html#module-knotpy.tables.link" title="knotpy.tables.link"><code class="xref py py-obj docutils literal notranslate"><span class="pre">link</span></code></a>(name)</p></td>
 <td><p>Return the diagram of a link with the given name.</p></td>
