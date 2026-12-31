@@ -5,6 +5,7 @@ from .reidemeister_4 import *
 from .reidemeister_5 import *
 from .detour import *
 from .flype import *
+from .pass_move import *
 from .reidemeister import *
 from .space import *
 from .simplify import *

@@ -17,6 +17,7 @@ __all__ = [
     "r5_twist_generator",
     "detour_generator",
     "flype_generator",
+    "pass_move_generator",
     "reidemeister_moves_generator",
     "reidemeister_decreasing_moves_generator",
     "reidemeister_increasing_moves_generator",
@@ -35,6 +36,7 @@ from knotpy._settings import settings
 from knotpy.classes.planardiagram import Diagram, PlanarDiagram
 from knotpy.reidemeister.detour import detour_move, find_detour_moves
 from knotpy.reidemeister.flype import find_flypes, flype
+from knotpy.reidemeister.pass_move import find_pass_moves, pass_move
 from knotpy.reidemeister.reidemeister_1 import (
     choose_reidemeister_1_add_kink,
     choose_reidemeister_1_remove_kink,
@@ -136,8 +138,13 @@ def flype_generator(diagrams: Diagrams) -> Iterator[Diagram]:
     return _moves(diagrams, find_flypes, flype)
 
 
+def pass_move_generator(diagrams: Diagrams, change: str = "decrease") -> Iterator[Diagram]:
+    """Yield all diagrams obtained by a pass move. For ``change``, see :func:`find_pass_moves`."""
+    return _moves(diagrams, find_pass_moves, pass_move, change=change)
+
+
 def reidemeister_moves_generator(diagrams: Diagrams) -> Iterator[Diagram]:
-    """Yield all diagrams obtained by one Reidemeister move (flypes are not included)."""
+    """Yield all diagrams obtained by one Reidemeister move (flypes and pass moves are not included)."""
     for k in _as_iterable(diagrams):
         yield from r1_remove_kink_generator(k)
         yield from r1_add_kink_generator(k)
@@ -150,12 +157,16 @@ def reidemeister_moves_generator(diagrams: Diagrams) -> Iterator[Diagram]:
 
 
 def reidemeister_decreasing_moves_generator(diagrams: Diagrams) -> Iterator[Diagram]:
-    """Yield all diagrams obtained by one Reidemeister move that decreases the number of crossings."""
+    """Yield all diagrams obtained by one Reidemeister move that decreases the number of crossings.
+
+    Pass moves are included if they are allowed in the settings.
+    """
     for k in _as_iterable(diagrams):
         yield from r1_remove_kink_generator(k)
         yield from r2_unpoke_generator(k)
         yield from r4_generator(k, change="decrease")
         yield from r5_untwist_generator(k)
+        yield from pass_move_generator(k, change="decrease")
 
 
 def reidemeister_increasing_moves_generator(diagrams: Diagrams) -> Iterator[Diagram]:
@@ -168,10 +179,14 @@ def reidemeister_increasing_moves_generator(diagrams: Diagrams) -> Iterator[Diag
 
 
 def reidemeister_preserving_moves_generator(diagrams: Diagrams) -> Iterator[Diagram]:
-    """Yield all diagrams obtained by one Reidemeister move that preserves the number of crossings (R3 or R4)."""
+    """Yield all diagrams obtained by one Reidemeister move that preserves the number of crossings (R3 or R4).
+
+    Pass moves are included if they are allowed in the settings.
+    """
     for k in _as_iterable(diagrams):
         yield from r3_generator(k)
         yield from r4_generator(k, change="preserve")
+        yield from pass_move_generator(k, change="preserve")
 
 
 def all_reidemeister_moves(diagrams: Diagrams, depth: int = 1) -> set[Diagram]:

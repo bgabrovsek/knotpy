@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random as _random
 import warnings
-from collections.abc import Hashable, Iterable
+from collections.abc import Callable, Hashable, Iterable
 from typing import Any
 
 from knotpy._settings import settings
@@ -60,3 +60,30 @@ def _remove_crossing(k: Diagram, crossing: Hashable) -> None:
         else:
             k.set_arc((ep1, ep2))
     k.remove_node(crossing, remove_incident_endpoints=False)
+
+
+# conditions for the number of crossings added by a move
+_CHANGES = {
+    "any": lambda n: True,
+    "increase": lambda n: n > 0,
+    "decrease": lambda n: n < 0,
+    "reduce": lambda n: n < 0,
+    "preserve": lambda n: n == 0,
+    "constant": lambda n: n == 0,
+    "nonincrease": lambda n: n <= 0,
+    "nondecrease": lambda n: n >= 0,
+}
+
+
+def _is_allowed_change(change: str | None) -> Callable[[int], bool]:
+    """Return the condition for the number of added crossings, e.g. for "decrease" (or "decreasing").
+
+    Raises:
+        ValueError: If ``change`` is not one of the options.
+    """
+    change = (change or "any").lower().strip()
+    if change.endswith("ing"):
+        change = change[:-3] + "e"
+    if change not in _CHANGES:
+        raise ValueError(f"Unknown change {change!r}, it must be one of {', '.join(_CHANGES)}.")
+    return _CHANGES[change]

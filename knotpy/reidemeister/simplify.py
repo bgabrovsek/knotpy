@@ -40,7 +40,8 @@ _MAX_EM_NODES = 52  # maximal number of nodes in the condensed EM notation
 def simplify_decreasing(k: Diagram, inplace: bool = False) -> Diagram:
     """Make crossing-decreasing moves (R1, R2, R4, R5) until there are none left.
 
-    The first move that is found is always made, so the result does not need to be a minimal diagram.
+    The first move that is found is always made, so the result does not need to be a minimal diagram. Pass moves are
+    also made if they are allowed in the settings (``settings.add_allowed_move("pass")``).
 
     Args:
         k: Diagram.

@@ -17,7 +17,7 @@ def default_settings():
 def test_defaults():
     assert settings.dump() == {
         "allowed_moves": ["R1", "R2", "R3", "R4", "R5"], "trace_moves": False, "r5_only_trivalent": False,
-        "flype_crossings_only": True, "use_precomputed_invariants": True,
+        "flype_crossings_only": True, "pass_crossings_only": False, "use_precomputed_invariants": True,
     }
 
 

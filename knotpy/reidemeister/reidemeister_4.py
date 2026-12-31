@@ -16,20 +16,16 @@ from knotpy.algorithms.remove import remove_bivalent_vertex
 from knotpy.algorithms.subdivide import subdivide_endpoint, subdivide_endpoint_by_crossing
 from knotpy.classes.node import Crossing, VirtualCrossing
 from knotpy.classes.planardiagram import Diagram
-from knotpy.reidemeister._utils import _choose, _insert_crossing, _is_virtual, _prepare, _remove_crossing, _trace
+from knotpy.reidemeister._utils import (
+    _choose,
+    _insert_crossing,
+    _is_allowed_change,
+    _is_virtual,
+    _prepare,
+    _remove_crossing,
+    _trace,
+)
 from knotpy.utils.dict_utils import common_dict
-
-# conditions for the number of crossings added by the move
-_CHANGES = {
-    "any": lambda n: True,
-    "increase": lambda n: n > 0,
-    "decrease": lambda n: n < 0,
-    "reduce": lambda n: n < 0,
-    "preserve": lambda n: n == 0,
-    "constant": lambda n: n == 0,
-    "nonincrease": lambda n: n <= 0,
-    "nondecrease": lambda n: n >= 0,
-}
 
 
 def _strand_positions(k: Diagram, v: Hashable, position: int) -> list[int]:
@@ -89,12 +85,7 @@ def find_reidemeister_4_slide(k: Diagram, change: str = "any") -> Iterator[tuple
     if "R4" not in settings.allowed_moves:
         return
 
-    change = (change or "any").lower().strip()
-    if change.endswith("ing"):
-        change = change[:-3] + "e"
-    if change not in _CHANGES:
-        raise ValueError(f"Unknown change {change!r}, it must be one of {', '.join(_CHANGES)}.")
-    is_allowed = _CHANGES[change]
+    is_allowed = _is_allowed_change(change)
 
     for v in k.vertices:
         degree = k.degree(v)

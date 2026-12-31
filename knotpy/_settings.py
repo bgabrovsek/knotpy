@@ -2,11 +2,14 @@
 
 The settings are attributes of the object ``settings``:
 
-- ``allowed_moves``: moves that may be used, a subset of R1, R2, R3, R4, R5, FLIP, and FLYPE; by default R1 - R5. The
-  value is a string or a collection of strings, e.g. ``"r1,r2,r3"`` or ``["R1", "R2", "R3"]``, or None for the default,
+- ``allowed_moves``: moves that may be used, a subset of R1, R2, R3, R4, R5, FLIP, FLYPE, and PASS; by default
+  R1 - R5. The value is a string or a collection of strings, e.g. ``"r1,r2,r3"`` or ``["R1", "R2", "R3"]``, or None for
+  the default,
 - ``trace_moves``: if True, the sequence of moves is stored in the diagram; by default False,
 - ``r5_only_trivalent``: if True, R5 moves are made only at vertices of degree 3; by default False,
 - ``flype_crossings_only``: if True, only tangles without vertices are flyped; by default True,
+- ``pass_crossings_only``: if True, pass moves move a strand only across crossings and not across vertices; by
+  default False. Vertices of degree 1 (termini of knotoids) are never crossed, and no vertices if R4 is not allowed,
 - ``use_precomputed_invariants``: if True, invariants of knots and links from the tables are not computed, but read from
   the tables; by default True.
 
@@ -28,13 +31,14 @@ import re
 from collections.abc import Iterable
 from typing import Any
 
-_MOVES = ("R1", "R2", "R3", "R4", "R5", "FLIP", "FLYPE")
+_MOVES = ("R1", "R2", "R3", "R4", "R5", "FLIP", "FLYPE", "PASS")
 
 _DEFAULTS = {
     "allowed_moves": ("R1", "R2", "R3", "R4", "R5"),
     "trace_moves": False,
     "r5_only_trivalent": False,
     "flype_crossings_only": True,
+    "pass_crossings_only": False,
     "use_precomputed_invariants": True,
 }
 
@@ -70,6 +74,7 @@ class Settings:
     trace_moves: bool
     r5_only_trivalent: bool
     flype_crossings_only: bool
+    pass_crossings_only: bool
     use_precomputed_invariants: bool
 
     def __init__(self):

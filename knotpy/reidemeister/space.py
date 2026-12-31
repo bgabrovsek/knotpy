@@ -2,7 +2,7 @@
 
 A Reidemeister space is the set of all diagrams that can be obtained by given types of Reidemeister moves, e.g. the
 crossing-preserving space contains the diagrams obtained by any number of R3 moves and crossing-preserving R4 moves.
-All diagrams in a space are in canonical form.
+All diagrams in a space are in canonical form. Pass moves are also used if they are allowed in the settings.
 
 The functions accept a diagram or a collection of diagrams. If the diagrams are already in canonical form, use
 ``assume_canonical=True``, which is faster.
@@ -24,6 +24,7 @@ from collections.abc import Iterable
 
 from knotpy.algorithms.canonical import canonical, canonical_generator
 from knotpy.classes.planardiagram import Diagram, DiagramCollection, PlanarDiagram
+from knotpy.reidemeister.pass_move import choose_pass_move, pass_move
 from knotpy.reidemeister.reidemeister import (
     detour_generator,
     reidemeister_decreasing_moves_generator,
@@ -75,6 +76,8 @@ def _simplify_greedy_decreasing(
             reidemeister_5_untwist(k, face, inplace=True)
         elif location := choose_reidemeister_4_slide(k, change="decrease"):
             reidemeister_4_slide(k, location, inplace=True)
+        elif location := choose_pass_move(k, change="decrease"):
+            pass_move(k, location, inplace=True)
         else:
             break
 
