@@ -9,7 +9,6 @@ from knotpy.invariants.yamada import yamada_mirror
 from knotpy.notation.native import from_knotpy_notation
 from knotpy.reidemeister.simplify import reduce_equivalent_diagrams
 from knotpy.tables.theta import (
-    _identify_theta,
     theta_precomputed_yamada,
     thetas_and_handcuffs,
 )
@@ -99,7 +98,7 @@ def test_zero_yamada_is_not_the_trivial_handcuff():
     )
     assert is_handcuff(k)
     assert kp.yamada(k) == 0
-    assert _identify_theta(k) is None
+    assert kp.identify(k) is None
     assert kp.identify(kp.handcuff("H0_1")) == "H0_1"
 
 

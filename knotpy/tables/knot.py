@@ -1,4 +1,4 @@
-"""Table of knots with up to 12 crossings, their HOMFLYPT polynomials, and identification of diagrams.
+"""Table of knots with up to 12 crossings, their HOMFLYPT polynomials, and identification of diagrams from all tables.
 
 The PD codes are from [C. Livingston and A. H. Moore, KnotInfo: Table of Knot Invariants, knotinfo.org, August 4, 2025].
 """
@@ -21,17 +21,20 @@ from knotpy.algorithms.canonical import canonical
 from knotpy.algorithms.disjoint_union import disjoint_union_decomposition, is_disjoint_union
 from knotpy.algorithms.orientation import orient, reverse, unorient
 from knotpy.algorithms.symmetry import mirror as mirror_diagram
-from knotpy.algorithms.topology import is_handcuff, is_knot, is_link, is_theta_curve
+from knotpy.algorithms.topology import is_knot, is_knotoid, is_link
 from knotpy.classes.freezing import unfreeze
 from knotpy.classes.planardiagram import Diagram
+from knotpy.invariants._utils import _temporary_settings
 from knotpy.invariants.homflypt import _homflypt_xyz_mirror, homflypt
 from knotpy.notation.native import from_knotpy_notation
 from knotpy.reidemeister.simplify import simplify_decreasing
 from knotpy.tables._utils import _named, _selected_crossings, _without_attributes
+from knotpy.tables.bonded import _identify_bonded, _is_bonded_name, bonded_knot
 from knotpy.tables.invariant_reader import _eval_diagram_symmetry_dict, _eval_poly, _lazy_table
+from knotpy.tables.knotoid import _identify_knotoid
 from knotpy.tables.link import _identify_link, link
 from knotpy.tables.name import _base_name, safe_clean_and_parse_name
-from knotpy.tables.theta import _identify_theta, theta
+from knotpy.tables.theta import theta
 
 _DATA_DIR = Path(__file__).parent / "data"
 _KNOT_TABLE_CROSSINGS = (0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)
@@ -80,7 +83,8 @@ def symmetry_type(knot_or_name: str | Diagram) -> str | None:
     """
     if isinstance(knot_or_name, Diagram):
         knot_or_name = identify(knot_or_name, with_color=False)
-        if not isinstance(knot_or_name, str) or " ⊔ " in knot_or_name:
+        # the names of knots begin with a number, after the sign
+        if not isinstance(knot_or_name, str) or " ⊔ " in knot_or_name or not knot_or_name.lstrip("+-")[0].isdigit():
             return None
     elif not isinstance(knot_or_name, str):
         raise TypeError("Input must be a string or a Diagram")
@@ -114,11 +118,13 @@ def _normalize_knot_name(name: str) -> str | None:
 
 
 def knot(name: str | int) -> Diagram:
-    """Return the diagram of a knot, link, theta curve, or handcuff with the given name.
+    """Return the diagram of a knot, link, theta curve, handcuff, or bonded knot with the given name.
 
     The names of knots have the form ``3_1`` or ``11a_17``. The mirror image is ``3_1*``, and the oriented knots are
     ``+3_1`` and ``-3_1``. Some common names, e.g. ``trefoil``, are also allowed, and ``culprit`` and ``goeritz`` are
     unknot diagrams that are hard to simplify.
+
+    Knotoids are not included, since the name ``K3_1`` is also a name of the knot 3_1. Use :func:`knotoid`.
 
     Raises:
         ValueError: If the name is not valid or is not in the table.
@@ -131,6 +137,8 @@ def knot(name: str | int) -> Diagram:
         for unknot_name, notation in _HARD_UNKNOTS.items():
             if unknot_name in name.lower():
                 return from_knotpy_notation(notation)
+        if _is_bonded_name(name):
+            return bonded_knot(name)
 
     if (parsed := safe_clean_and_parse_name(name)) is None:
         raise ValueError(f"Invalid knot name: {name}")
@@ -285,11 +293,6 @@ def _identify_knot(k: Diagram) -> str | list[str] | None:
     return _remove_symmetry_duplicates(sign + name for name in names for sign in signs)
 
 
-def _is_p2_graph(k: Diagram) -> bool:
-    """Return True if the diagram has two nodes and one arc between them."""
-    return len(k) == 2 and len(k.arcs) == 1 and len({ep.node for ep in k.endpoints}) == 2
-
-
 def _identify_disjoint_union(k: Diagram, with_color: bool) -> str | list[str] | None:
     """Return the name(s) of a split diagram, e.g. "3_1 ⊔ T3_1", or None if it is not split or a part is unknown."""
     parts = sorted(canonical(part) for part in disjoint_union_decomposition(simplify_decreasing(k, inplace=False)))
@@ -305,12 +308,29 @@ def _identify_disjoint_union(k: Diagram, with_color: bool) -> str | list[str] | 
     return result[0] if len(result) == 1 else result
 
 
-def identify(k: Diagram, with_color: bool = True) -> str | list[str] | None:
-    """Return the name of a knot, link, theta curve, or handcuff.
+def _identify_connected(k: Diagram) -> str | list[str] | None:
+    """Return the name(s) of a diagram that is not split. The attributes are ignored."""
+    if is_knot(k):
+        return _identify_knot(k)
+    if is_link(k):
+        return None if is_disjoint_union(k) else _identify_link(k)
+    if is_knotoid(k):
+        return _identify_knotoid(k)
+    return _identify_bonded(k)
 
-    The (simplified) diagram is first searched in the tables. If it is not there, the names with the same HOMFLYPT
-    polynomial (or the Yamada polynomial for theta curves and handcuffs) are returned. Such a name is not a proof, since
-    different knots can have equal polynomials.
+
+def identify(k: Diagram, with_color: bool = True) -> str | list[str] | None:
+    """Return the name of a knot, link, theta curve, handcuff, bonded knot, or knotoid.
+
+    The diagram and its simplifications are first searched in the tables. If they are not there, the names with the same
+    polynomial invariants are returned: the HOMFLYPT polynomial for knots and links, the Yamada polynomial for theta
+    curves, handcuffs, and bonded knots, and the Kauffman bracket, arrow, affine index, and mock Alexander polynomials for
+    knotoids. Such a name is not a proof, since different knots can have equal polynomials.
+
+    - Bonds are not recognized by their colors, so all colorings of a bonded knot have the same name.
+    - With one bond, the names of theta curves and handcuffs are used if they exist, e.g. ``T3_1`` for ``B(3,1)_1``.
+    - A knotoid is identified up to rotation (:func:`flip`), and it is simplified without the moves R4 and R5, also if
+      they are allowed in the settings.
 
     Args:
         k: Diagram.
@@ -318,29 +338,29 @@ def identify(k: Diagram, with_color: bool = True) -> str | list[str] | None:
 
     Returns:
         str | list[str] | None: Name, a list of possible names, or None if the diagram is not identified. The mirror
-        image of a knot or link is ``3_1*``, the mirror image of a theta curve or handcuff is ``-T3_1``. The names
-        of the parts of a split diagram are joined, e.g. ``3_1 ⊔ 4_1``.
+        image is ``3_1*``, also for links, bonded knots, and knotoids, but the mirror image of a theta curve or handcuff
+        is ``-T3_1``. The names of the parts of a split diagram are joined, e.g. ``3_1 ⊔ 4_1``.
 
     Example:
         >>> import knotpy as kp
         >>> identify(kp.from_pd_notation("X[1,5,2,4],X[3,1,4,6],X[5,3,6,2]"))
         '3_1'
+        >>> identify(kp.mirror(kp.bonded_knot("B(4,2)_1")))
+        'B(4,2)_1*'
+        >>> identify(kp.mirror(kp.knotoid("K2_1")))
+        'K2_1*'
     """
+    if any(k.degree(v) == 1 for v in k.vertices) and {"R4", "R5"} & set(settings.allowed_moves):
+        # an endpoint of a knotoid must not be moved over or under an arc
+        with _temporary_settings(allowed_moves=[move for move in settings.allowed_moves if move not in ("R4", "R5")]):
+            return identify(k, with_color)
+
     if k.virtual_crossings:
         k = simplify_decreasing(k, inplace=False)
         if k.virtual_crossings and not is_disjoint_union(k):
             return None  # there are no virtual knots in the tables
 
-    result = None
-    if is_knot(k):
-        result = _identify_knot(k)
-    elif _is_p2_graph(k):
-        result = "P2"
-    elif is_theta_curve(k) or is_handcuff(k):
-        result = _identify_theta(k)
-    elif is_link(k) and not is_disjoint_union(k):
-        result = _identify_link(k)
-
+    result = _identify_connected(k)
     if result is None:
         return _identify_disjoint_union(k, with_color)
 

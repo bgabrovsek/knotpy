@@ -7,3 +7,5 @@ from .graph_generation import *
 from .knot import *
 from .link import *
 from .theta import *
+from .bonded import *
+from .knotoid import *

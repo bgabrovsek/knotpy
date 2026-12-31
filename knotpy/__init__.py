@@ -10,7 +10,7 @@ Example:
 Documentation: https://bgabrovsek.github.io/knotpy/
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 from importlib import import_module
 

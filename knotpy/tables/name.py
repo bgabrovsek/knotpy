@@ -109,7 +109,7 @@ def _base_name(type_name: str, crossings: int, alternating: str | None, index: i
 
 
 def diagram_from_name(name: str | int) -> Diagram:
-    """Return the knot, link, theta curve, or handcuff with the given name.
+    """Return the knot, link, theta curve, handcuff, or bonded knot with the given name, see :func:`knot`.
 
     Raises:
         ValueError: If the name is not valid or is not in the tables.

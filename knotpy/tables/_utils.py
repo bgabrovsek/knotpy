@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import gzip
 import re
-from collections.abc import Collection, Iterable
+from collections.abc import Callable, Collection, Iterable
 from pathlib import Path
-from typing import TextIO
+from typing import Any, TextIO
 
-from knotpy.classes.freezing import unfreeze
+from knotpy.algorithms.canonical import canonical
+from knotpy.algorithms.symmetry import flip, mirror as mirror_diagram
+from knotpy.classes.freezing import lock, unfreeze
 from knotpy.classes.planardiagram import Diagram
+from knotpy.reidemeister.simplify import simplify_decreasing
+from knotpy.reidemeister.space import crossing_non_increasing_space
 
 _COMMENT = re.compile(r"(?:^|(?<=\s))#")
 
@@ -73,3 +77,40 @@ def _selected_crossings(crossings: int | Iterable[int] | None, available: Collec
     if any(n < 0 for n in crossings):
         raise ValueError(f"{kind.capitalize()} with a negative number of crossings are not supported")
     return crossings
+
+
+def _diagram_from_entry(entry: dict[str, Any], name: str, mirror: bool) -> Diagram:
+    """Return a named diagram from an entry ``{"diagram": diagram, "symmetry": "chiral" or "amphicheiral"}``."""
+    if mirror and entry["symmetry"] == "chiral":
+        return _named(canonical(mirror_diagram(entry["diagram"], inplace=False)), name)
+    return _named(unfreeze(entry["diagram"], inplace=False), name)
+
+
+def _index_up_to_symmetry(entries: Iterable[tuple[str, dict[str, Any]]]) -> dict[Diagram, tuple[str, bool]]:
+    """Return the dictionary {canonical diagram: (name, is mirror)} of the pairs (name, entry).
+
+    Each diagram is also given as seen from the other side (:func:`flip`). The mirror image of an amphicheiral diagram
+    is not marked as a mirror image.
+    """
+    index: dict[Diagram, tuple[str, bool]] = {}
+    for name, entry in entries:
+        k = _without_attributes(entry["diagram"])
+        for variant, is_mirror in ((k, False), (mirror_diagram(k, inplace=False), entry["symmetry"] == "chiral")):
+            for side in (variant, flip(variant, inplace=False)):
+                index.setdefault(lock(canonical(side)), (name, is_mirror))
+    return index
+
+
+def _find_in_table(k: Diagram, lookup: Callable[[Diagram], str | None]) -> tuple[str | None, Diagram]:
+    """Search for a diagram, its simplification, and the diagrams obtained by moves that do not add crossings.
+
+    Returns:
+        Pair (name or None, simplified diagram).
+    """
+    if (name := lookup(k)) is not None:
+        return name, k
+    k = simplify_decreasing(k, inplace=False)
+    if (name := lookup(k)) is not None:
+        return name, k
+    space = sorted(crossing_non_increasing_space(k, greediness=1))
+    return next((name for diagram in space if (name := lookup(diagram)) is not None), None), space[0]

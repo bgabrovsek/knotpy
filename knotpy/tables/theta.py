@@ -31,7 +31,6 @@ from knotpy.algorithms.symmetry import flip, mirror as mirror_diagram
 from knotpy.algorithms.topology import is_handcuff, is_theta_curve
 from knotpy.classes.freezing import lock, unfreeze
 from knotpy.classes.planardiagram import Diagram, PlanarDiagram
-from knotpy.reidemeister.simplify import simplify_decreasing, simplify_non_increasing
 from knotpy.tables._utils import _named, _without_attributes
 from knotpy.tables.invariant_reader import _eval_diagram_symmetry_dict, _eval_poly, _lazy_table
 from knotpy.tables.name import _base_name, clean_name, parse_name
@@ -233,47 +232,19 @@ def theta_precomputed_yamada(k: str | Diagram) -> sp.Expr | None:
     return _yamada_of_mirror(polynomial) if is_mirror else polynomial
 
 
-def _yamada_candidates(k: PlanarDiagram, prefix: str) -> list[tuple[str, bool]]:
-    """Return the list of (table name, is mirror) with the same Yamada polynomial and at most as many crossings."""
-    from knotpy.invariants.yamada import yamada  # avoids a circular import
+def _theta_name(table_name: str, is_mirror: bool) -> str:
+    """Return the name of a theta curve or handcuff, e.g. "-T3_1" for the mirror image of "t3_1"."""
+    return ("-" if is_mirror else "") + _public_name(table_name)
 
-    polynomial = yamada(k)
-    if polynomial == 0:
-        return []  # all handcuffs with loops that can be separated by a sphere have this polynomial
 
+def _theta_yamada_candidates(polynomial: sp.Expr, prefix: str, max_crossings: int) -> list[str]:
+    """Return the names of theta curves ("T") or handcuffs ("H") with the given (non-zero) Yamada polynomial."""
+    mirror_polynomial = _yamada_of_mirror(polynomial)
     result = []
     for name in _theta_table:
-        if name[0].upper() == prefix and _crossing_number(name) <= k.number_of_crossings:
-            table_polynomial = _theta_precomputed_yamada[name]
-            if table_polynomial == polynomial:
-                result.append((name, False))
-            elif _yamada_of_mirror(table_polynomial) == polynomial:
-                result.append((name, True))
+        if name[0].upper() == prefix and _crossing_number(name) <= max_crossings:
+            if _theta_precomputed_yamada[name] == polynomial:
+                result.append(_theta_name(name, False))
+            elif _theta_precomputed_yamada[name] == mirror_polynomial:
+                result.append(_theta_name(name, True))
     return result
-
-
-def _identify_theta(k: Diagram) -> str | list[str] | None:
-    """Return the name(s) of a theta curve or handcuff. The orientation and the attributes are ignored.
-
-    The (simplified) diagram is searched in the table, and then by the Yamada polynomial. Such a name is not a proof,
-    since a graph that is not in the table (composite or with more than 7 crossings) can have the same polynomial.
-    """
-    if not (is_theta_curve(k) or is_handcuff(k)):
-        return None
-    prefix = "T" if is_theta_curve(k) else "H"
-
-    k = _plain_diagram(k)
-    found = _lookup_theta_diagram(k)
-    if found is None:
-        k = simplify_decreasing(k, inplace=False)
-        found = _lookup_theta_diagram(k)
-    candidates = [found] if found is not None else _yamada_candidates(k, prefix)
-    if not candidates:
-        # try also the R3 moves
-        found = _lookup_theta_diagram(_plain_diagram(simplify_non_increasing(k)))
-        candidates = [found] if found is not None else []
-
-    names = [("-" if is_mirror else "") + _public_name(name) for name, is_mirror in candidates]
-    if not names:
-        return None
-    return names[0] if len(names) == 1 else names
