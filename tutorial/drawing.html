@@ -587,7 +587,17 @@ colors.</p>
 </div>
 </div>
 </div>
-<p>All these functions have the same arguments for the style as <code class="docutils literal notranslate"><span class="pre">draw</span></code>.</p>
+</section>
+<section id="all-style-options">
+<h2>All style options<a class="headerlink" href="#all-style-options" title="Link to this heading">#</a></h2>
+<p>All these functions have the same style options as <code class="docutils literal notranslate"><span class="pre">draw</span></code>. The options and their default values are listed in
+<a class="reference internal" href="../reference/generated/knotpy.drawing.drawing_defaults.DrawingStyle.html#knotpy.drawing.drawing_defaults.DrawingStyle" title="knotpy.drawing.drawing_defaults.DrawingStyle"><code class="xref py py-class docutils literal notranslate"><span class="pre">DrawingStyle</span></code></a>, or type <code class="docutils literal notranslate"><span class="pre">help(kp.DrawingStyle)</span></code>. A style can be stored in a dictionary
+and used several times:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">style</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"arc_color"</span><span class="p">:</span> <span class="s2">"black"</span><span class="p">,</span> <span class="s2">"arc_width"</span><span class="p">:</span> <span class="mi">2</span><span class="p">}</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knot</span><span class="p">(</span><span class="s2">"4_1"</span><span class="p">),</span> <span class="o">**</span><span class="n">style</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">export_pdf</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">knots</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span> <span class="s2">"knots.pdf"</span><span class="p">,</span> <span class="o">**</span><span class="n">style</span><span class="p">)</span>
+</pre></div>
+</div>
 </section>
 </section>
 
@@ -622,6 +632,7 @@ colors.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#labels-and-titles">Labels and titles</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#more-diagrams-in-one-picture">More diagrams in one picture</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#save-drawings">Save drawings</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#all-style-options">All style options</a></li>
 </ul>
   </nav></div>
 

@@ -45,7 +45,7 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Reidemeister moves" href="reidemeister.html" />
+    <link rel="next" title="Braids" href="braids.html" />
     <link rel="prev" title="Drawing" href="drawing.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -778,6 +778,64 @@ degree 1.</p>
 </div>
 <div class="cell_output docutils container">
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(True, False)
+</pre></div>
+</div>
+</div>
+</div>
+<p>The ends are numbered counterclockwise: 0 is NW (upper left), 1 is SW, 2 is SE, and 3 is NE. In the first tangle of a
+decomposition the numbers go clockwise, since equal numbers mark the same cut arc. The functions below accept both.</p>
+<p>Make a rational tangle from a fraction, and close it. The numerator closure joins the two upper and the two lower ends,
+the denominator closure joins the two left and the two right ends.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">t</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">rational_tangle</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">numerator_closure</span><span class="p">(</span><span class="n">t</span><span class="p">)),</span> <span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">denominator_closure</span><span class="p">(</span><span class="n">t</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>('5_2*', '3_1')
+</pre></div>
+</div>
+</div>
+</div>
+<p>The sum places tangles in a row. The product reflects the first tangle before the sum, as in Conway’s notation.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">a</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">rational_tangle</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">rational_tangle</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">numerator_closure</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">tangle_sum</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'8_5'
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">t</span> <span class="o">=</span> <span class="n">kp</span><span class="o">.</span><span class="n">tangle_product</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">integer_tangle</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">kp</span><span class="o">.</span><span class="n">integer_tangle</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">numerator_closure</span><span class="p">(</span><span class="n">t</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>'4_1'
+</pre></div>
+</div>
+</div>
+</div>
+<p>Knots and tangles can also be given by Conway’s notation. Separate the numbers by spaces.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">from_conway_notation</span><span class="p">(</span><span class="s2">"3,3,2"</span><span class="p">)),</span> <span class="n">kp</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">kp</span><span class="o">.</span><span class="n">from_conway_notation</span><span class="p">(</span><span class="s2">"2 1 1 2"</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>('8_5', '6_3')
 </pre></div>
 </div>
 </div>
