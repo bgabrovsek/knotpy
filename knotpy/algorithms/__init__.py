@@ -1,5 +1,6 @@
 from .alternating import *
 from .attributes import *
+from .braiding import *
 from .cable import *
 from .canonical import *
 from .closure import *

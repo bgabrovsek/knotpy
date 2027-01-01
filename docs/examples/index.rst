@@ -6,3 +6,4 @@ Examples
 
    draw_tables
    generate_tables
+   braids

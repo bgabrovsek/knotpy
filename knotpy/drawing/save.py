@@ -1,6 +1,6 @@
 """Save drawings to files.
 
-The drawing parameters are the same as in :func:`~knotpy.drawing.draw.draw`.
+The style options are the same as in :func:`~knotpy.drawing.draw.draw`.
 """
 
 from __future__ import annotations
@@ -11,27 +11,31 @@ __author__ = "Boštjan Gabrovšek <bostjan.gabrovsek@pef.uni-lj.si>"
 
 import math
 from collections.abc import Iterable
+from typing import TYPE_CHECKING
 
 import knotpy.drawing.drawing_defaults as DEFAULTS
-from knotpy.classes.planardiagram import Diagram
-from knotpy.drawing.draw import draw
+from knotpy.drawing.draw import Drawable, draw
+from knotpy.drawing.drawing_defaults import DrawingStyle, _check_style
 from knotpy.utils.progressbar import bar
 
+if TYPE_CHECKING:
+    from typing_extensions import Unpack  # in typing since Python 3.11
 
-def _draw_error_diagram(k: Diagram, error_text: str, ax) -> None:
+
+def _draw_error_diagram(k: Drawable, error_text: str, ax) -> None:
     """Draw a cross and the error message instead of the diagram."""
     ax.clear()  # remove the unfinished drawing
     ax.plot([0, 1], [0, 1], color="blue", linewidth=2)
     ax.plot([0, 1], [1, 0], color="blue", linewidth=2)
     ax.text(0.5, 0.5, f"Error ({error_text})", ha="center", va="center", fontsize=12, color="red", weight="bold")
-    ax.set_title(str(k.name) if k.name else type(k).__name__)
+    ax.set_title(str(getattr(k, "name", "") or type(k).__name__))
     ax.set_xlim(-0.5, 1.5)
     ax.set_ylim(-0.5, 1.5)
     ax.set_aspect("equal")
     ax.axis("off")
 
 
-def _draw_or_error(k: Diagram, ax, ignore_errors: bool, options: dict) -> None:
+def _draw_or_error(k: Drawable, ax, ignore_errors: bool, options: dict) -> None:
     """Draw the diagram. If ``ignore_errors`` is True, draw the error message if the diagram cannot be drawn."""
     try:
         draw(k, ax=ax, show=False, **options)
@@ -42,85 +46,37 @@ def _draw_or_error(k: Diagram, ax, ignore_errors: bool, options: dict) -> None:
 
 
 def export_pdf(
-    diagrams: Diagram | Iterable[Diagram],
+    diagrams: Drawable | Iterable[Drawable],
     filename: str,
-    rotation=DEFAULTS._DEFAULT_ROTATION,  # degrees, counterclockwise
-    # Arc
-    arc_color=DEFAULTS._DEFAULT_ARC_COLOR,
-    arc_width=DEFAULTS._DEFAULT_ARC_WIDTH,
-    arc_style=DEFAULTS._DEFAULT_ARC_STYLE,
-    arc_alpha=DEFAULTS._DEFAULT_ARC_ALPHA,
-    arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
-    arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
-    arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
-    gap=None,  # 0.1, larger if it would be hardly visible
-    cmap=DEFAULTS._DEFAULT_CMAP,
-    # Vertex
-    vertex_color=DEFAULTS._DEFAULT_VERTEX_COLOR,
-    vertex_size=DEFAULTS._DEFAULT_VERTEX_SIZE,
-    vertex_alpha=DEFAULTS._DEFAULT_VERTEX_ALPHA,
-    vertex_stroke_color=DEFAULTS._DEFAULT_VERTEX_STROKE_COLOR,
-    vertex_stroke_width=DEFAULTS._DEFAULT_VERTEX_STROKE_WIDTH,
-    vertex_stroke_alpha=DEFAULTS._DEFAULT_VERTEX_STROKE_ALPHA,
-    # Virtual crossing
-    virtual_color=DEFAULTS._DEFAULT_VIRTUAL_COLOR,
-    virtual_size=DEFAULTS._DEFAULT_VIRTUAL_SIZE,
-    virtual_width=DEFAULTS._DEFAULT_VIRTUAL_WIDTH,
-    # Arrow
-    arrow_color=DEFAULTS._DEFAULT_ARROW_COLOR,
-    arrow_width=DEFAULTS._DEFAULT_ARROW_WIDTH,
-    arrow_length=DEFAULTS._DEFAULT_ARROW_LENGTH,
-    arrow_style=DEFAULTS._DEFAULT_ARROW_STYLE,
-    arrow_cap_style=DEFAULTS._DEFAULT_ARROW_CAP_STYLE,
-    arrow_position=DEFAULTS._DEFAULT_ARROW_POSITION,
-    arrow_alpha=DEFAULTS._DEFAULT_ARROW_ALPHA,
-    # Labels
-    label_endpoints=DEFAULTS._DEFAULT_LABEL_ENDPOINTS,
-    label_arcs=DEFAULTS._DEFAULT_LABEL_ARCS,
-    label_nodes=DEFAULTS._DEFAULT_LABEL_NODES,
-    label_color=DEFAULTS._DEFAULT_LABEL_COLOR,
-    label_font_size=DEFAULTS._DEFAULT_LABEL_FONT_SIZE,
-    label_font_family=DEFAULTS._DEFAULT_LABEL_FONT_FAMILY,
-    label_horizontal_alignment=DEFAULTS._DEFAULT_LABEL_HORIZONTAL_ALIGNMENT,
-    label_vertical_alignment=DEFAULTS._DEFAULT_LABEL_VERTICAL_ALIGNMENT,
-    label_alpha=DEFAULTS._DEFAULT_LABEL_ALPHA,
-    # Title
-    title=DEFAULTS._DEFAULT_TITLE,  # bool or string
-    title_color=DEFAULTS._DEFAULT_TITLE_COLOR,
-    title_font_size=DEFAULTS._DEFAULT_TITLE_FONT_SIZE,
-    title_font_family=DEFAULTS._DEFAULT_TITLE_FONT_FAMILY,
-    title_alpha=DEFAULTS._DEFAULT_TITLE_ALPHA,
-    # Other
-    show_circle_packing=DEFAULTS._DEFAULT_SHOW_CIRCLE_PACKING,
-    padding_fraction=DEFAULTS._DEFAULT_PADDING_FRACTION,
-    show_axis=DEFAULTS._DEFAULT_SHOW_AXIS,
-    show_progress=DEFAULTS._DEFAULT_SHOW_PROGRESS,
-    ignore_errors=DEFAULTS._DEFAULT_IGNORE_DRAWING_ERRORS,
-    layout=DEFAULTS._DEFAULT_LAYOUT,  # or "relaxed", "orthogonal"
+    *,
+    layout: str = DEFAULTS._DEFAULT_LAYOUT,
+    rotation: float = DEFAULTS._DEFAULT_ROTATION,
+    title: bool | str = False,
+    show_progress: bool = True,
+    ignore_errors: bool = False,
+    **style: Unpack[DrawingStyle],
 ) -> None:
-    """Save diagrams to a PDF file, one diagram per page.
+    """Save diagrams or braids to a PDF file, one per page.
 
     Args:
-        diagrams: Diagram or an iterable of diagrams.
+        diagrams: Diagram or braid, or an iterable of them.
         filename: Path of the PDF file.
         show_progress: If True, show a progress bar if there are at least 10 diagrams.
         ignore_errors: If True, a diagram that cannot be drawn is replaced by a page with the error message.
 
-    For other parameters, see :func:`~knotpy.drawing.draw.draw`.
+    For other arguments and the style options, see :func:`~knotpy.drawing.draw.draw`.
 
     Example:
         >>> import knotpy as kp
         >>> kp.export_pdf(kp.knots(5), "knots.pdf")  # doctest: +SKIP
     """
-    # TODO: minimize the number of arguments by adding **kwargs with non-essential arguments (alpha, ...)
-    options = dict(locals())
-    for key in ("diagrams", "filename", "show_progress", "ignore_errors"):
-        del options[key]
+    _check_style(style, export_pdf)
+    options = {"layout": layout, "rotation": rotation, "title": title, **style}
 
     import matplotlib.pyplot as plt  # imported here to keep the import of knotpy fast
     from matplotlib.backends.backend_pdf import PdfPages
 
-    diagrams = [diagrams] if isinstance(diagrams, Diagram) else list(diagrams)
+    diagrams = [diagrams] if isinstance(diagrams, Drawable) else list(diagrams)
     if show_progress and len(diagrams) >= 10:
         diagrams = bar(diagrams, comment="exporting to PDF")
 
@@ -135,89 +91,41 @@ def export_pdf(
 
 
 def export_pdf_groups(
-    groups: Iterable[Iterable[Diagram]],
+    groups: Iterable[Iterable[Drawable]],
     filename: str,
-    rotation=DEFAULTS._DEFAULT_ROTATION,  # degrees, counterclockwise
-    # Arc
-    arc_color=DEFAULTS._DEFAULT_ARC_COLOR,
-    arc_width=DEFAULTS._DEFAULT_ARC_WIDTH,
-    arc_style=DEFAULTS._DEFAULT_ARC_STYLE,
-    arc_alpha=DEFAULTS._DEFAULT_ARC_ALPHA,
-    arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
-    arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
-    arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
-    gap=None,  # 0.1, larger if it would be hardly visible
-    cmap=DEFAULTS._DEFAULT_CMAP,
-    # Vertex
-    vertex_color=DEFAULTS._DEFAULT_VERTEX_COLOR,
-    vertex_size=DEFAULTS._DEFAULT_VERTEX_SIZE,
-    vertex_alpha=DEFAULTS._DEFAULT_VERTEX_ALPHA,
-    vertex_stroke_color=DEFAULTS._DEFAULT_VERTEX_STROKE_COLOR,
-    vertex_stroke_width=DEFAULTS._DEFAULT_VERTEX_STROKE_WIDTH,
-    vertex_stroke_alpha=DEFAULTS._DEFAULT_VERTEX_STROKE_ALPHA,
-    # Virtual crossing
-    virtual_color=DEFAULTS._DEFAULT_VIRTUAL_COLOR,
-    virtual_size=DEFAULTS._DEFAULT_VIRTUAL_SIZE,
-    virtual_width=DEFAULTS._DEFAULT_VIRTUAL_WIDTH,
-    # Arrow
-    arrow_color=DEFAULTS._DEFAULT_ARROW_COLOR,
-    arrow_width=DEFAULTS._DEFAULT_ARROW_WIDTH,
-    arrow_length=DEFAULTS._DEFAULT_ARROW_LENGTH,
-    arrow_style=DEFAULTS._DEFAULT_ARROW_STYLE,
-    arrow_cap_style=DEFAULTS._DEFAULT_ARROW_CAP_STYLE,
-    arrow_position=DEFAULTS._DEFAULT_ARROW_POSITION,
-    arrow_alpha=DEFAULTS._DEFAULT_ARROW_ALPHA,
-    # Labels
-    label_endpoints=DEFAULTS._DEFAULT_LABEL_ENDPOINTS,
-    label_arcs=DEFAULTS._DEFAULT_LABEL_ARCS,
-    label_nodes=DEFAULTS._DEFAULT_LABEL_NODES,
-    label_color=DEFAULTS._DEFAULT_LABEL_COLOR,
-    label_font_size=DEFAULTS._DEFAULT_LABEL_FONT_SIZE,
-    label_font_family=DEFAULTS._DEFAULT_LABEL_FONT_FAMILY,
-    label_horizontal_alignment=DEFAULTS._DEFAULT_LABEL_HORIZONTAL_ALIGNMENT,
-    label_vertical_alignment=DEFAULTS._DEFAULT_LABEL_VERTICAL_ALIGNMENT,
-    label_alpha=DEFAULTS._DEFAULT_LABEL_ALPHA,
-    # Title
-    title=DEFAULTS._DEFAULT_TITLE,  # bool or string
-    title_color=DEFAULTS._DEFAULT_TITLE_COLOR,
-    title_font_size=DEFAULTS._DEFAULT_TITLE_FONT_SIZE,
-    title_font_family=DEFAULTS._DEFAULT_TITLE_FONT_FAMILY,
-    title_alpha=DEFAULTS._DEFAULT_TITLE_ALPHA,
-    # Other
-    show_circle_packing=DEFAULTS._DEFAULT_SHOW_CIRCLE_PACKING,
-    padding_fraction=DEFAULTS._DEFAULT_PADDING_FRACTION,
-    show_axis=DEFAULTS._DEFAULT_SHOW_AXIS,
-    show_progress=DEFAULTS._DEFAULT_SHOW_PROGRESS,
-    ignore_errors=DEFAULTS._DEFAULT_IGNORE_DRAWING_ERRORS,
-    layout=DEFAULTS._DEFAULT_LAYOUT,  # or "relaxed", "orthogonal"
+    *,
+    layout: str = DEFAULTS._DEFAULT_LAYOUT,
+    rotation: float = DEFAULTS._DEFAULT_ROTATION,
+    title: bool | str = False,
+    show_progress: bool = True,
+    ignore_errors: bool = False,
+    **style: Unpack[DrawingStyle],
 ) -> None:
-    """Save groups of diagrams to a PDF file, one group per page. The diagrams of a group are drawn in a grid.
+    """Save groups of diagrams or braids to a PDF file, one group per page. The diagrams of a group are drawn in a grid.
 
     Args:
-        groups: Iterable of groups, where a group is an iterable of diagrams.
+        groups: Iterable of groups, where a group is an iterable of diagrams or braids.
         filename: Path of the PDF file.
         show_progress: If True, show a progress bar if there are at least 10 diagrams.
         ignore_errors: If True, a diagram that cannot be drawn is replaced by the error message.
 
-    For other parameters, see :func:`~knotpy.drawing.draw.draw`.
+    For other arguments and the style options, see :func:`~knotpy.drawing.draw.draw`.
 
     Raises:
-        TypeError: If a group is a diagram.
+        TypeError: If a group is a diagram or a braid.
 
     Example:
         >>> import knotpy as kp
         >>> kp.export_pdf_groups([kp.knots(5), kp.knots(6)], "knots.pdf")  # doctest: +SKIP
     """
-    # TODO: minimize the number of arguments by adding **kwargs with non-essential arguments (alpha, ...)
-    options = dict(locals())
-    for key in ("groups", "filename", "show_progress", "ignore_errors"):
-        del options[key]
+    _check_style(style, export_pdf_groups)
+    options = {"layout": layout, "rotation": rotation, "title": title, **style}
 
     import matplotlib.pyplot as plt
     from matplotlib.backends.backend_pdf import PdfPages
 
-    groups = [groups] if isinstance(groups, Diagram) else list(groups)
-    if any(isinstance(group, Diagram) for group in groups):
+    groups = [groups] if isinstance(groups, Drawable) else list(groups)
+    if any(isinstance(group, Drawable) for group in groups):
         raise TypeError("groups must be a sequence of sequences of diagrams")
     groups = [list(group) for group in groups]
     if not groups:
@@ -241,74 +149,27 @@ def export_pdf_groups(
 
 
 def save_drawing(
-    k: Diagram | Iterable[Diagram],
+    k: Drawable | Iterable[Drawable],
     filename: str,
     ax=None,
-    rotation=DEFAULTS._DEFAULT_ROTATION,  # degrees, counterclockwise
-    # Arc
-    arc_color=DEFAULTS._DEFAULT_ARC_COLOR,
-    arc_width=None,  # 4, or 2 for several diagrams
-    arc_style=DEFAULTS._DEFAULT_ARC_STYLE,
-    arc_alpha=DEFAULTS._DEFAULT_ARC_ALPHA,
-    arc_stroke_color=DEFAULTS._DEFAULT_ARC_STROKE_COLOR,
-    arc_stroke_width=DEFAULTS._DEFAULT_ARC_STROKE_WIDTH,
-    arc_stroke_alpha=DEFAULTS._DEFAULT_ARC_STROKE_ALPHA,
-    gap=None,  # 0.1, or 0.15 for several diagrams, larger if it would be hardly visible
-    cmap=DEFAULTS._DEFAULT_CMAP,
-    # Vertex
-    vertex_color=DEFAULTS._DEFAULT_VERTEX_COLOR,
-    vertex_size=DEFAULTS._DEFAULT_VERTEX_SIZE,
-    vertex_alpha=DEFAULTS._DEFAULT_VERTEX_ALPHA,
-    vertex_stroke_color=DEFAULTS._DEFAULT_VERTEX_STROKE_COLOR,
-    vertex_stroke_width=DEFAULTS._DEFAULT_VERTEX_STROKE_WIDTH,
-    vertex_stroke_alpha=DEFAULTS._DEFAULT_VERTEX_STROKE_ALPHA,
-    # Virtual crossing
-    virtual_color=DEFAULTS._DEFAULT_VIRTUAL_COLOR,
-    virtual_size=DEFAULTS._DEFAULT_VIRTUAL_SIZE,
-    virtual_width=DEFAULTS._DEFAULT_VIRTUAL_WIDTH,
-    # Arrow
-    arrow_color=DEFAULTS._DEFAULT_ARROW_COLOR,
-    arrow_width=DEFAULTS._DEFAULT_ARROW_WIDTH,
-    arrow_length=DEFAULTS._DEFAULT_ARROW_LENGTH,
-    arrow_style=DEFAULTS._DEFAULT_ARROW_STYLE,
-    arrow_cap_style=DEFAULTS._DEFAULT_ARROW_CAP_STYLE,
-    arrow_position=DEFAULTS._DEFAULT_ARROW_POSITION,
-    arrow_alpha=DEFAULTS._DEFAULT_ARROW_ALPHA,
-    # Labels
-    label_endpoints=DEFAULTS._DEFAULT_LABEL_ENDPOINTS,
-    label_arcs=DEFAULTS._DEFAULT_LABEL_ARCS,
-    label_nodes=DEFAULTS._DEFAULT_LABEL_NODES,
-    label_color=DEFAULTS._DEFAULT_LABEL_COLOR,
-    label_font_size=DEFAULTS._DEFAULT_LABEL_FONT_SIZE,
-    label_font_family=DEFAULTS._DEFAULT_LABEL_FONT_FAMILY,
-    label_horizontal_alignment=DEFAULTS._DEFAULT_LABEL_HORIZONTAL_ALIGNMENT,
-    label_vertical_alignment=DEFAULTS._DEFAULT_LABEL_VERTICAL_ALIGNMENT,
-    label_alpha=DEFAULTS._DEFAULT_LABEL_ALPHA,
-    # Title
-    title=DEFAULTS._DEFAULT_TITLE,  # bool or string
-    title_color=DEFAULTS._DEFAULT_TITLE_COLOR,
-    title_font_size=DEFAULTS._DEFAULT_TITLE_FONT_SIZE,
-    title_font_family=DEFAULTS._DEFAULT_TITLE_FONT_FAMILY,
-    title_alpha=DEFAULTS._DEFAULT_TITLE_ALPHA,
-    # Other
-    show_circle_packing=DEFAULTS._DEFAULT_SHOW_CIRCLE_PACKING,
-    padding_fraction=DEFAULTS._DEFAULT_PADDING_FRACTION,
-    show_axis=DEFAULTS._DEFAULT_SHOW_AXIS,
-    layout=DEFAULTS._DEFAULT_LAYOUT,  # or "relaxed", "orthogonal"
-    # Several diagrams
-    rows=None,
-    columns=None,
+    *,
+    layout: str = DEFAULTS._DEFAULT_LAYOUT,
+    rotation: float = DEFAULTS._DEFAULT_ROTATION,
+    title: bool | str = False,
+    rows: int | None = None,
+    columns: int | None = None,
+    **style: Unpack[DrawingStyle],
 ) -> None:
-    """Save the drawing of a diagram, or of several diagrams in a grid, to a file.
+    """Save the drawing of a diagram or a braid, or of several of them in a grid, to a file.
 
     The format is given by the extension, e.g. "png", "pdf", or "svg".
 
     Args:
-        k: Diagram, or an iterable of diagrams, e.g. a knot table.
+        k: Diagram or braid, or an iterable of them, e.g. a knot table.
         filename: Path of the file.
         ax: Matplotlib axes, if given, save the whole figure of the axes.
 
-    For other parameters, see :func:`~knotpy.drawing.draw.draw`.
+    For other arguments and the style options, see :func:`~knotpy.drawing.draw.draw`.
 
     Raises:
         ValueError: If there are no diagrams, or see :func:`~knotpy.drawing.draw.draw`.
@@ -318,9 +179,8 @@ def save_drawing(
         >>> kp.save_drawing(kp.knot("4_1"), "4_1.png")  # doctest: +SKIP
         >>> kp.save_drawing(kp.knots(range(8)), "knots.png", title=True)  # doctest: +SKIP
     """
-    options = dict(locals())
-    for key in ("k", "filename", "ax"):
-        del options[key]
+    _check_style(style, save_drawing)
+    options = {"layout": layout, "rotation": rotation, "title": title, "rows": rows, "columns": columns, **style}
 
     import matplotlib.pyplot as plt
 
@@ -329,7 +189,7 @@ def save_drawing(
         ax.figure.savefig(filename, bbox_inches="tight", pad_inches=0.05, dpi=ax.figure.dpi)
         return
 
-    if not isinstance(k, Diagram):
+    if not isinstance(k, Drawable):
         k = list(k)
         if not k:
             raise ValueError("There are no diagrams to save")

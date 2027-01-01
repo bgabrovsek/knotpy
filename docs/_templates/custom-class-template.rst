@@ -3,6 +3,9 @@
 .. currentmodule:: {{ module }}
 
 .. autoclass:: {{ objname }}
+{%- if objname == "DrawingStyle" %}
+   :no-members:
+{% else %}
    :members:
    :show-inheritance:
    :inherited-members:
@@ -28,3 +31,4 @@
    {%- endfor %}
    {% endif %}
    {% endblock %}
+{% endif %}

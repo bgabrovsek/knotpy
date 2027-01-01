@@ -10,6 +10,7 @@ Tutorial
    notations
    drawing
    operations
+   braids
    reidemeister
    invariants
    spatial_graphs

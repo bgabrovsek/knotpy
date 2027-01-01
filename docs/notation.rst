@@ -15,6 +15,8 @@ EM [1]_             ``from_em_notation``,             crossings and vertices, bu
                     ``to_em_notation``
 DT                  ``from_dt_notation``,             prime knots and links, up to mirror image
                     ``to_dt_notation``
+Conway              ``from_conway_notation``          algebraic knots and links, can only be read
+Braid               ``Braid``, ``to_braid``           knots and links, but not their diagrams
 plantri [3]_        ``from_plantri_notation``,        planar graphs
                     ``to_plantri_notation``
 ==================  ================================  ==============================================================
@@ -76,6 +78,34 @@ notation is the list of even labels that are paired with 1, 3, 5, ....
 
 >>> kp.to_dt_notation(kp.knot("4_1"))
 [4, 6, 8, 2]
+
+Conway notation
+---------------
+
+In the Conway notation, a knot is the numerator closure of a tangle. The tangle ``3`` is a row of 3 crossings, ``3 2`` is a
+product, and ``3,2 1,2`` is a sum of the tangles ``3 0``, ``2 1 0``, and ``2 0``. Separate the numbers of a product by
+spaces. The format of KnotInfo can also be read. Notations with basic polyhedra, e.g. ``.2.2`` or ``8*``, are not
+supported.
+
+>>> kp.identify(kp.from_conway_notation("2 1 1 2"))
+'6_3'
+>>> kp.identify(kp.from_conway_notation("[3;3;2-]"))
+'8_19'
+
+The function ``tangle_from_conway_notation`` returns the tangle.
+
+Braid notation
+--------------
+
+A knot or link is the closure of a braid, which is given by a list of integers: *i* is the generator σᵢ and *-i* is its
+inverse. The generator σᵢ is a positive crossing, as on KnotInfo. See the tutorial :doc:`tutorial/braids`.
+
+>>> kp.Braid([1, 1, 1, 2, -1, 2])
+σ₁³σ₂σ₁⁻¹σ₂
+>>> kp.identify(kp.Braid([1, 1, 1, 2, -1, 2]).closure())
+'5_2'
+>>> kp.to_braid(kp.knot("4_1")).word
+(-1, 2, -1, 2)
 
 References
 ----------
